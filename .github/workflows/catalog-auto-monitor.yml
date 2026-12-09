@@ -36,22 +36,22 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -t zips < <(find . -maxdepth 1 -type f -regextype posix-extended \\
-            -regex './SmartphoneAdvisor_[0-9]+\\.[0-9]+\\.[0-9]+([_-][A-Za-z0-9._-]+|\\([0-9]+\\))?\\.zip' -printf '%f\\n' | sort -V)
+          mapfile -t zips < <(find . -maxdepth 1 -type f -regextype posix-extended \
+            -regex './SmartphoneAdvisor_[0-9]+\.[0-9]+\.[0-9]+([_-][A-Za-z0-9._-]+|\([0-9]+\))?\.zip' -printf '%f\n' | sort -V)
           if [ "${#zips[@]}" -eq 0 ]; then
             echo "::error::No versioned SmartphoneAdvisor ZIP found. Upload the latest project ZIP to the repository root once."
             exit 1
           fi
           latest="${zips[${#zips[@]}-1]}"
-          version="$(sed -E 's/^SmartphoneAdvisor_([0-9]+\\.[0-9]+\\.[0-9]+).*/\\1/' <<< "$latest")"
-          if [ "$(printf '%s\\n' "$version" "0.05.45" | sort -V | head -n 1)" != "0.05.45" ]; then
+          version="$(sed -E 's/^SmartphoneAdvisor_([0-9]+\.[0-9]+\.[0-9]+).*/\1/' <<< "$latest")"
+          if [ "$(printf '%s\n' "$version" "0.05.45" | sort -V | head -n 1)" != "0.05.45" ]; then
             echo "Latest package is $version; catalog monitor requires 0.05.45 or newer. Waiting for the one-time bootstrap ZIP upload."
             echo "ready=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           count=0
           for f in "${zips[@]}"; do
-            v="$(sed -E 's/^SmartphoneAdvisor_([0-9]+\\.[0-9]+\\.[0-9]+).*/\\1/' <<< "$f")"
+            v="$(sed -E 's/^SmartphoneAdvisor_([0-9]+\.[0-9]+\.[0-9]+).*/\1/' <<< "$f")"
             [ "$v" = "$version" ] && count=$((count+1))
           done
           [ "$count" -eq 1 ] || { echo "::error::Duplicate ZIP package version $version"; exit 1; }
@@ -87,10 +87,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p .catalog-monitor-state reports
-          python "${{ steps.source.outputs.root }}/tools/catalog_auto_monitor.py" \\
-            --catalog "${{ steps.source.outputs.root }}/app/src/main/assets/phones.json" \\
-            --state .catalog-monitor-state/state.json \\
-            --report reports/CATALOG_AUTO_MONITOR_REPORT.json \\
+          python "${{ steps.source.outputs.root }}/tools/catalog_auto_monitor.py" \
+            --catalog "${{ steps.source.outputs.root }}/app/src/main/assets/phones.json" \
+            --state .catalog-monitor-state/state.json \
+            --report reports/CATALOG_AUTO_MONITOR_REPORT.json \
             --limit "$SCAN_LIMIT"
 
       - name: Upload monitoring report and state
