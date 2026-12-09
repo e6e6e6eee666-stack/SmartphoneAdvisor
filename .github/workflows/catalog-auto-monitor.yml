@@ -1,0 +1,106 @@
+name: SmartphoneAdvisor catalog auto monitor
+
+on:
+  workflow_dispatch:
+    inputs:
+      scan_limit:
+        description: "Official pages to scan (1-100)"
+        required: false
+        default: "50"
+  schedule:
+    # Daily: 02:30 JST (17:30 UTC)
+    - cron: "30 17 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smartphoneadvisor-catalog-monitor
+  cancel-in-progress: false
+
+jobs:
+  catalog-monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Locate latest SmartphoneAdvisor source ZIP
+        id: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t zips < <(find . -maxdepth 1 -type f -regextype posix-extended \\
+            -regex './SmartphoneAdvisor_[0-9]+\\.[0-9]+\\.[0-9]+([_-][A-Za-z0-9._-]+|\\([0-9]+\\))?\\.zip' -printf '%f\\n' | sort -V)
+          if [ "${#zips[@]}" -eq 0 ]; then
+            echo "::error::No versioned SmartphoneAdvisor ZIP found. Upload the latest project ZIP to the repository root once."
+            exit 1
+          fi
+          latest="${zips[${#zips[@]}-1]}"
+          version="$(sed -E 's/^SmartphoneAdvisor_([0-9]+\\.[0-9]+\\.[0-9]+).*/\\1/' <<< "$latest")"
+          if [ "$(printf '%s\\n' "$version" "0.05.45" | sort -V | head -n 1)" != "0.05.45" ]; then
+            echo "Latest package is $version; catalog monitor requires 0.05.45 or newer. Waiting for the one-time bootstrap ZIP upload."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          count=0
+          for f in "${zips[@]}"; do
+            v="$(sed -E 's/^SmartphoneAdvisor_([0-9]+\\.[0-9]+\\.[0-9]+).*/\\1/' <<< "$f")"
+            [ "$v" = "$version" ] && count=$((count+1))
+          done
+          [ "$count" -eq 1 ] || { echo "::error::Duplicate ZIP package version $version"; exit 1; }
+          mkdir -p source
+          unzip -q "$latest" -d source
+          root="$(find source -type f -path '*/app/src/main/assets/phones.json' -print -quit | xargs -r dirname | sed 's#/app/src/main/assets$##')"
+          [ -n "$root" ] || { echo "::error::phones.json not found in $latest"; exit 1; }
+          echo "zip=$latest" >> "$GITHUB_OUTPUT"
+          echo "root=$root" >> "$GITHUB_OUTPUT"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - name: Waiting for initial catalog package
+        if: steps.source.outputs.ready != 'true'
+        run: echo "Catalog monitor is installed but waiting for SmartphoneAdvisor 0.05.45 or newer in the repository root."
+
+      - name: Restore monitoring state
+        if: steps.source.outputs.ready == 'true'
+        uses: actions/cache@v4
+        with:
+          path: .catalog-monitor-state
+          key: catalog-monitor-state-${{ github.run_id }}
+          restore-keys: |
+            catalog-monitor-state-
+
+      - name: Run monitor regression tests
+        if: steps.source.outputs.ready == 'true'
+        run: python "${{ steps.source.outputs.root }}/tools/test_catalog_auto_monitor_0_05_45.py"
+
+      - name: Scan official catalog and sales pages
+        if: steps.source.outputs.ready == 'true'
+        env:
+          SCAN_LIMIT: ${{ github.event.inputs.scan_limit || '50' }}
+        run: |
+          set -euo pipefail
+          mkdir -p .catalog-monitor-state reports
+          python "${{ steps.source.outputs.root }}/tools/catalog_auto_monitor.py" \\
+            --catalog "${{ steps.source.outputs.root }}/app/src/main/assets/phones.json" \\
+            --state .catalog-monitor-state/state.json \\
+            --report reports/CATALOG_AUTO_MONITOR_REPORT.json \\
+            --limit "$SCAN_LIMIT"
+
+      - name: Upload monitoring report and state
+        if: steps.source.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: SmartphoneAdvisor-catalog-monitor-${{ github.run_number }}
+          path: |
+            reports/CATALOG_AUTO_MONITOR_REPORT.json
+            reports/CATALOG_AUTO_MONITOR_REPORT.md
+            .catalog-monitor-state/state.json
+          if-no-files-found: error
+          retention-days: 90
