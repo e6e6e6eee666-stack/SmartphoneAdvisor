@@ -370,6 +370,7 @@ jobs:
         with:
           name: SmartphoneAdvisor-test-reports
           path: |
+            SmartphoneAdvisor_0.05.45_catalog-auto-monitor.zip
             ${{ runner.temp }}/python-regression.log
             extracted/**/test_results_*.txt
             ${{ runner.temp }}/gradle-build.log
