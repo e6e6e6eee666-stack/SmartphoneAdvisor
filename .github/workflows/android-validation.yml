@@ -231,6 +231,27 @@ jobs:
             2>&1 | tee "$RUNNER_TEMP/python-regression.log"
 
       # --------------------------------------------------
+      # 6.5. Preserve detailed Python regression report
+      # --------------------------------------------------
+      - name: Print Python regression report
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -n "${ANDROID_PROJECT_DIR:-}" ] && [ -d "$ANDROID_PROJECT_DIR" ]; then
+            cd "$ANDROID_PROJECT_DIR"
+            if [ -f test_results_0.05.45.txt ]; then
+              echo "===== test_results_0.05.45.txt ====="
+              cat test_results_0.05.45.txt
+            else
+              echo "Regression report not found; searching extracted project."
+              find . -maxdepth 4 -type f -name 'test_results*.txt' -print
+            fi
+          else
+            echo "ANDROID_PROJECT_DIR is unavailable."
+          fi
+
+      # --------------------------------------------------
       # 7. APK build and JVM unit tests
       # --------------------------------------------------
       - name: Build APK and run JVM unit tests
@@ -350,6 +371,7 @@ jobs:
           name: SmartphoneAdvisor-test-reports
           path: |
             ${{ runner.temp }}/python-regression.log
+            extracted/**/test_results_*.txt
             ${{ runner.temp }}/gradle-build.log
             extracted/**/build/reports/**
             extracted/**/app/build/reports/**
