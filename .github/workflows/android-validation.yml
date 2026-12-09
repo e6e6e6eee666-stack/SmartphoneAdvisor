@@ -209,6 +209,12 @@ jobs:
           fi
 
           echo "ANDROID_PROJECT_DIR=$PROJECT_ROOT" >> "$GITHUB_ENV"
+          APP_VERSION="$(sed -nE 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' "$PROJECT_ROOT/app/build.gradle.kts" | head -n 1)"
+          if [ -z "$APP_VERSION" ]; then
+            echo "::error::Could not determine app version from app/build.gradle.kts"
+            exit 1
+          fi
+          echo "APP_VERSION=$APP_VERSION" >> "$GITHUB_ENV"
 
           echo "Project root: $PROJECT_ROOT"
           echo "Source ZIP validation: PASS"
@@ -240,9 +246,10 @@ jobs:
           set -euo pipefail
           if [ -n "${ANDROID_PROJECT_DIR:-}" ] && [ -d "$ANDROID_PROJECT_DIR" ]; then
             cd "$ANDROID_PROJECT_DIR"
-            if [ -f test_results_0.05.45.txt ]; then
-              echo "===== test_results_0.05.45.txt ====="
-              cat test_results_0.05.45.txt
+            REPORT_FILE="test_results_${APP_VERSION:-unknown}.txt"
+            if [ -f "$REPORT_FILE" ]; then
+              echo "===== $REPORT_FILE ====="
+              cat "$REPORT_FILE"
             else
               echo "Regression report not found; searching extracted project."
               find . -maxdepth 4 -type f -name 'test_results*.txt' -print
@@ -370,7 +377,7 @@ jobs:
         with:
           name: SmartphoneAdvisor-test-reports
           path: |
-            SmartphoneAdvisor_0.05.45_catalog-auto-monitor.zip
+            ${{ env.SOURCE_ZIP }}
             ${{ runner.temp }}/python-regression.log
             extracted/**/test_results_*.txt
             ${{ runner.temp }}/gradle-build.log
