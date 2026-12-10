@@ -272,7 +272,7 @@ jobs:
               raise SystemExit("Unexpected README header; refusing to rewrite release notes")
           notes = notes.replace(
               "# SmartphoneAdvisor — 0.05.44更新記録",
-              "# SmartphoneAdvisor — 0.05.47更新記録\\n- versionName `0.05.47` / versionCode `189`。motorola signatureのQi 15W情報を型に合った注記へ修正し、Androidビルドエラーを解消。\\n\\n# 0.05.44以前の更新記録",
+              "# SmartphoneAdvisor — 0.05.47更新記録\\n- versionName `0.05.47` / versionCode `189`。motorola signatureのQi 15W情報を型に合った注記へ修正し、Androidビルドエラーを解消。\n\n# 0.05.44以前の更新記録",
               1,
           )
           readme.write_text(notes, encoding="utf-8")
