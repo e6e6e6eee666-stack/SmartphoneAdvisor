@@ -246,9 +246,10 @@ jobs:
           set -euo pipefail
 
           python3 - <<'PY'
+          import os
           from pathlib import Path
 
-          root = Path("$ANDROID_PROJECT_DIR")
+          root = Path(os.environ["ANDROID_PROJECT_DIR"])
           source = root / "app/src/main/java/jp/smartphoneadvisor/app/data/CatalogExpansion.kt"
           text = source.read_text(encoding="utf-8")
           old = 'batterySpecs = BatteryTemplate(5200, 90, SupportStatus.SUPPORTED, 15, "モトローラ公式")'
