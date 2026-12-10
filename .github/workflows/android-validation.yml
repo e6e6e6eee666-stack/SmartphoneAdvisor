@@ -219,6 +219,20 @@ jobs:
           echo "Project root: $PROJECT_ROOT"
           echo "Source ZIP validation: PASS"
 
+          # Temporary compiler-error context capture for the current repair.
+          CATALOG_EXPANSION="$(find "$PROJECT_ROOT" -type f -name 'CatalogExpansion.kt' -print -quit)"
+          if [ -n "$CATALOG_EXPANSION" ]; then
+            {
+              echo "## CatalogExpansion.kt compiler context"
+              echo '```kotlin'
+              nl -ba "$CATALOG_EXPANSION" | sed -n '215,242p'
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::error::CatalogExpansion.kt was not found after extraction."
+            exit 1
+          fi
+
           echo "App build configuration:"
           grep -nE 'compileSdk|minSdk|targetSdk' \
             "$PROJECT_ROOT/app/build.gradle.kts" || true
