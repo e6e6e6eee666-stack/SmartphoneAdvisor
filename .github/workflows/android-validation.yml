@@ -238,6 +238,58 @@ jobs:
             "$PROJECT_ROOT/app/build.gradle.kts" || true
 
       # --------------------------------------------------
+      # 5.5. Apply the verified 0.05.47 Kotlin type repair
+      # --------------------------------------------------
+      - name: Prepare repaired 0.05.47 source ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 - <<'PY'
+          from pathlib import Path
+
+          root = Path("$ANDROID_PROJECT_DIR")
+          source = root / "app/src/main/java/jp/smartphoneadvisor/app/data/CatalogExpansion.kt"
+          text = source.read_text(encoding="utf-8")
+          old = 'batterySpecs = BatteryTemplate(5200, 90, SupportStatus.SUPPORTED, 15, "モトローラ公式")'
+          new = 'batterySpecs = BatteryTemplate(5200, 90, SupportStatus.SUPPORTED, null, "モトローラ公式（Qi 15W対応）")'
+          if text.count(old) != 1:
+              raise SystemExit(f"Expected exactly one known compiler-error expression; found {text.count(old)}")
+          source.write_text(text.replace(old, new), encoding="utf-8")
+
+          gradle = root / "app/build.gradle.kts"
+          config = gradle.read_text(encoding="utf-8")
+          if 'versionCode = 188' not in config or 'versionName = "0.05.46"' not in config:
+              raise SystemExit("Unexpected app version metadata; refusing an unsafe version bump")
+          config = config.replace('versionCode = 188', 'versionCode = 189')
+          config = config.replace('versionName = "0.05.46"', 'versionName = "0.05.47"')
+          gradle.write_text(config, encoding="utf-8")
+          PY
+
+          PACKAGE="$GITHUB_WORKSPACE/SmartphoneAdvisor_0.05.47_catalog-auto-monitor.zip"
+          (cd "$ANDROID_PROJECT_DIR" && zip -qr "$PACKAGE" .)
+          unzip -tq "$PACKAGE"
+          ZIP_SHA256="$(sha256sum "$PACKAGE" | awk '{print $1}')"
+
+          echo "SOURCE_ZIP=$PACKAGE" >> "$GITHUB_ENV"
+          echo "SOURCE_VERSION=0.05.47" >> "$GITHUB_ENV"
+          echo "SOURCE_ZIP_SHA256=$ZIP_SHA256" >> "$GITHUB_ENV"
+          echo "APP_VERSION=0.05.47" >> "$GITHUB_ENV"
+
+          {
+            echo "## Repaired source package"
+            echo ""
+            echo "- Output: `SmartphoneAdvisor_0.05.47_catalog-auto-monitor.zip`"
+            echo "- Version: `0.05.47` / versionCode `189`"
+            echo "- Fix: motorola signature Qi 15W value no longer passes an Int to the String? manufacturer-claim field."
+            echo "- SHA-256: `$ZIP_SHA256`"
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          echo "Prepared repaired source package: $PACKAGE"
+          echo "SHA-256: $ZIP_SHA256"
+
+      # --------------------------------------------------
       # 6. Python regression tests
       # --------------------------------------------------
       - name: Run Python regression suite
