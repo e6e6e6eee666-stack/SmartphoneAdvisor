@@ -455,7 +455,7 @@ jobs:
           target = "SmartphoneAdvisor_0.05.47_catalog-auto-monitor.zip"
           data = source.read_bytes()
           blob_sha = hashlib.sha1(
-              b"blob " + str(len(data)).encode() + b"\\0" + data
+              b"blob " + str(len(data)).encode() + bytes([0]) + data
           ).hexdigest()
           endpoint = f"https://api.github.com/repos/{repo}/contents/{target}"
 
