@@ -15,18 +15,21 @@ def replace_once(path, old, new):
         raise SystemExit(f"Expected exactly one patch target in {path}; found {count}")
     file.write_text(text.replace(old, new), encoding="utf-8")
 
-replace_once(
-    "app/src/main/java/jp/smartphoneadvisor/app/data/PhoneDao.kt",
-    '''    @Query("SELECT EXISTS(SELECT 1 FROM price_record_v2 WHERE productListingId = :productListingId AND priceType = :priceType AND ((color = :color) OR (color IS NULL AND :color IS NULL)) AND checkedAt = :checkedAt AND priceYen = :priceYen)")
-    suspend fun hasPriceOption(productListingId: Long, priceType: PriceType, color: String?, checkedAt: Long, priceYen: Int): Boolean
-''',
-    '''    @Query("SELECT EXISTS(SELECT 1 FROM price_record_v2 WHERE productListingId = :productListingId AND priceType = :priceType AND ((color = :color) OR (color IS NULL AND :color IS NULL)) AND checkedAt = :checkedAt AND priceYen = :priceYen)")
-    suspend fun hasPriceOption(productListingId: Long, priceType: PriceType, color: String?, checkedAt: Long, priceYen: Int): Boolean
-
-    @Query("UPDATE price_record_v2 SET sourceId = :sourceId WHERE productListingId = :productListingId AND priceType = :priceType AND ((color = :color) OR (color IS NULL AND :color IS NULL)) AND checkedAt = :checkedAt AND priceYen = :priceYen AND sourceId IS NULL")
-    suspend fun attributePriceOptionSourceIfMissing(productListingId: Long, priceType: PriceType, color: String?, checkedAt: Long, priceYen: Int, sourceId: Long): Int
-'''
-)
+dao_path = root / "app/src/main/java/jp/smartphoneadvisor/app/data/PhoneDao.kt"
+if "attributePriceOptionSourceIfMissing" not in dao_path.read_text(encoding="utf-8"):
+    replace_once(
+        "app/src/main/java/jp/smartphoneadvisor/app/data/PhoneDao.kt",
+        '''    @Query("SELECT EXISTS(SELECT 1 FROM price_record_v2 WHERE productListingId = :productListingId AND priceType = :priceType AND ((color = :color) OR (color IS NULL AND :color IS NULL)) AND checkedAt = :checkedAt AND priceYen = :priceYen)")
+        suspend fun hasPriceOption(productListingId: Long, priceType: PriceType, color: String?, checkedAt: Long, priceYen: Int): Boolean
+    ''',
+        '''    @Query("SELECT EXISTS(SELECT 1 FROM price_record_v2 WHERE productListingId = :productListingId AND priceType = :priceType AND ((color = :color) OR (color IS NULL AND :color IS NULL)) AND checkedAt = :checkedAt AND priceYen = :priceYen)")
+        suspend fun hasPriceOption(productListingId: Long, priceType: PriceType, color: String?, checkedAt: Long, priceYen: Int): Boolean
+    
+        @Query("UPDATE price_record_v2 SET sourceId = :sourceId WHERE productListingId = :productListingId AND priceType = :priceType AND ((color = :color) OR (color IS NULL AND :color IS NULL)) AND checkedAt = :checkedAt AND priceYen = :priceYen AND sourceId IS NULL")
+        suspend fun attributePriceOptionSourceIfMissing(productListingId: Long, priceType: PriceType, color: String?, checkedAt: Long, priceYen: Int, sourceId: Long): Int
+    '''
+    )
+    
 replace_once(
     "app/src/main/java/jp/smartphoneadvisor/app/data/catalog/PhoneCatalogRoomImporter.kt",
     '''                                if (dao.hasPriceOption(listingId, type, price.color, checkedAt, price.priceYen)) return@priceLoop
