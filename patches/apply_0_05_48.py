@@ -178,6 +178,29 @@ for old, new in replacements:
     replace_once("app/src/main/java/jp/smartphoneadvisor/app/MainActivity.kt", old, new)
 
 replace_once(
+    "app/src/main/java/jp/smartphoneadvisor/app/MainActivity.kt",
+    '''                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    orderedItems.forEach { item ->
+                        Card(Modifier.weight(1f)) {
+''',
+    '''                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    orderedItems.forEach { item ->
+                        Card(Modifier.width(170.dp)) {
+'''
+)
+replace_once(
+    "app/src/main/java/jp/smartphoneadvisor/app/MainActivity.kt",
+    '''                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            values.forEach { value ->
+                                Text(value, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+''',
+    '''                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            values.forEach { value ->
+                                Text(value, modifier = Modifier.width(170.dp), style = MaterialTheme.typography.bodyMedium)
+'''
+)
+
+replace_once(
     "app/build.gradle.kts",
     '''        versionCode = 189
         versionName = "0.05.47"
