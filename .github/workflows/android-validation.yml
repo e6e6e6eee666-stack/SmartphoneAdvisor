@@ -304,6 +304,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 patches/apply_0_05_48.py
+          python3 patches/apply_0_05_48_backfill.py
           APP_VERSION="$(sed -nE 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' "$ANDROID_PROJECT_DIR/app/build.gradle.kts" | head -n 1)"
           test "$APP_VERSION" = "0.05.48"
           echo "APP_VERSION=$APP_VERSION" >> "$GITHUB_ENV"
