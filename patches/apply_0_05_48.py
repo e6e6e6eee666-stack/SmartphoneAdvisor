@@ -77,50 +77,53 @@ replace_once(
                                 )))
 '''
 )
-replace_once(
-    "app/src/androidTest/java/jp/smartphoneadvisor/app/data/catalog/PhoneCatalogRoomImporterRuntimeTest.kt",
-    '''    @Test fun updatedCatalogAddsVariantWithoutDuplicatingModel() = runBlocking {
-''',
-    '''    @Test fun importedPriceOptionsReceiveSourceMasterAndBackfillExistingRows() = runBlocking {
-        val database = db()
-        try {
-            val price = JsonPriceOption(
-                color = "Black", priceYen = 59800, priceType = "NORMAL",
-                conditions = "official normal price", sourceUrl = "https://maker.example.jp/price",
-                checkedAt = "2026-12-01"
-            )
-            val pricedCatalog = catalog(variants = listOf(JsonVariant(128, 8, listOf(
-                JsonSalesListing(
-                    channel = "SIM_FREE", retailer = "TestMaker Store", modelNumber = null,
-                    availability = "AVAILABLE", url = "https://maker.example.jp/product",
-                    priceOptions = listOf(price)
+runtime_test_path = "app/src/androidTest/java/jp/smartphoneadvisor/app/data/catalog/PhoneCatalogRoomImporterRuntimeTest.kt"
+if "importedPriceOptionsReceiveSourceMasterAndBackfillExistingRows" not in (root / runtime_test_path).read_text(encoding="utf-8"):
+    replace_once(
+        "app/src/androidTest/java/jp/smartphoneadvisor/app/data/catalog/PhoneCatalogRoomImporterRuntimeTest.kt",
+        '''    @Test fun updatedCatalogAddsVariantWithoutDuplicatingModel() = runBlocking {
+    ''',
+        '''    @Test fun importedPriceOptionsReceiveSourceMasterAndBackfillExistingRows() = runBlocking {
+            val database = db()
+            try {
+                val price = JsonPriceOption(
+                    color = "Black", priceYen = 59800, priceType = "NORMAL",
+                    conditions = "official normal price", sourceUrl = "https://maker.example.jp/price",
+                    checkedAt = "2026-12-01"
                 )
-            ))))
-            PhoneCatalogRoomImporter.importCatalog(database, pricedCatalog)
-            val first = database.openHelper.readableDatabase.query(
-                "SELECT p.sourceId, s.name, s.sourceType, p.sourceUrl FROM price_record_v2 p LEFT JOIN data_source s ON s.id = p.sourceId"
-            )
-            first.use {
-                assertTrue(it.moveToFirst())
-                assertFalse("Imported price must reference a source master", it.isNull(0))
-                assertEquals("TestMaker Store", it.getString(1))
-                assertEquals("MANUFACTURER_OFFICIAL", it.getString(2))
-                assertEquals("https://maker.example.jp/price", it.getString(3))
-            }
-
-            database.openHelper.writableDatabase.execSQL("UPDATE price_record_v2 SET sourceId = NULL")
-            PhoneCatalogRoomImporter.importCatalog(database, pricedCatalog)
-            val backfilled = database.openHelper.readableDatabase.query(
-                "SELECT COUNT(*) FROM price_record_v2 WHERE sourceId IS NOT NULL"
-            )
-            backfilled.use { assertTrue(it.moveToFirst()); assertEquals(1, it.getInt(0)) }
-            assertEquals(1, rowCount(database, "price_record_v2"))
-        } finally { database.close() }
-    }
-
-    @Test fun updatedCatalogAddsVariantWithoutDuplicatingModel() = runBlocking {
-'''
-)
+                val pricedCatalog = catalog(variants = listOf(JsonVariant(128, 8, listOf(
+                    JsonSalesListing(
+                        channel = "SIM_FREE", retailer = "TestMaker Store", modelNumber = null,
+                        availability = "AVAILABLE", url = "https://maker.example.jp/product",
+                        priceOptions = listOf(price)
+                    )
+                ))))
+                PhoneCatalogRoomImporter.importCatalog(database, pricedCatalog)
+                val first = database.openHelper.readableDatabase.query(
+                    "SELECT p.sourceId, s.name, s.sourceType, p.sourceUrl FROM price_record_v2 p LEFT JOIN data_source s ON s.id = p.sourceId"
+                )
+                first.use {
+                    assertTrue(it.moveToFirst())
+                    assertFalse("Imported price must reference a source master", it.isNull(0))
+                    assertEquals("TestMaker Store", it.getString(1))
+                    assertEquals("MANUFACTURER_OFFICIAL", it.getString(2))
+                    assertEquals("https://maker.example.jp/price", it.getString(3))
+                }
+    
+                database.openHelper.writableDatabase.execSQL("UPDATE price_record_v2 SET sourceId = NULL")
+                PhoneCatalogRoomImporter.importCatalog(database, pricedCatalog)
+                val backfilled = database.openHelper.readableDatabase.query(
+                    "SELECT COUNT(*) FROM price_record_v2 WHERE sourceId IS NOT NULL"
+                )
+                backfilled.use { assertTrue(it.moveToFirst()); assertEquals(1, it.getInt(0)) }
+                assertEquals(1, rowCount(database, "price_record_v2"))
+            } finally { database.close() }
+        }
+    
+        @Test fun updatedCatalogAddsVariantWithoutDuplicatingModel() = runBlocking {
+    '''
+    )
+    
 replace_once(
     "app/src/main/java/jp/smartphoneadvisor/app/MainActivity.kt",
     '''import androidx.compose.foundation.layout.*
