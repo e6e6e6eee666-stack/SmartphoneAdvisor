@@ -7,6 +7,10 @@ def replace_once(path, old, new):
     file = root / path
     text = file.read_text(encoding="utf-8")
     count = text.count(old)
+    if count == 0:
+        if new in text:
+            return
+        raise SystemExit(f"Patch target in {path} is neither the expected original nor the already-patched content")
     if count != 1:
         raise SystemExit(f"Expected exactly one patch target in {path}; found {count}")
     file.write_text(text.replace(old, new), encoding="utf-8")
