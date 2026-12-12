@@ -5,7 +5,7 @@ root = Path(os.environ["ANDROID_PROJECT_DIR"])
 gradle = root / "app/build.gradle.kts"
 text = gradle.read_text(encoding="utf-8")
 if "import java.util.Base64" not in text:
-    text = "import java.util.Base64\\n" + text
+    text = "import java.util.Base64\n" + text
 text = text.replace("java.util.Base64.getDecoder()", "Base64.getDecoder()")
 
 old = '''    buildFeatures { compose = true }
