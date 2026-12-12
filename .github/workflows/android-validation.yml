@@ -296,6 +296,21 @@ jobs:
           echo "SHA-256: $ZIP_SHA256"
 
       # --------------------------------------------------
+      # 5.8. Apply 0.05.48 source attribution and browse layout fixes
+      # --------------------------------------------------
+      - name: Prepare 0.05.48 source
+        if: env.SOURCE_VERSION == '0.05.47'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 patches/apply_0_05_48.py
+          APP_VERSION="$(sed -nE 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' "$ANDROID_PROJECT_DIR/app/build.gradle.kts" | head -n 1)"
+          test "$APP_VERSION" = "0.05.48"
+          echo "APP_VERSION=$APP_VERSION" >> "$GITHUB_ENV"
+          echo "SOURCE_VERSION=$APP_VERSION" >> "$GITHUB_ENV"
+          echo "Prepared app version $APP_VERSION (versionCode 190)." >> "$GITHUB_STEP_SUMMARY"
+
+      # --------------------------------------------------
       # 6. Python regression tests
       # --------------------------------------------------
       - name: Run Python regression suite
@@ -431,8 +446,8 @@ jobs:
       # --------------------------------------------------
       # 10.5. Persist the validated versioned source archive
       # --------------------------------------------------
-      - name: Commit validated 0.05.47 source ZIP
-        if: success() && env.SOURCE_VERSION == '0.05.47'
+      - name: Commit validated 0.05.48 source ZIP
+        if: success() && env.SOURCE_VERSION == '0.05.48'
         env:
           GITHUB_TOKEN: ${{ github.token }}
         shell: bash
@@ -451,9 +466,19 @@ jobs:
           repo = os.environ["GITHUB_REPOSITORY"]
           branch = os.environ["GITHUB_REF_NAME"]
           token = os.environ["GITHUB_TOKEN"]
-          source = Path(os.environ["SOURCE_ZIP"])
-          target = "SmartphoneAdvisor_0.05.47_catalog-auto-monitor.zip"
-          data = source.read_bytes()
+          import zipfile
+          project = Path(os.environ["ANDROID_PROJECT_DIR"])
+          target = "SmartphoneAdvisor_0.05.48_catalog-auto-monitor.zip"
+          archive = Path(os.environ["GITHUB_WORKSPACE"]) / target
+          with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as output:
+              for path in sorted(project.rglob("*")):
+                  if not path.is_file():
+                      continue
+                  relative = path.relative_to(project)
+                  if any(part in {"build", ".gradle"} for part in relative.parts):
+                      continue
+                  output.write(path, relative.as_posix())
+          data = archive.read_bytes()
           blob_sha = hashlib.sha1(
               b"blob " + str(len(data)).encode() + bytes([0]) + data
           ).hexdigest()
@@ -487,7 +512,7 @@ jobs:
                   raise
 
           payload = {
-              "message": "Add validated SmartphoneAdvisor 0.05.47 source archive",
+              "message": "Add validated SmartphoneAdvisor 0.05.48 source archive",
               "content": base64.b64encode(data).decode("ascii"),
               "branch": branch,
           }
@@ -522,6 +547,7 @@ jobs:
           name: SmartphoneAdvisor-test-reports
           path: |
             ${{ env.SOURCE_ZIP }}
+            SmartphoneAdvisor_0.05.48_catalog-auto-monitor.zip
             ${{ runner.temp }}/python-regression.log
             extracted/**/test_results_*.txt
             ${{ runner.temp }}/gradle-build.log
