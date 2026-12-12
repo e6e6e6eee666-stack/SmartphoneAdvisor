@@ -12,6 +12,8 @@ jobs:
   android-validation:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
 
     steps:
       # --------------------------------------------------
