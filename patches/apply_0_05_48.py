@@ -201,6 +201,47 @@ replace_once(
 )
 
 replace_once(
+    "app/src/main/java/jp/smartphoneadvisor/app/data/CatalogExpansion.kt",
+    '''        Record("FCNT", "arrows", "arrows Alpha2", "ANDROID", 2026, listOf(Variant(256, 8), Variant(512, 12)),
+            batterySpecs = BatteryTemplate(5000, null, SupportStatus.UNKNOWN, null, "FCNT公式")),
+''',
+    '''        Record("FCNT", "arrows", "arrows Alpha2", "ANDROID", 2026, listOf(Variant(256, 8), Variant(512, 12)),
+            waterproof = SupportStatus.SUPPORTED, esim = SupportStatus.SUPPORTED, osaifu = SupportStatus.SUPPORTED,
+            fingerprint = SupportStatus.SUPPORTED, microSd = SupportStatus.SUPPORTED, headphone = SupportStatus.NOT_SUPPORTED,
+            physical = PhysicalTemplate(155.0, 72.0, 8.6, 187.0, "FCNT公式"),
+            display = DisplayTemplate(6.4, "1200 x 2670", "LTPO OLED", 144, "FCNT公式"),
+            cameraSpecs = CameraTemplate(50.3, 49.9, null, 49.9, "4K/60fps", "光学式手ブレ補正", "FCNT公式"),
+            batterySpecs = BatteryTemplate(5370, 90, SupportStatus.UNKNOWN, null, "FCNT公式"),
+            connectivity = ConnectivityTemplate(SupportStatus.SUPPORTED, 2, SupportStatus.SUPPORTED, "Wi-Fi 6E", "Bluetooth 5.4", "FCNT公式")),
+'''
+)
+(root / "tools/test_arrows_alpha2_official_spec_coverage_0_05_48.py").write_text(
+    """import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = (ROOT / "app/src/main/java/jp/smartphoneadvisor/app/data/CatalogExpansion.kt").read_text(encoding="utf-8")
+match = re.search(r'Record\\\\("FCNT", "arrows", "arrows Alpha2".*?\\\\n\\\\s*connectivity = ConnectivityTemplate\\\\([^\\\\n]+\\\\)\\\\),', SOURCE, re.S)
+assert match, "arrows Alpha2 catalog record must include verified specification templates"
+record = match.group(0)
+for required in [
+    "PhysicalTemplate(155.0, 72.0, 8.6, 187.0",
+    'DisplayTemplate(6.4, "1200 x 2670", "LTPO OLED", 144',
+    "CameraTemplate(50.3, 49.9, null, 49.9",
+    "BatteryTemplate(5370, 90",
+    "waterproof = SupportStatus.SUPPORTED",
+    "esim = SupportStatus.SUPPORTED",
+    "osaifu = SupportStatus.SUPPORTED",
+    "fingerprint = SupportStatus.SUPPORTED",
+    "microSd = SupportStatus.SUPPORTED",
+    "headphone = SupportStatus.NOT_SUPPORTED",
+]:
+    assert required in record, f"Missing verified arrows Alpha2 spec: {required}"
+print("arrows Alpha2 official specification coverage: PASS")
+""",
+    encoding="utf-8",
+)
+replace_once(
     "app/build.gradle.kts",
     '''        versionCode = 189
         versionName = "0.05.47"
