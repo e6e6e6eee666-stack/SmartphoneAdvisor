@@ -228,7 +228,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = (ROOT / "app/src/main/java/jp/smartphoneadvisor/app/data/CatalogExpansion.kt").read_text(encoding="utf-8")
-match = re.search(r'Record\("FCNT", "arrows", "arrows Alpha2".*?\\n\s*connectivity = ConnectivityTemplate\([^\n]+\)\),', SOURCE, re.S)
+match = re.search(r'Record\("FCNT", "arrows", "arrows Alpha2".*?\\n\s*connectivity = ConnectivityTemplate\([^\\n]+\)\),', SOURCE, re.S)
 assert match, "arrows Alpha2 catalog record must include verified specification templates"
 record = match.group(0)
 for required in [
