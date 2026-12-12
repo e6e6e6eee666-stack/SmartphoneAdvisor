@@ -1,3 +1,4 @@
+import java.util.Base64
 from pathlib import Path
 import os
 
@@ -28,7 +29,7 @@ val stableDebugKeyStoreBase64 = System.getenv("DEBUG_KEYSTORE_BASE64")
 if (!stableDebugKeyStoreBase64.isNullOrBlank()) {
     val stableDebugKeyStore = layout.buildDirectory.file("signing/debug.keystore").get().asFile
     stableDebugKeyStore.parentFile.mkdirs()
-    stableDebugKeyStore.writeBytes(java.util.Base64.getDecoder().decode(stableDebugKeyStoreBase64))
+    stableDebugKeyStore.writeBytes(Base64.getDecoder().decode(stableDebugKeyStoreBase64))
     android.signingConfigs.getByName("debug").apply {
         storeFile = stableDebugKeyStore
         storePassword = "android"
