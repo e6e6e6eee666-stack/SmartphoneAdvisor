@@ -32,7 +32,7 @@ new_explain = '''        val osCandidates = candidates.filter { osMatches(requir
                 it.normalPriceYen != null && dataFreshnessStatus(it.priceCheckedAt, PRICE_FRESH_DAYS) in setOf(DataFreshnessStatus.AGING, DataFreshnessStatus.STALE)
             }
             if (stalePriceCount > 0) {
-                reasons += "価格確認から14日を超えた端末が\${stalePriceCount}件あり、予算適合を確認できません"
+                reasons += "価格確認から14日を超えた端末が${stalePriceCount}件あり、予算適合を確認できません"
             }
             if (availableCandidates.any { it.normalPriceYen == null }) {
                 reasons += "価格データが未確認の端末があるため、上限条件を満たすと確認できません"
@@ -61,24 +61,24 @@ if old_summary in engine:
 elif new_summary not in engine:
     raise SystemExit("Could not locate exclusion summary filtering block")
 old_counts = '''        if (candidates.isNotEmpty() && osFiltered.size < candidates.size) {
-            add("OS条件で \${candidates.size - osFiltered.size}件を除外")
+            add("OS条件で ${candidates.size - osFiltered.size}件を除外")
         }
         if (osFiltered.isNotEmpty() && budgetFiltered.size < osFiltered.size) {
-            add("予算上限で \${osFiltered.size - budgetFiltered.size}件を除外")
+            add("予算上限で ${osFiltered.size - budgetFiltered.size}件を除外")
         }
 '''
 new_counts = '''        if (candidates.isNotEmpty() && osFiltered.size < candidates.size) {
-            add("OS条件で \${candidates.size - osFiltered.size}件を除外")
+            add("OS条件で ${candidates.size - osFiltered.size}件を除外")
         }
         if (osFiltered.isNotEmpty() && availableFiltered.size < osFiltered.size) {
-            add("販売終了・在庫切れで \${osFiltered.size - availableFiltered.size}件を除外")
+            add("販売終了・在庫切れで ${osFiltered.size - availableFiltered.size}件を除外")
         }
         if (availableFiltered.isNotEmpty() && budgetFiltered.size < availableFiltered.size) {
-            add("予算上限・価格確認期限で \${availableFiltered.size - budgetFiltered.size}件を除外")
+            add("予算上限・価格確認期限で ${availableFiltered.size - budgetFiltered.size}件を除外")
             val stalePriceCount = availableFiltered.count {
                 it.normalPriceYen != null && dataFreshnessStatus(it.priceCheckedAt, PRICE_FRESH_DAYS) in setOf(DataFreshnessStatus.AGING, DataFreshnessStatus.STALE)
             }
-            if (stalePriceCount > 0) add("うち価格確認から14日を超えた端末：\${stalePriceCount}件")
+            if (stalePriceCount > 0) add("うち価格確認から14日を超えた端末：${stalePriceCount}件")
         }
 '''
 if old_counts in engine:
