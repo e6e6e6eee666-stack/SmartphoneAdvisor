@@ -175,6 +175,19 @@ if oldu in u:u=u.replace(oldu,newu,1)
 elif "希望条件への適合率：${recommendation.fitScore}%" not in u:raise SystemExit("result card insertion target missing")
 up.write_text(u,encoding="utf-8")
 
+# The former "must-have" label is now a scored preference, not a hard exclusion.
+u=up.read_text(encoding="utf-8")
+for old,new in [
+    ('Text("必須条件",','Text("重視する機能",'),
+    ('Text("必須条件：','Text("重視する機能：'),
+    ('必須条件を勝手に変更するものではありません。','絶対条件を勝手に変更するものではありません。'),
+    ('必須条件を先に確認し、そのうえで予算・用途・希望条件との相性を見ています。','絶対条件を守りつつ、重視する機能・予算・用途との相性を評価しています。'),
+    ('必須条件は候補から除外、希望条件は相性に反映しています。データが未確認の項目は対応済みとは扱いません。','絶対条件は候補から除外し、重視する機能や希望条件は適合率に反映します。未確認項目は適合済みと扱いません。'),
+    ('必須条件は候補から除外し、それ以外は用途との相性を中心に調整しています。','絶対条件は候補から除外し、その他は適合率と用途適性で評価します。')
+]:
+    u=u.replace(old,new)
+up.write_text(u,encoding="utf-8")
+
 (r/"tools/test_recommendation_fit_0_05_50.py").write_text('''from pathlib import Path
 R=Path(__file__).resolve().parents[1]
 E=(R/"app/src/main/java/jp/smartphoneadvisor/app/domain/RecommendationEngine.kt").read_text(encoding="utf-8")
