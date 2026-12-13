@@ -535,7 +535,7 @@ jobs:
       # 11. Upload APK
       # --------------------------------------------------
       - name: Upload APK
-        if: success() && env.DEBUG_KEYSTORE_BASE64 != ''
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: SmartphoneAdvisor-debug-apk
