@@ -187,6 +187,10 @@ for old,new in [
     ('必須条件は候補から除外し、それ以外は用途との相性を中心に調整しています。','絶対条件は候補から除外し、その他は適合率と用途適性で評価します。')
 ]:
     u=u.replace(old,new)
+u=u.replace(
+    'Text("データに基づく適合度: ${result.confidence.label()}", style = MaterialTheme.typography.labelLarge)',
+    'Text("希望条件への適合率：${result.fitScore}%", style = MaterialTheme.typography.titleMedium)\n            LinearProgressIndicator(progress = { result.fitScore / 100f }, modifier = Modifier.fillMaxWidth())\n            Text("情報の確かさ：${result.confidence.label()}", style = MaterialTheme.typography.bodySmall)'
+)
 up.write_text(u,encoding="utf-8")
 
 (r/"tools/test_recommendation_fit_0_05_50.py").write_text('''from pathlib import Path
@@ -197,6 +201,7 @@ T=(R/"app/src/test/java/jp/smartphoneadvisor/app/domain/RecommendationEngineTest
 assert "conditionFitPercent(requirement, candidate)" in E and "MIN_RECOMMENDATION_FIT_PERCENT = 45" in E
 assert "mustHaveMatches(requirement.mustHaveFeatures, candidate)" not in E
 assert "希望条件への適合率：${recommendation.fitScore}%" in U and "LinearProgressIndicator" in U
+assert "希望条件への適合率：${result.fitScore}%" in U and "情報の確かさ：" in U
 assert "unmetAndUnknownFeaturePreferencesRemainAsNearMatchRecommendations" in T and "fitPercentRanksCloserConditionMatchesFirst" in T
 print("0.05.50 recommendation fit static regression: PASS")
 ''',encoding="utf-8")
