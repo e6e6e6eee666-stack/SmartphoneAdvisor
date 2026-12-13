@@ -225,6 +225,15 @@ jobs:
           grep -nE 'compileSdk|minSdk|targetSdk' \
             "$PROJECT_ROOT/app/build.gradle.kts" || true
 
+      # Preserve the exact selected source archive for deterministic review
+      - name: Upload selected source archive for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: SmartphoneAdvisor-selected-source-${{ github.run_number }}
+          path: ${{ env.SOURCE_ZIP }}
+          if-no-files-found: error
+          retention-days: 7
+
       # --------------------------------------------------
       # 5.5. Apply the verified 0.05.47 Kotlin type repair
       # --------------------------------------------------
