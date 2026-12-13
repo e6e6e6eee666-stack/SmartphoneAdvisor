@@ -95,34 +95,34 @@ s=s.replace("""        val mustHaveCandidates = conditionCandidates.filter { mus
 s=s.replace("""        val mustHaveFiltered = conditionFiltered.filter { mustHaveMatches(requirement.mustHaveFeatures, it) }
 ""","")
 s=s.replace("""        if (conditionFiltered.isNotEmpty() && mustHaveFiltered.size < conditionFiltered.size) {
-            add("必須条件で \${conditionFiltered.size - mustHaveFiltered.size}件を除外")
+            add("必須条件で ${conditionFiltered.size - mustHaveFiltered.size}件を除外")
         }
 ""","")
 oldr="""        if (r.storageMinimumGb != null && c.storageGb >= r.storageMinimumGb) {
-            add("あなたが指定した\${r.storageMinimumGb}GB以上のストレージ条件を満たしています")
+            add("あなたが指定した${r.storageMinimumGb}GB以上のストレージ条件を満たしています")
         }
         if (r.mustHaveFeatures.isNotEmpty()) {
             add("あなたが必須にした機能をすべて確認できています")
         }"""
 newr="""        if (r.storageMinimumGb != null) {
-            if(c.storageGb>=r.storageMinimumGb)add("指定した\${r.storageMinimumGb}GB以上のストレージ条件に適合しています")
-            else add("希望容量\${r.storageMinimumGb}GBに対して\${c.storageGb}GBのため、容量面では妥協が必要です")
+            if(c.storageGb>=r.storageMinimumGb)add("指定した${r.storageMinimumGb}GB以上のストレージ条件に適合しています")
+            else add("希望容量${r.storageMinimumGb}GBに対して${c.storageGb}GBのため、容量面では妥協が必要です")
         }
         if(r.mustHaveFeatures.isNotEmpty()){
             val count=r.mustHaveFeatures.count{featureStatus(c,it)==SupportStatus.SUPPORTED}
-            add("希望した機能\${r.mustHaveFeatures.size}項目のうち\${count}項目に対応しています")
+            add("希望した機能${r.mustHaveFeatures.size}項目のうち${count}項目に対応しています")
         }"""
 if oldr in s:s=s.replace(oldr,newr,1)
 needle='''        if (r.purchaseChannel != null && r.purchaseChannel != "特に決めていない" && !purchaseChannelMatches(r.purchaseChannel, c.purchaseChannels)) add("指定した購入先での販売条件を確認してください")
 '''
 extra=needle+'''        if(r.storageMinimumGb!=null&&c.storageGb<r.storageMinimumGb)add("希望ストレージ容量に届いていません。容量不足を許容できるか確認してください")
         r.mustHaveFeatures.forEach{f->when(featureStatus(c,f)){
-            SupportStatus.NOT_SUPPORTED->add("希望した\${featureLabel(f)}には対応していません")
-            SupportStatus.UNKNOWN,null->add("希望した\${featureLabel(f)}の対応状況は未確認です")
+            SupportStatus.NOT_SUPPORTED->add("希望した${featureLabel(f)}には対応していません")
+            SupportStatus.UNKNOWN,null->add("希望した${featureLabel(f)}の対応状況は未確認です")
             SupportStatus.SUPPORTED->Unit
         }}
 '''
-if "希望した\${featureLabel(f)}には対応していません" not in s:
+if "希望した${featureLabel(f)}には対応していません" not in s:
  if s.count(needle)!=1:raise SystemExit("caution insertion point missing")
  s=s.replace(needle,extra,1)
 p.write_text(s,encoding="utf-8")
@@ -164,15 +164,15 @@ oldu="""                        Spacer(Modifier.height(8.dp))
                             phone.normalPriceYen?.let { "通常価格データ：¥%,d".format(it) } ?: "価格データ：未確認",
 """
 newu="""                        Spacer(Modifier.height(8.dp))
-                        Text("希望条件への適合率：\${recommendation.fitScore}%",style=MaterialTheme.typography.titleMedium)
+                        Text("希望条件への適合率：${recommendation.fitScore}%",style=MaterialTheme.typography.titleMedium)
                         LinearProgressIndicator(progress={recommendation.fitScore/100f},modifier=Modifier.fillMaxWidth())
-                        Text("情報の確かさ：\${recommendation.confidence.label()}",style=MaterialTheme.typography.bodySmall)
+                        Text("情報の確かさ：${recommendation.confidence.label()}",style=MaterialTheme.typography.bodySmall)
                         Spacer(Modifier.height(8.dp))
                         Text(
                             phone.normalPriceYen?.let { "通常価格データ：¥%,d".format(it) } ?: "価格データ：未確認",
 """
 if oldu in u:u=u.replace(oldu,newu,1)
-elif "希望条件への適合率：\${recommendation.fitScore}%" not in u:raise SystemExit("result card insertion target missing")
+elif "希望条件への適合率：${recommendation.fitScore}%" not in u:raise SystemExit("result card insertion target missing")
 up.write_text(u,encoding="utf-8")
 
 (r/"tools/test_recommendation_fit_0_05_50.py").write_text('''from pathlib import Path
@@ -182,7 +182,7 @@ U=(R/"app/src/main/java/jp/smartphoneadvisor/app/MainActivity.kt").read_text(enc
 T=(R/"app/src/test/java/jp/smartphoneadvisor/app/domain/RecommendationEngineTest.kt").read_text(encoding="utf-8")
 assert "conditionFitPercent(requirement, candidate)" in E and "MIN_RECOMMENDATION_FIT_PERCENT = 45" in E
 assert "mustHaveMatches(requirement.mustHaveFeatures, candidate)" not in E
-assert "希望条件への適合率：\${recommendation.fitScore}%" in U and "LinearProgressIndicator" in U
+assert "希望条件への適合率：${recommendation.fitScore}%" in U and "LinearProgressIndicator" in U
 assert "unmetAndUnknownFeaturePreferencesRemainAsNearMatchRecommendations" in T and "fitPercentRanksCloserConditionMatchesFirst" in T
 print("0.05.50 recommendation fit static regression: PASS")
 ''',encoding="utf-8")
