@@ -147,7 +147,7 @@ newt="""    @Test fun unmetAndUnknownFeaturePreferencesRemainAsNearMatchRecommen
     }
     @Test fun fitPercentRanksCloserConditionMatchesFirst() {
         val close=phone(1,"Close","A社",storage=512,channels="SIM_FREE")
-        val far=phone(2,"Far","B社",storage=128,channels="DOCOMO",waterproof=SupportStatus.NOT_SUPPORTED).copy(fingerprint=SupportStatus.NOT_SUPPORTED,wirelessCharging=SupportStatus.NOT_SUPPORTED)
+        val far=phone(2,"Far","B社",storage=256,channels="DOCOMO",waterproof=SupportStatus.NOT_SUPPORTED).copy(fingerprint=SupportStatus.NOT_SUPPORTED,wirelessCharging=SupportStatus.SUPPORTED)
         val r=UserRequirement(CandidateOs.ANDROID,BudgetRequirement(150_000,200_000),PrimaryUse.GENERAL,storageMinimumGb=512,purchaseChannel="SIMフリー",
             mustHaveFeatures=setOf(MustHaveFeature.WATERPROOF,MustHaveFeature.FINGERPRINT,MustHaveFeature.WIRELESS_CHARGING))
         val result=RecommendationEngine.recommend(r,listOf(far,close))
