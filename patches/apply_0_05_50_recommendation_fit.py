@@ -140,7 +140,8 @@ oldt="""    @Test fun mustHaveUnknownIsNotSupported() {
 """
 newt="""    @Test fun unmetAndUnknownFeaturePreferencesRemainAsNearMatchRecommendations() {
         val c=phone(1,"NearMatch","A社",waterproof=SupportStatus.NOT_SUPPORTED).copy(fingerprint=SupportStatus.UNKNOWN,wirelessCharging=SupportStatus.NOT_SUPPORTED)
-        val result=RecommendationEngine.recommend(UserRequirement(CandidateOs.ANDROID,BudgetRequirement(null,200_000),PrimaryUse.GENERAL,
+        val result=RecommendationEngine.recommend(UserRequirement(CandidateOs.ANDROID,BudgetRequirement(150_000,200_000),PrimaryUse.GENERAL,
+            storageMinimumGb=256,purchaseChannel="SIMフリー",
             mustHaveFeatures=setOf(MustHaveFeature.WATERPROOF,MustHaveFeature.FINGERPRINT,MustHaveFeature.WIRELESS_CHARGING)),listOf(c))
         assertEquals(1,result.size);assertTrue(result.first().fitScore<100)
         assertTrue(result.first().cautions.any{it.contains("防水")});assertTrue(result.first().cautions.any{it.contains("未確認")})
