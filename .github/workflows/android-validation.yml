@@ -590,7 +590,7 @@ jobs:
           name: SmartphoneAdvisor-test-reports
           path: |
             ${{ env.SOURCE_ZIP }}
-            SmartphoneAdvisor_0.05.49_catalog-auto-monitor.zip
+            SmartphoneAdvisor_0.05.50_catalog-auto-monitor.zip
             ${{ runner.temp }}/python-regression.log
             extracted/**/test_results_*.txt
             ${{ runner.temp }}/gradle-build.log
