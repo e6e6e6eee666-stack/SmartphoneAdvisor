@@ -310,10 +310,10 @@ jobs:
           python3 patches/apply_0_05_48_signing.py
           python3 patches/apply_0_05_49_diagnostic_reason_fix.py
           APP_VERSION="$(sed -nE 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' "$ANDROID_PROJECT_DIR/app/build.gradle.kts" | head -n 1)"
-          test "$APP_VERSION" = "0.05.48"
+          test "$APP_VERSION" = "0.05.49"
           echo "APP_VERSION=$APP_VERSION" >> "$GITHUB_ENV"
           echo "SOURCE_VERSION=$APP_VERSION" >> "$GITHUB_ENV"
-          echo "Prepared app version $APP_VERSION (versionCode 190)." >> "$GITHUB_STEP_SUMMARY"
+          echo "Prepared app version $APP_VERSION (versionCode 191)." >> "$GITHUB_STEP_SUMMARY"
 
       # --------------------------------------------------
       # 6. Python regression tests
