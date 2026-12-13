@@ -490,7 +490,7 @@ jobs:
       # 10.5. Persist the validated versioned source archive
       # --------------------------------------------------
       - name: Commit validated 0.05.50 source ZIP
-        if: success() && env.SOURCE_VERSION == '0.05.49'
+        if: success() && env.SOURCE_VERSION == '0.05.50'
         env:
           GITHUB_TOKEN: ${{ github.token }}
         shell: bash
