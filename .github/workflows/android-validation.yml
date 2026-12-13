@@ -310,7 +310,7 @@ jobs:
       # 5.8. Apply 0.05.48 source attribution and browse layout fixes
       # --------------------------------------------------
       - name: Prepare 0.05.48 source
-        if: env.SOURCE_VERSION == '0.05.47' || env.SOURCE_VERSION == '0.05.48' || env.SOURCE_VERSION == '0.05.50'
+        if: env.SOURCE_VERSION == '0.05.47' || env.SOURCE_VERSION == '0.05.48'
         shell: bash
         run: |
           set -euo pipefail
