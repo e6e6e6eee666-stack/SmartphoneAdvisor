@@ -388,6 +388,7 @@ jobs:
           # Rebuild dated audit snapshots from the patched catalog before regression tests.
           import csv
           import json
+          import re
           from collections import Counter
 
           catalog_path = root / "app/src/main/assets/phones.json"
