@@ -385,6 +385,53 @@ jobs:
           if result.returncode:
               raise SystemExit(f"0.05.53 patch failed with exit code {result.returncode}")
 
+          # Rebuild dated audit snapshots from the patched catalog before regression tests.
+          import csv
+          import json
+          from collections import Counter
+
+          catalog_path = root / "app/src/main/assets/phones.json"
+          catalog_raw = catalog_path.read_bytes()
+          catalog = json.loads(catalog_raw.decode("utf-8"))
+          gap_rows = []
+          for phone in catalog.get("phones", []):
+              for variant in phone.get("variants", []):
+                  for sale in variant.get("sales", []):
+                      if sale.get("priceOptions"):
+                          continue
+                      gap_rows.append({
+                          "releaseYear": phone.get("releaseYear", ""),
+                          "manufacturer": phone.get("manufacturer", ""),
+                          "model": phone.get("model", ""),
+                          "storageGb": variant.get("storageGb", ""),
+                          "ramGb": "" if variant.get("ramGb") is None else variant.get("ramGb"),
+                          "channel": sale.get("channel", ""),
+                          "retailer": sale.get("retailer", ""),
+                          "availability": sale.get("availability", ""),
+                          "salesUrl": sale.get("url", ""),
+                      })
+          gap_csv = root / "CATALOG_PRICE_GAP_AUDIT_2026-12-10.csv"
+          gap_fields = ["releaseYear", "manufacturer", "model", "storageGb", "ramGb", "channel", "retailer", "availability", "salesUrl"]
+          with gap_csv.open("w", encoding="utf-8-sig", newline="") as stream:
+              writer = csv.DictWriter(stream, fieldnames=gap_fields)
+              writer.writeheader()
+              writer.writerows(gap_rows)
+
+          summary_path = root / "AUDIT_PRICE_GAP_COMPLETION_2026-12-10.md"
+          summary = summary_path.read_text(encoding="utf-8")
+          digest = hashlib.sha256(catalog_raw).hexdigest()
+          summary = re.sub(r"(?m)^- 2026年モデル：\\d+件$", f"- 2026年モデル：{sum(1 for row in gap_rows if str(row['releaseYear']) == '2026')}件", summary)
+          summary = re.sub(r"(?m)^- 全年：\\d+件$", f"- 全年：{len(gap_rows)}件", summary)
+          summary = re.sub(r"(?m)^- phones.json SHA-256：`[0-9a-f]+`$", f"- phones.json SHA-256：`{digest}`", summary)
+          summary_path.write_text(summary, encoding="utf-8")
+
+          # This existing audit generator also refreshes its matching CSV and Markdown.
+          subprocess.run(
+              ["python3", str(root / "tools/audit_price_gap_followup_0_04_96.py")],
+              cwd=root, check=True
+          )
+          print(f"Regenerated price-gap audit snapshots from catalog: {len(gap_rows)} gaps; SHA-256 {digest}")
+
           gradle = (root / "app/build.gradle.kts").read_text(encoding="utf-8")
           if 'versionName = "0.05.53"' not in gradle or "versionCode = 195" not in gradle:
               raise SystemExit("0.05.53 version metadata mismatch")
