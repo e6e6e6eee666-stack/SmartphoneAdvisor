@@ -428,7 +428,7 @@ jobs:
 
           # This existing audit generator also refreshes its matching CSV and Markdown.
           subprocess.run(
-              ["python3", str(root / "tools/audit_price_gap_followup_0_04_96.py")],
+              ["python3", "tools/audit_price_gap_followup_0_04_96.py"],
               cwd=root, check=True
           )
           print(f"Regenerated price-gap audit snapshots from catalog: {len(gap_rows)} gaps; SHA-256 {digest}")
