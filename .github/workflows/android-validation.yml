@@ -352,6 +352,77 @@ jobs:
           echo "Prepared app version $APP_VERSION (versionCode 192)." >> "$GITHUB_STEP_SUMMARY"
 
       # --------------------------------------------------
+      # 5.95. Reconstruct the exact 0.05.53 source from the committed 0.05.50 base
+      # --------------------------------------------------
+      - name: Prepare 0.05.53 source delta
+        if: env.SOURCE_VERSION == '0.05.50'
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 - <<'PY'
+          import base64
+          import hashlib
+          import os
+          import subprocess
+          import zipfile
+          import zlib
+          from pathlib import Path
+
+          root = Path(os.environ["ANDROID_PROJECT_DIR"])
+          encoded = Path("patches/smartphoneadvisor_0.05.53_delta.zlib.b64").read_text(encoding="ascii").strip()
+          patch_bytes = zlib.decompress(base64.b64decode(encoded, validate=True))
+          patch_file = Path(os.environ["RUNNER_TEMP"]) / "smartphoneadvisor_0.05.53.patch"
+          patch_file.write_bytes(patch_bytes)
+
+          result = subprocess.run(
+              ["patch", "--batch", "--forward", "-p1", "-i", str(patch_file)],
+              cwd=root, text=True, capture_output=True
+          )
+          print(result.stdout)
+          if result.stderr:
+              print(result.stderr)
+          if result.returncode:
+              raise SystemExit(f"0.05.53 patch failed with exit code {result.returncode}")
+
+          gradle = (root / "app/build.gradle.kts").read_text(encoding="utf-8")
+          if 'versionName = "0.05.53"' not in gradle or "versionCode = 195" not in gradle:
+              raise SystemExit("0.05.53 version metadata mismatch")
+          if gradle.count("buildTypes {") != 1:
+              raise SystemExit("Expected one debug buildTypes block after deduplication")
+
+          package = Path(os.environ["GITHUB_WORKSPACE"]) / "SmartphoneAdvisor_0.05.53_catalog-auto-monitor.zip"
+          with zipfile.ZipFile(package, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+              for path in sorted(root.rglob("*")):
+                  if not path.is_file():
+                      continue
+                  relative = path.relative_to(root)
+                  if any(part in {"build", ".gradle", "__pycache__"} for part in relative.parts):
+                      continue
+                  archive.write(path, relative.as_posix())
+
+          with zipfile.ZipFile(package) as archive:
+              bad = archive.testzip()
+              if bad:
+                  raise SystemExit(f"Source ZIP integrity failure: {bad}")
+          digest = hashlib.sha256(package.read_bytes()).hexdigest()
+
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              env.write(f"SOURCE_ZIP={package}\n")
+              env.write("SOURCE_VERSION=0.05.53\n")
+              env.write("APP_VERSION=0.05.53\n")
+              env.write(f"SOURCE_ZIP_SHA256={digest}\n")
+
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write("## Prepared SmartphoneAdvisor 0.05.53 source\n\n")
+              summary.write("- Base: committed 0.05.50 archive plus checked-in source delta\n")
+              summary.write("- Version: 0.05.53 / versionCode 195\n")
+              summary.write("- Duplicate buildTypes blocks: reduced from 3 to 1\n")
+              summary.write(f"- ZIP SHA-256: `{digest}`\n\n")
+          print(f"Prepared {package}; SHA-256 {digest}")
+          PY
+
+      # --------------------------------------------------
       # 6. Python regression tests
       # --------------------------------------------------
       - name: Run Python regression suite
@@ -490,7 +561,7 @@ jobs:
       # 10.5. Persist the validated versioned source archive
       # --------------------------------------------------
       - name: Commit validated 0.05.50 source ZIP
-        if: success() && env.SOURCE_VERSION == '0.05.50'
+        if: success() && env.SOURCE_VERSION == '0.05.53'
         env:
           GITHUB_TOKEN: ${{ github.token }}
         shell: bash
@@ -511,7 +582,7 @@ jobs:
           token = os.environ["GITHUB_TOKEN"]
           import zipfile
           project = Path(os.environ["ANDROID_PROJECT_DIR"])
-          target = "SmartphoneAdvisor_0.05.50_catalog-auto-monitor.zip"
+          target = "SmartphoneAdvisor_0.05.53_catalog-auto-monitor.zip"
           archive = Path(os.environ["GITHUB_WORKSPACE"]) / target
           with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as output:
               for path in sorted(project.rglob("*")):
@@ -555,7 +626,7 @@ jobs:
                   raise
 
           payload = {
-              "message": "Add validated SmartphoneAdvisor 0.05.50 source archive",
+              "message": "Add validated SmartphoneAdvisor 0.05.53 source archive",
               "content": base64.b64encode(data).decode("ascii"),
               "branch": branch,
           }
@@ -590,7 +661,7 @@ jobs:
           name: SmartphoneAdvisor-test-reports
           path: |
             ${{ env.SOURCE_ZIP }}
-            SmartphoneAdvisor_0.05.50_catalog-auto-monitor.zip
+            SmartphoneAdvisor_0.05.53_catalog-auto-monitor.zip
             ${{ runner.temp }}/python-regression.log
             extracted/**/test_results_*.txt
             ${{ runner.temp }}/gradle-build.log
