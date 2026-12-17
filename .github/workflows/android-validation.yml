@@ -420,8 +420,8 @@ jobs:
           summary_path = root / "AUDIT_PRICE_GAP_COMPLETION_2026-12-10.md"
           summary = summary_path.read_text(encoding="utf-8")
           digest = hashlib.sha256(catalog_raw).hexdigest()
-          summary = re.sub(r"(?m)^- 2026年モデル：\\d+件$", f"- 2026年モデル：{sum(1 for row in gap_rows if str(row['releaseYear']) == '2026')}件", summary)
-          summary = re.sub(r"(?m)^- 全年：\\d+件$", f"- 全年：{len(gap_rows)}件", summary)
+          summary = re.sub(r"(?m)^- 2026年モデル：\d+件$", f"- 2026年モデル：{sum(1 for row in gap_rows if str(row['releaseYear']) == '2026')}件", summary)
+          summary = re.sub(r"(?m)^- 全年：\d+件$", f"- 全年：{len(gap_rows)}件", summary)
           summary = re.sub(r"(?m)^- phones.json SHA-256：`[0-9a-f]+`$", f"- phones.json SHA-256：`{digest}`", summary)
           summary_path.write_text(summary, encoding="utf-8")
 
