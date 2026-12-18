@@ -471,6 +471,38 @@ jobs:
           PY
 
       # --------------------------------------------------
+      # 5.96. Recheck diagnostic candidate data and build a reproducible 0.05.54 source
+      # --------------------------------------------------
+      - name: Prepare 0.05.54 diagnostic candidate recovery
+        if: env.SOURCE_VERSION == '0.05.53'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 patches/apply_0_05_54_diagnostic_recovery.py
+          grep -q 'versionName = "0.05.54"' "$ANDROID_PROJECT_DIR/app/build.gradle.kts"
+          grep -q 'versionCode = 196' "$ANDROID_PROJECT_DIR/app/build.gradle.kts"
+
+          PACKAGE="$GITHUB_WORKSPACE/SmartphoneAdvisor_0.05.54_catalog-auto-monitor.zip"
+          (cd "$ANDROID_PROJECT_DIR" && zip -qr "$PACKAGE" .)
+          unzip -tq "$PACKAGE"
+          ZIP_SHA256="$(sha256sum "$PACKAGE" | awk '{print $1}')"
+
+          echo "SOURCE_ZIP=$PACKAGE" >> "$GITHUB_ENV"
+          echo "SOURCE_VERSION=0.05.54" >> "$GITHUB_ENV"
+          echo "APP_VERSION=0.05.54" >> "$GITHUB_ENV"
+          echo "SOURCE_ZIP_SHA256=$ZIP_SHA256" >> "$GITHUB_ENV"
+
+          {
+            echo "## Prepared SmartphoneAdvisor 0.05.54 source"
+            echo ""
+            echo "- Version: 0.05.54 / versionCode 196"
+            echo "- Price and feature data refreshed; stale Pixel 11 Pro normal-price row deliberately retained."
+            echo "- ZIP SHA-256: $ZIP_SHA256"
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "Prepared $PACKAGE; SHA-256 $ZIP_SHA256"
+
+      # --------------------------------------------------
       # 6. Python regression tests
       # --------------------------------------------------
       - name: Run Python regression suite
