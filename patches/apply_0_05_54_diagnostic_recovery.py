@@ -29,6 +29,9 @@ for phone in catalog["phones"]:
             for sale in variant.get("sales", []):
                 if sale.get("channel") != "SIM_FREE":
                     continue
+                if maker == "Google" and model == "Pixel 11":
+                    # Reuse the exact existing Google Store listing identity seeded by VerifiedSalesSeed.
+                    sale["url"] = "https://store.google.com/jp/product/pixel_11"
                 for price in sale.get("priceOptions", []):
                     if price.get("priceType") == "NORMAL":
                         if price.get("priceYen") != yen:
@@ -121,6 +124,7 @@ Verify the agreed diagnostic against the actual Room catalog: Android, SIM-free,
 
 ## Changes
 - Rechecked official SIM-free normal prices on 2026-12-18: Pixel 11 512GB JPY 156,800; Galaxy S26 512GB JPY 183,300; Xiaomi 17 Ultra 512GB JPY 199,800. Campaign discounts, trade-in and points are excluded.
+- Pixel 11's SIM-free listing URL is normalized to the exact pre-existing Google Store listing identity so the importer can append the fresh price observation instead of preserving the stale row.
 - Pixel 11 Pro 512GB retains its last normal-price observation (2026-10-16). The current Google Store offer price is not substituted for the normal price.
 - Backfilled Galaxy S26 and Xiaomi 17 Ultra waterproofing, fingerprint and wireless charging from Japanese official specifications. Pixel 11 already had these facts.
 - Added an Android/Room runtime test that imports the actual phones.json, runs the same DAO query and recommendation engine, and checks the 2–5 result behavior.
@@ -202,6 +206,10 @@ for p in D["phones"]:
                     found[(p["manufacturer"], p["model"], v["storageGb"])] = (x["priceYen"], x["checkedAt"], x.get("sourceUrl"))
 for key, price in expected.items():
     assert key in found and found[key][0] == price and found[key][1] == "2026-12-18" and found[key][2].startswith("https://"), f"bad current price row {key}: {found.get(key)}"
+pixel = next(x for x in D["phones"] if x["manufacturer"] == "Google" and x["model"] == "Pixel 11")
+pixel_variant = next(x for x in pixel["variants"] if x["storageGb"] == 512)
+pixel_sale = next(x for x in pixel_variant["sales"] if x["channel"] == "SIM_FREE")
+assert pixel_sale["url"] == "https://store.google.com/jp/product/pixel_11"
 p = next(x for x in D["phones"] if x["manufacturer"] == "Google" and x["model"] == "Pixel 11 Pro")
 v = next(x for x in p["variants"] if x["storageGb"] == 512)
 sale = next(x for x in v["sales"] if x["channel"] == "SIM_FREE")
