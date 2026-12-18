@@ -174,7 +174,9 @@ class DiagnosticScenarioRuntimeTest {
                 storageMinimumGb = 512, purchaseChannel = "SIMフリー", productConditionPreference = "新品のみ",
                 mustHaveFeatures = setOf(MustHaveFeature.WATERPROOF, MustHaveFeature.FINGERPRINT, MustHaveFeature.WIRELESS_CHARGING))
             val results = RecommendationEngine.recommend(requirement, candidates, limit = 3)
-            println("DIAGNOSTIC_SCENARIO_RESULTS=" + results.joinToString(" | ") { it.phone.modelName + " " + it.phone.storageGb + "GB fit=" + it.fitScore + "%" })
+            val diagnosticSummary = "DIAGNOSTIC_SCENARIO_RESULTS=" + results.joinToString(" | ") { it.phone.modelName + " " + it.phone.storageGb + "GB fit=" + it.fitScore + "%" }
+            android.util.Log.i("SmartphoneAdvisorDiagnostic", diagnosticSummary)
+            println(diagnosticSummary)
             assertTrue("Expected 2-5 recommendations, got " + results.size, results.size in 2..5)
             assertTrue("Pixel 11 should remain a recommendation", results.any { it.phone.modelName == "Pixel 11" })
             assertTrue("Stale Pixel 11 Pro must not be recommended", results.none { it.phone.modelName == "Pixel 11 Pro" })

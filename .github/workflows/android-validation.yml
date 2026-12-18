@@ -635,13 +635,16 @@ jobs:
           profile: pixel_2
           disable-linux-hw-accel: auto
           working-directory: ${{ github.workspace }}/${{ env.ANDROID_PROJECT_DIR }}
-          script: gradle --no-daemon --warning-mode all --stacktrace connectedDebugAndroidTest
+          script: |
+            gradle --no-daemon --warning-mode all --stacktrace connectedDebugAndroidTest
+            mkdir -p app/build/outputs/logs
+            adb logcat -d -s SmartphoneAdvisorDiagnostic:I > app/build/outputs/logs/diagnostic-scenario.log || true
 
       # --------------------------------------------------
       # 10.5. Persist the validated versioned source archive
       # --------------------------------------------------
-      - name: Commit validated 0.05.50 source ZIP
-        if: success() && env.SOURCE_VERSION == '0.05.53'
+      - name: Commit validated source ZIP
+        if: success() && startsWith(env.SOURCE_VERSION, '0.05.')
         env:
           GITHUB_TOKEN: ${{ github.token }}
         shell: bash
@@ -660,18 +663,11 @@ jobs:
           repo = os.environ["GITHUB_REPOSITORY"]
           branch = os.environ["GITHUB_REF_NAME"]
           token = os.environ["GITHUB_TOKEN"]
-          import zipfile
-          project = Path(os.environ["ANDROID_PROJECT_DIR"])
-          target = "SmartphoneAdvisor_0.05.53_catalog-auto-monitor.zip"
-          archive = Path(os.environ["GITHUB_WORKSPACE"]) / target
-          with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as output:
-              for path in sorted(project.rglob("*")):
-                  if not path.is_file():
-                      continue
-                  relative = path.relative_to(project)
-                  if any(part in {"build", ".gradle"} for part in relative.parts):
-                      continue
-                  output.write(path, relative.as_posix())
+          archive = Path(os.environ["SOURCE_ZIP"])
+          target = archive.name
+          source_version = os.environ["SOURCE_VERSION"]
+          if not archive.is_file():
+              raise SystemExit(f"Validated source ZIP does not exist: {archive}")
           data = archive.read_bytes()
           blob_sha = hashlib.sha1(
               b"blob " + str(len(data)).encode() + bytes([0]) + data
@@ -706,7 +702,7 @@ jobs:
                   raise
 
           payload = {
-              "message": "Add validated SmartphoneAdvisor 0.05.53 source archive",
+              "message": f"Add validated SmartphoneAdvisor {source_version} source archive",
               "content": base64.b64encode(data).decode("ascii"),
               "branch": branch,
           }
@@ -741,7 +737,7 @@ jobs:
           name: SmartphoneAdvisor-test-reports
           path: |
             ${{ env.SOURCE_ZIP }}
-            SmartphoneAdvisor_0.05.53_catalog-auto-monitor.zip
+            SmartphoneAdvisor_0.05.54_catalog-auto-monitor.zip
             ${{ runner.temp }}/python-regression.log
             extracted/**/test_results_*.txt
             ${{ runner.temp }}/gradle-build.log
