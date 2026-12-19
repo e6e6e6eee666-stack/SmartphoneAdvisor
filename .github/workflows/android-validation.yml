@@ -503,6 +503,37 @@ jobs:
           echo "Prepared $PACKAGE; SHA-256 $ZIP_SHA256"
 
       # --------------------------------------------------
+      # 5.97. Apply diagnosis selection UX changes for 0.05.55
+      # --------------------------------------------------
+      - name: Prepare 0.05.55 diagnosis UI
+        if: env.SOURCE_VERSION == '0.05.54'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 patches/apply_0_05_55_ui.py
+          cp patches/apply_0_05_55_ui.py "$ANDROID_PROJECT_DIR/tools/apply_0_05_55_ui.py"
+          grep -q 'versionCode = 197' "$ANDROID_PROJECT_DIR/app/build.gradle.kts"
+          grep -q 'versionName = "0.05.55"' "$ANDROID_PROJECT_DIR/app/build.gradle.kts"
+          PACKAGE="$GITHUB_WORKSPACE/SmartphoneAdvisor_0.05.55_catalog-auto-monitor.zip"
+          (cd "$ANDROID_PROJECT_DIR" && zip -qr "$PACKAGE" .)
+          unzip -tq "$PACKAGE"
+          ZIP_SHA256="$(sha256sum "$PACKAGE" | awk '{print $1}')"
+          echo "SOURCE_ZIP=$PACKAGE" >> "$GITHUB_ENV"
+          echo "SOURCE_VERSION=0.05.55" >> "$GITHUB_ENV"
+          echo "APP_VERSION=0.05.55" >> "$GITHUB_ENV"
+          echo "SOURCE_ZIP_SHA256=$ZIP_SHA256" >> "$GITHUB_ENV"
+          {
+            echo "## Prepared SmartphoneAdvisor 0.05.55 source"
+            echo ""
+            echo "- Version: 0.05.55 / versionCode 197"
+            echo "- Multi-select cards respond across the full card surface."
+            echo "- Both home diagnosis choices use matching primary buttons and clarified copy."
+            echo "- ZIP SHA-256: $ZIP_SHA256"
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "Prepared $PACKAGE; SHA-256 $ZIP_SHA256"
+
+      # --------------------------------------------------
       # 6. Python regression tests
       # --------------------------------------------------
       - name: Run Python regression suite
