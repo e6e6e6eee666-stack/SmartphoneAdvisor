@@ -654,7 +654,7 @@ jobs:
                   if finding.get("id") == "JAPAN-NEW-SMARTPHONES-2026-12-22-058" and url not in finding.get("sourceUrls", []):
                       finding.setdefault("sourceUrls", []).append(url)
           data["generatedFrom"] = "SmartphoneAdvisor 0.05.59; 2026-12-22 Japan official smartphone data"
-          catalog.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          catalog.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           expansion_path = root / "app/src/main/java/jp/smartphoneadvisor/app/data/CatalogExpansion.kt"
           expansion = expansion_path.read_text(encoding="utf-8")
           start = expansion.index('Record("OPPO", "Find X", "OPPO Find X10"')
@@ -670,14 +670,14 @@ jobs:
           digest = hashlib.sha256(catalog.read_bytes()).hexdigest()
           summary_path = root / "AUDIT_PRICE_GAP_COMPLETION_2026-12-10.md"
           summary = summary_path.read_text(encoding="utf-8")
-          summary = re.sub(r"(phones.json SHA-256：`)[0-9a-f]{64}(`)", rf"\\g<1>{digest}\\g<2>", summary)
+          summary = re.sub(r"(phones.json SHA-256：`)[0-9a-f]{64}(`)", rf"\g<1>{digest}\g<2>", summary)
           summary = summary.replace("（0.05.58）", "（0.05.59）")
           summary_path.write_text(summary, encoding="utf-8")
           new_test = root / "tools/test_new_japan_smartphones_0_05_59.py"
           test_text = new_test.read_text(encoding="utf-8")
-          test_text += '\\nassert all(u in data["authoritativeCoreSources"] for u in ' + repr(spec_urls) + ')\\n'
-          test_text += 'assert "microSd = SupportStatus.NOT_SUPPORTED" in e and "osaifu = SupportStatus.NOT_SUPPORTED" in e\\n'
-          test_text += 'assert "8K/30fps・4K/120fps Dolby Vision" in e and "EIS/OIS" in e\\n'
+          test_text += '\nassert all(u in data["authoritativeCoreSources"] for u in ' + repr(spec_urls) + ')\n'
+          test_text += 'assert "microSd = SupportStatus.NOT_SUPPORTED" in e and "osaifu = SupportStatus.NOT_SUPPORTED" in e\n'
+          test_text += 'assert "8K/30fps・4K/120fps Dolby Vision" in e and "EIS/OIS" in e\n'
           new_test.write_text(test_text, encoding="utf-8")
           worklog = root / "WORK_LOG_0.05.59.md"
           work = worklog.read_text(encoding="utf-8").replace("No catalog or feature change;", "Corrected official OPPO spec provenance and runtime flags; no change to model/variant/price counts;")
