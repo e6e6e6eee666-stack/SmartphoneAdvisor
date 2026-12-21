@@ -1131,6 +1131,7 @@ jobs:
           x_block = x_block.replace('microSd = SupportStatus.NOT_SUPPORTED, physical =', 'microSd = SupportStatus.NOT_SUPPORTED, headphone = SupportStatus.NOT_SUPPORTED, physical =')
           p_block = p_block.replace('osaifu = SupportStatus.SUPPORTED', 'osaifu = SupportStatus.NOT_SUPPORTED')
           p_block = p_block.replace('CameraTemplate(200.0, 200.0, 200.0, 50.0, "4K/120fps Dolby Vision", "OIS"', 'CameraTemplate(200.0, 200.0, 200.0, 50.0, "8K/30fps・4K/120fps Dolby Vision", "OIS/EIS"')
+          p_block = p_block.replace('wireless = SupportStatus.SUPPORTED, physical =', 'wireless = SupportStatus.SUPPORTED, microSd = SupportStatus.NOT_SUPPORTED, headphone = SupportStatus.NOT_SUPPORTED, physical =')
           p_block = p_block.replace('microSd = SupportStatus.NOT_SUPPORTED, physical =', 'microSd = SupportStatus.NOT_SUPPORTED, headphone = SupportStatus.NOT_SUPPORTED, physical =')
           expansion = expansion[:x_start] + x_block + p_block + expansion[m_start:]
           expansion_path.write_text(expansion, encoding="utf-8")
