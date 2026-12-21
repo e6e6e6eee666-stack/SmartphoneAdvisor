@@ -605,7 +605,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import json, os
+          import json, os, re
           from pathlib import Path
           root = Path(os.environ["ANDROID_PROJECT_DIR"])
           tools = root / "tools"
@@ -932,6 +932,32 @@ jobs:
           # Add source-backed compute specifications to the existing SeedData model/variant path.
           seed_path = root / "app/src/main/java/jp/smartphoneadvisor/app/data/SeedData.kt"
           seed = seed_path.read_text(encoding="utf-8")
+          spec_constants = """
+              private val redmagic12Physical = PhysicalSpecsEntity(0, 0, 163.03, 75.96, 8.55, 223.0, "REDMAGIC日本公式・Global公式")
+              private val redmagic12Display = DisplaySpecsEntity(0, 0, null, null, 6.85, "2688 x 1216", "AMOLED", 185, "REDMAGIC日本公式")
+              private val redmagic12Camera = CameraSpecsEntity(0, 0, 50.0, 50.0, null, 16.0, null, "OIS", "REDMAGIC日本公式")
+              private val redmagic12Battery = BatterySpecsEntity(0, 0, 8400, 80, SupportStatus.SUPPORTED, null, null, "REDMAGIC日本公式")
+              private val redmagic12Connectivity = ConnectivitySpecsEntity(0, 0, SupportStatus.SUPPORTED, 2, SupportStatus.NOT_SUPPORTED, "Wi-Fi 7", "Bluetooth 6.0", "REDMAGIC公式")
+              private val redmagic12Software = SoftwareSpecsEntity(0, 0, "REDMAGIC OS 12 / Android 17", null, null, "REDMAGIC日本公式")
+              private val redmagic12Compute = ComputeSpecsEntity(0, 0, "Snapdragon 8 Elite Extreme Gen 6", 2.0, "2+6 Oryon CPU architecture", 5000, "Adreno", "LPDDR5X Ultra Pro", "UFS 4.1 Pro", "AquaCore Cooling System 3.0; dual-loop liquid cooling; 25,500 RPM turbo fan; vapor chamber; Composite Liquid Metal 4.0", "https://global.redmagic.gg/pages/redmagic-12-pro-specs", 1797897600000L)
+              private val findX10Physical = PhysicalSpecsEntity(0, 0, 157.0, 74.0, 8.4, 216.0, "OPPO Japan公式")
+              private val findX10Display = DisplaySpecsEntity(0, 0, null, null, 6.6, "2768 x 1272", "AMOLED", 144, "OPPO Japan公式")
+              private val findX10Camera = CameraSpecsEntity(0, 0, 200.0, 50.0, 200.0, 50.0, "8K/30fps・4K/120fps Dolby Vision", "EIS/OIS", "OPPO Japan公式")
+              private val findX10Battery = BatterySpecsEntity(0, 0, 8000, 80, SupportStatus.SUPPORTED, null, null, "OPPO Japan公式")
+              private val findX10Connectivity = ConnectivitySpecsEntity(0, 0, SupportStatus.SUPPORTED, 2, SupportStatus.SUPPORTED, "Wi-Fi 7", "Bluetooth 6.2", "OPPO Japan公式")
+              private val findX10Software = SoftwareSpecsEntity(0, 0, "ColorOS 17 / Android 17", null, null, "OPPO Japan公式")
+              private val findX10Compute = ComputeSpecsEntity(0, 0, "MediaTek Dimensity 9600M", null, "4.21GHz×1 + 3.5GHz×3 + 2.7GHz×4", 4210, "ARM Mali Drage MC12", "LPDDR5X", "UFS 4.1", null, "https://www.oppo.com/jp/smartphones/series-find-x/find-x10/specs/", 1797897600000L)
+              private val findX10ProMaxPhysical = PhysicalSpecsEntity(0, 0, 161.0, 77.0, 8.4, 233.0, "OPPO Japan公式")
+              private val findX10ProMaxDisplay = DisplaySpecsEntity(0, 0, null, null, 6.8, "2772 x 1272", "AMOLED", 144, "OPPO Japan公式")
+              private val findX10ProMaxCamera = CameraSpecsEntity(0, 0, 200.0, 200.0, 200.0, 50.0, "8K/30fps・4K/120fps Dolby Vision", "OIS/EIS", "OPPO Japan公式")
+              private val findX10ProMaxBattery = BatterySpecsEntity(0, 0, 8000, 80, SupportStatus.SUPPORTED, null, null, "OPPO Japan公式")
+              private val findX10ProMaxConnectivity = ConnectivitySpecsEntity(0, 0, SupportStatus.SUPPORTED, 2, SupportStatus.SUPPORTED, "Wi-Fi 7", "Bluetooth 6.2", "OPPO Japan公式")
+              private val findX10ProMaxSoftware = SoftwareSpecsEntity(0, 0, "ColorOS 17 / Android 17", null, null, "OPPO Japan公式")
+              private val findX10ProMaxCompute = ComputeSpecsEntity(0, 0, "MediaTek Dimensity 9600 Pro", 2.0, "4.55GHz×2 + 4.35GHz×3 + 3.1GHz×3", 4550, "ARM Mali G2-ultra @ 1.8GHz", "LPDDR5X", "UFS 4.1", null, "https://www.oppo.com/jp/smartphones/series-find-x/find-x10-pro-max/specs/", 1797897600000L)
+          """
+          if '    val phones = listOf(' not in seed:
+              raise SystemExit("SeedData phones list anchor missing")
+          seed = seed.replace('    val phones = listOf(', spec_constants + "\n    val phones = listOf(", 1)
           marker = "        )\n    )\n\n    suspend fun ensureSeeded(db: AppDatabase) = db.withTransaction"
           if seed.count(marker) != 1:
               raise SystemExit("SeedData phone-list insertion point missing")
@@ -991,6 +1017,15 @@ jobs:
                   computeSpecs = ComputeSpecsEntity(0, 0, "MediaTek Dimensity 9600 Pro", 2.0, "4.55GHz×2 + 4.35GHz×3 + 3.1GHz×3", 4550, "ARM Mali G2-ultra @ 1.8GHz", "LPDDR5X", "UFS 4.1", null, "https://www.oppo.com/jp/smartphones/series-find-x/find-x10-pro-max/specs/", 1797897600000L)
               ),
           """
+          for brand, model, count, fields in [
+              ("REDMAGIC", "REDMAGIC 12 Pro", 3, "physical = redmagic12Physical, display = redmagic12Display, cameraSpecs = redmagic12Camera, batterySpecs = redmagic12Battery, connectivitySpecs = redmagic12Connectivity, softwareSpecs = redmagic12Software"),
+              ("OPPO", "OPPO Find X10", 2, "physical = findX10Physical, display = findX10Display, cameraSpecs = findX10Camera, batterySpecs = findX10Battery, connectivitySpecs = findX10Connectivity, softwareSpecs = findX10Software"),
+              ("OPPO", "OPPO Find X10 Pro Max", 1, "physical = findX10ProMaxPhysical, display = findX10ProMaxDisplay, cameraSpecs = findX10ProMaxCamera, batterySpecs = findX10ProMaxBattery, connectivitySpecs = findX10ProMaxConnectivity, softwareSpecs = findX10ProMaxSoftware"),
+          ]:
+              pattern = rf'(manufacturer = "{brand}", model = "{model}".*?testNormalPriceYen = null,)'
+              new_records, count_added = re.subn(pattern, lambda match: match.group(1) + "\\n                  " + fields + ",", new_records, count=count, flags=re.S)
+              if count_added != count:
+                  raise SystemExit(f"Could not attach full spec templates for {model}: {count_added}/{count}")
           seed = seed.replace(marker, "        ),\n" + new_records + "    )\n\n    suspend fun ensureSeeded(db: AppDatabase) = db.withTransaction")
           old_filter = 'it.model == "Pixel 11 Pro XL" || it.model == "Xperia 1 VIII" || it.model == "Xiaomi 18 Pro Max" || it.model == "S200"'
           new_filter = old_filter + ' || it.model == "REDMAGIC 12 Pro" || it.model == "OPPO Find X10" || it.model == "OPPO Find X10 Pro Max"'
