@@ -1115,7 +1115,7 @@ jobs:
           red_start = expansion.index('Record("REDMAGIC", "REDMAGIC", "REDMAGIC 12 Pro"')
           red_end = expansion.index('Record("REDMAGIC", "REDMAGIC", "REDMAGIC 11 Pro"', red_start)
           red_block = expansion[red_start:red_end]
-          red_block = red_block.replace('wireless = SupportStatus.SUPPORTED, physical =', 'wireless = SupportStatus.SUPPORTED, esim = SupportStatus.NOT_SUPPORTED, headphone = SupportStatus.NOT_SUPPORTED, physical =')
+          red_block = red_block.replace('wireless = SupportStatus.SUPPORTED,', 'wireless = SupportStatus.SUPPORTED, esim = SupportStatus.NOT_SUPPORTED, headphone = SupportStatus.NOT_SUPPORTED,', 1)
           red_block = red_block.replace('CameraTemplate(50.0, 50.0, null, 16.0, "4K", "OIS"', 'CameraTemplate(50.0, 50.0, null, 16.0, null, "OIS"')
           expansion = expansion[:red_start] + red_block + expansion[red_end:]
           x_start = expansion.index('Record("OPPO", "Find X", "OPPO Find X10"')
@@ -1124,11 +1124,10 @@ jobs:
           x_block = expansion[x_start:p_start]
           p_block = expansion[p_start:m_start]
           x_block = x_block.replace('CameraTemplate(200.0, 50.0, 200.0, 50.0, "4K/120fps対応", "OIS"', 'CameraTemplate(200.0, 50.0, 200.0, 50.0, "8K/30fps・4K/120fps Dolby Vision", "EIS/OIS"')
-          x_block = x_block.replace('microSd = SupportStatus.NOT_SUPPORTED, physical =', 'microSd = SupportStatus.NOT_SUPPORTED, headphone = SupportStatus.NOT_SUPPORTED, physical =')
+          x_block = x_block.replace('wireless = SupportStatus.SUPPORTED,', 'wireless = SupportStatus.SUPPORTED, microSd = SupportStatus.NOT_SUPPORTED, headphone = SupportStatus.NOT_SUPPORTED,', 1)
           p_block = p_block.replace('osaifu = SupportStatus.SUPPORTED', 'osaifu = SupportStatus.NOT_SUPPORTED')
           p_block = p_block.replace('CameraTemplate(200.0, 200.0, 200.0, 50.0, "4K/120fps Dolby Vision", "OIS"', 'CameraTemplate(200.0, 200.0, 200.0, 50.0, "8K/30fps・4K/120fps Dolby Vision", "OIS/EIS"')
-          p_block = p_block.replace('wireless = SupportStatus.SUPPORTED, physical =', 'wireless = SupportStatus.SUPPORTED, microSd = SupportStatus.NOT_SUPPORTED, headphone = SupportStatus.NOT_SUPPORTED, physical =')
-          p_block = p_block.replace('microSd = SupportStatus.NOT_SUPPORTED, physical =', 'microSd = SupportStatus.NOT_SUPPORTED, headphone = SupportStatus.NOT_SUPPORTED, physical =')
+          p_block = p_block.replace('wireless = SupportStatus.SUPPORTED,', 'wireless = SupportStatus.SUPPORTED, microSd = SupportStatus.NOT_SUPPORTED, headphone = SupportStatus.NOT_SUPPORTED,', 1)
           expansion = expansion[:x_start] + x_block + p_block + expansion[m_start:]
           expansion_path.write_text(expansion, encoding="utf-8")
           dao_path = root / "app/src/main/java/jp/smartphoneadvisor/app/data/PhoneDao.kt"
