@@ -895,7 +895,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import json, os
+          import json, os, re
           from pathlib import Path
           root = Path(os.environ["ANDROID_PROJECT_DIR"])
           tools = root / "tools"
