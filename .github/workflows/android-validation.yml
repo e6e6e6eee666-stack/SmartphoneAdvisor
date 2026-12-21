@@ -1061,10 +1061,6 @@ jobs:
           if seed.count(old_existing) != 1:
               raise SystemExit("SeedData existing-variant compute backfill anchor missing")
           seed = seed.replace(old_existing, new_existing)
-          duplicate_compute = "            db.phoneDao().insertComputeSpecs(listOf((seed.computeSpecs ?: ComputeSpecsEntity(deviceVariantId = variantId)).copy(deviceVariantId = variantId, id = 0)))\n            db.phoneDao().insertComputeSpecs(listOf((seed.computeSpecs ?: ComputeSpecsEntity(deviceVariantId = variantId)).copy(deviceVariantId = variantId, id = 0)))"
-          if seed.count(duplicate_compute) != 1:
-              raise SystemExit("SeedData duplicate compute insert anchor missing")
-          seed = seed.replace(duplicate_compute, "            db.phoneDao().insertComputeSpecs(listOf((seed.computeSpecs ?: ComputeSpecsEntity(deviceVariantId = variantId)).copy(deviceVariantId = variantId, id = 0)))")
           old_price = """            db.phoneDao().insertPrices(
                 listOf(
                     PriceRecordEntity(
