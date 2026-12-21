@@ -673,6 +673,7 @@ jobs:
           summary = re.sub(r"(phones.json SHA-256：`)[0-9a-f]{64}(`)", rf"\g<1>{digest}\g<2>", summary)
           summary = summary.replace("（0.05.58）", "（0.05.59）")
           summary_path.write_text(summary, encoding="utf-8")
+          subprocess.run(["python3", "tools/audit_price_gap_followup_0_04_96.py"], cwd=root, check=True)
           new_test = root / "tools/test_new_japan_smartphones_0_05_59.py"
           test_text = new_test.read_text(encoding="utf-8")
           test_text += '\nassert all(u in data["authoritativeCoreSources"] for u in ' + repr(spec_urls) + ')\n'
