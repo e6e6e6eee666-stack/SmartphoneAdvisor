@@ -1038,14 +1038,22 @@ jobs:
                 return@forEach
             }"""
           new_existing = """if (existingVariantId != null) {
-                  // Replace old empty placeholders with verified compute facts for already-installed variants.
-                  if (seed.computeSpecs != null) {
-                      db.phoneDao().replaceComputeSpecs(listOf(seed.computeSpecs.copy(deviceVariantId = existingVariantId, id = 0)))
-                  } else {
-                      db.phoneDao().insertComputeSpecs(listOf(ComputeSpecsEntity(deviceVariantId = existingVariantId)))
-                  }
-                  return@forEach
-              }"""
+                db.phoneDao().replaceAttributes(listOf(RecommendationAttributesEntity(
+                    deviceVariantId = existingVariantId, gamingLevel = seed.gaming, cameraLevel = seed.camera,
+                    batterySuitability = seed.battery, osaifuKeitai = seed.osaifuKeitai, waterproof = seed.waterproof,
+                    esim = seed.esim, fingerprint = seed.fingerprint, wirelessCharging = seed.wirelessCharging,
+                    microSd = seed.microSd, headphoneJack = seed.headphoneJack, generalLevel = seed.generalLevel,
+                    workStudyLevel = seed.workStudyLevel, videoLevel = seed.videoLevel, aiLevel = seed.aiLevel
+                )))
+                seed.physical?.let { db.phoneDao().replacePhysicalSpecs(listOf(it.copy(deviceVariantId = existingVariantId, id = 0))) }
+                seed.display?.let { db.phoneDao().replaceDisplaySpecs(listOf(it.copy(deviceVariantId = existingVariantId, id = 0))) }
+                seed.cameraSpecs?.let { db.phoneDao().replaceCameraSpecs(listOf(it.copy(deviceVariantId = existingVariantId, id = 0))) }
+                seed.batterySpecs?.let { db.phoneDao().replaceBatterySpecs(listOf(it.copy(deviceVariantId = existingVariantId, id = 0))) }
+                seed.connectivitySpecs?.let { db.phoneDao().replaceConnectivitySpecs(listOf(it.copy(deviceVariantId = existingVariantId, id = 0))) }
+                seed.softwareSpecs?.let { db.phoneDao().replaceSoftwareSpecs(listOf(it.copy(deviceVariantId = existingVariantId, id = 0))) }
+                seed.computeSpecs?.let { db.phoneDao().replaceComputeSpecs(listOf(it.copy(deviceVariantId = existingVariantId, id = 0))) }
+                return@forEach
+            }"""
           if seed.count(old_existing) != 1:
               raise SystemExit("SeedData existing-variant compute backfill anchor missing")
           seed = seed.replace(old_existing, new_existing)
@@ -1107,7 +1115,15 @@ jobs:
           dao_anchor = "    @Insert(onConflict = OnConflictStrategy.IGNORE)\n    suspend fun insertComputeSpecs(items: List<ComputeSpecsEntity>)"
           if dao.count(dao_anchor) != 1:
               raise SystemExit("PhoneDao compute-spec insertion point missing")
-          dao_path.write_text(dao.replace(dao_anchor, dao_anchor + "\n\n    @Insert(onConflict = OnConflictStrategy.REPLACE)\n    suspend fun replaceComputeSpecs(items: List<ComputeSpecsEntity>)"), encoding="utf-8")
+          dao_extra = dao_anchor + "\n\n    @Insert(onConflict = OnConflictStrategy.REPLACE)\n    suspend fun replaceComputeSpecs(items: List<ComputeSpecsEntity>)"
+          dao_extra += "\n\n    @Insert(onConflict = OnConflictStrategy.REPLACE)\n    suspend fun replaceAttributes(items: List<RecommendationAttributesEntity>)"
+          dao_extra += "\n\n    @Insert(onConflict = OnConflictStrategy.REPLACE)\n    suspend fun replacePhysicalSpecs(items: List<PhysicalSpecsEntity>)"
+          dao_extra += "\n\n    @Insert(onConflict = OnConflictStrategy.REPLACE)\n    suspend fun replaceDisplaySpecs(items: List<DisplaySpecsEntity>)"
+          dao_extra += "\n\n    @Insert(onConflict = OnConflictStrategy.REPLACE)\n    suspend fun replaceCameraSpecs(items: List<CameraSpecsEntity>)"
+          dao_extra += "\n\n    @Insert(onConflict = OnConflictStrategy.REPLACE)\n    suspend fun replaceBatterySpecs(items: List<BatterySpecsEntity>)"
+          dao_extra += "\n\n    @Insert(onConflict = OnConflictStrategy.REPLACE)\n    suspend fun replaceConnectivitySpecs(items: List<ConnectivitySpecsEntity>)"
+          dao_extra += "\n\n    @Insert(onConflict = OnConflictStrategy.REPLACE)\n    suspend fun replaceSoftwareSpecs(items: List<SoftwareSpecsEntity>)"
+          dao_path.write_text(dao.replace(dao_anchor, dao_extra), encoding="utf-8")
 
           # Add emulator coverage for all six variants and replacement of an old empty placeholder.
           runtime_test = root / "app/src/androidTest/java/jp/smartphoneadvisor/app/data/CatalogExpansionBackfillRuntimeTest.kt"
