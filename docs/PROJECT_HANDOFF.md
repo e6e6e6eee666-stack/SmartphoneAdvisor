@@ -78,3 +78,24 @@
 3. 診断結果画面の比較導線（2台以上選択時に有効）、診断最初からやり直す導線、ホーム導線が同時に残ることを回帰テストで固定する。
 4. GitHub Actionsの版検出・自動修復処理が新しい版でも破綻しないことを確認してから、新版ZIPを作成・登録しCIを実行する。
 5. その後にカタログ監視の根拠付き自動反映（監査ログ・差分・回帰テスト必須）へ進む。実機テストはユーザー再開指示まで保留。
+
+
+## 2026-12-22 0.05.57確定・CI検証結果
+- 0.05.57の正本ソースZIPをGitHub mainへ登録済み: `SmartphoneAdvisor_0.05.57_source.zip`。
+- ソースZIP SHA-256: `a053b0a2e86830895b274f00ea7f9004e08a9eb41c642e99a819626d6d369678`。CIで作成したZIPは1,590,478 bytes。
+- 登録コミット: `16bf9b8fbf6af597a3231d42aecef40692255894`（GitHub Actions botによるZIP登録）。
+- 検証対象コミット: `63b853f0eb62e85e5c6b5c4af5f918cf68be11da`。Android validation run `50918502286` は completed/success。
+- Python回帰テスト: 77/77 PASS。
+- Gradle `assembleDebug` と `testDebugUnitTest`: BUILD SUCCESSFUL。
+- Android instrumented test: `connectedDebugAndroidTest` BUILD SUCCESSFUL（API 35エミュレーター）。実機検証ではない。
+- APK artifact: `SmartphoneAdvisor-debug-apk`（artifact ID `17488047761`、11,332,215 bytes）。Actions artifactsに保存済み。
+- 0.05.57のDB versionは16。Migration 15→16で既存診断パターンをSAVEDとして保持し、自動生成履歴をHISTORYとして分離する実装を投入。
+- 診断結果からの明示保存、保存パターン最大3件、保存パターンと自動履歴の分離を回帰テストで確認。実機での画面操作・永続化動作は未確認。
+- カタログ監査の記録: 207機種、335バリエーション、638販売情報、323通常価格情報。監査スクリプトの構造検査でエラー0・警告0（価格根拠の個別再確認完了を意味しない）。
+- 旧来の「main上の最新ソースは0.05.55」「0.05.56以降の登録未確認」という記述は本項で更新。現在のGitHub main正本は0.05.57。
+
+## 0.05.57以降の次工程
+1. 実機テストは引き続き保留。ユーザーから再開指示があるまで依頼しない。
+2. 診断結果・保存パターン・自動履歴・比較画面のコードを再監査し、UI導線とDAO/Roomの整合を確認する。
+3. カタログは既存登録数だけで完了扱いせず、メーカー別・シリーズ別に2024年以降と現在販売中モデルの抜け、容量/販路/価格根拠を照合する。
+4. Catalog auto monitorは現状レポート生成中心でphones.jsonを自動更新しない。根拠URL・確認日・差分・監査ログ・回帰テストを必須にした安全な反映機構を別工程として設計・実装する。
