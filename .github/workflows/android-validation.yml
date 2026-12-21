@@ -572,11 +572,11 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import base64, gzip
+          import base64, gzip, os
           from pathlib import Path
           encoded = Path("patches/apply_0_05_58_new_models.py.gz.b64").read_text(encoding="ascii").strip()
           script = gzip.decompress(base64.b64decode(encoded, validate=True))
-          target = Path("$RUNNER_TEMP") / "apply_0_05_58_new_models.py"
+          target = Path(os.environ["RUNNER_TEMP"]) / "apply_0_05_58_new_models.py"
           target.write_bytes(script)
           print(f"Decoded catalog updater: {len(script)} bytes")
           PY
