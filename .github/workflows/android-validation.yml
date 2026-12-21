@@ -654,6 +654,45 @@ jobs:
                   if finding.get("id") == "JAPAN-NEW-SMARTPHONES-2026-12-22-058" and url not in finding.get("sourceUrls", []):
                       finding.setdefault("sourceUrls", []).append(url)
           data["generatedFrom"] = "SmartphoneAdvisor 0.05.59; 2026-12-22 Japan official smartphone data"
+          # Official carrier/retailer availability is recorded separately from price evidence.
+          sales_channels = [
+              ("OPPO:OPPO Find X10:2026", "AU", "au", "https://www.au.com/mobile/product/smartphone/oppo_find_x10/?serial=auweb", "CPH2911"),
+              ("OPPO:OPPO Find X10:2026", "SOFTBANK", "SoftBank Free Style", "https://www.softbank.jp/mobile/info/personal/news/product/20261210a/", "CPH2911"),
+              ("OPPO:OPPO Find X10:2026", "Y_MOBILE", "Y!mobile Free Style", "https://www.ymobile.jp/info/press/2026/26121001.html", "CPH2911"),
+              ("OPPO:OPPO Find X10 Pro Max:2026", "AU", "au Flex Style", "https://newsroom.kddi.com/news/detail/kddi_nr-1272_4859.html", "CPH2913"),
+              ("OPPO:OPPO Find X10 Pro Max:2026", "SOFTBANK", "SoftBank Free Style", "https://www.softbank.jp/mobile/info/personal/news/product/20261210b/", "CPH2913"),
+              ("OPPO:OPPO Find X10 Pro Max:2026", "Y_MOBILE", "Y!mobile Free Style", "https://www.ymobile.jp/info/press/2026/26121001.html", "CPH2913"),
+          ]
+          for model_id, channel, retailer, url, model_number in sales_channels:
+              phone = next(p for p in data["phones"] if p["id"] == model_id)
+              variant = phone["variants"][0] if model_id.endswith("Find X10 Pro Max:2026") else next(v for v in phone["variants"] if v["storageGb"] == 512) if channel == "AU" else next(v for v in phone["variants"] if v["storageGb"] == 256)
+              if channel == "AU" and model_id.endswith("Find X10:2026"):
+                  variant = next(v for v in phone["variants"] if v["storageGb"] == 512)
+              if not any(s.get("channel") == channel for s in variant["sales"]):
+                  variant["sales"].append({"channel": channel, "retailer": retailer, "modelNumber": model_number, "availability": "AVAILABLE", "url": url, "priceOptions": []})
+          for phone in data["phones"]:
+              if phone["id"] == "OPPO:OPPO Find X10:2026":
+                  for v in phone["variants"]:
+                      for s in v["sales"]:
+                          s["modelNumber"] = "CPH2911"
+              if phone["id"] == "OPPO:OPPO Find X10 Pro Max:2026":
+                  for v in phone["variants"]:
+                      for s in v["sales"]:
+                          s["modelNumber"] = "CPH2913"
+          channel_sources = [x[3] for x in sales_channels]
+          for url in channel_sources:
+              if url not in data["authoritativeSalesSources"]:
+                  data["authoritativeSalesSources"].append(url)
+              if url not in data["authoritativeCoreSources"]:
+                  data["authoritativeCoreSources"].append(url)
+              for finding in data.get("auditFindings", []):
+                  if finding.get("id") == "JAPAN-NEW-SMARTPHONES-2026-12-22-058" and url not in finding.get("sourceUrls", []):
+                      finding.setdefault("sourceUrls", []).append(url)
+          all_variants = [v for p in data["phones"] for v in p.get("variants", [])]
+          all_sales = [s for v in all_variants for s in v.get("sales", [])]
+          data["counts"] = {"phoneModels": len(data["phones"]), "variants": len(all_variants), "salesListings": len(all_sales), "priceOptions": sum(len(s.get("priceOptions", [])) for s in all_sales), "auditFindings": len(data.get("auditFindings", []))}
+          if data["counts"] != {"phoneModels": 210, "variants": 341, "salesListings": 654, "priceOptions": 335, "auditFindings": 120}:
+              raise SystemExit(f"Unexpected 0.05.59 catalog counts: {data['counts']}")
           catalog.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           expansion_path = root / "app/src/main/java/jp/smartphoneadvisor/app/data/CatalogExpansion.kt"
           expansion = expansion_path.read_text(encoding="utf-8")
@@ -679,6 +718,10 @@ jobs:
           test_text += '\nassert all(u in data["authoritativeCoreSources"] for u in ' + repr(spec_urls) + ')\n'
           test_text += 'assert "microSd = SupportStatus.NOT_SUPPORTED" in e and "osaifu = SupportStatus.NOT_SUPPORTED" in e\n'
           test_text += 'assert "8K/30fps・4K/120fps Dolby Vision" in e and "EIS/OIS" in e\n'
+          test_text += 'assert all(s["modelNumber"] == "CPH2911" for p in data["phones"] if p["id"] == "OPPO:OPPO Find X10:2026" for v in p["variants"] for s in v["sales"])\n'
+          test_text += 'assert all(s["modelNumber"] == "CPH2913" for p in data["phones"] if p["id"] == "OPPO:OPPO Find X10 Pro Max:2026" for v in p["variants"] for s in v["sales"])\n'
+          test_text += 'assert {s["channel"] for p in data["phones"] if p["id"] == "OPPO:OPPO Find X10:2026" for v in p["variants"] for s in v["sales"]} >= {"SIM_FREE", "IIJ_MIO", "RAKUTEN", "AU", "SOFTBANK", "Y_MOBILE"}\n'
+          test_text += 'assert {s["channel"] for p in data["phones"] if p["id"] == "OPPO:OPPO Find X10 Pro Max:2026" for v in p["variants"] for s in v["sales"]} >= {"SIM_FREE", "IIJ_MIO", "AU", "SOFTBANK", "Y_MOBILE"}\n'
           new_test.write_text(test_text, encoding="utf-8")
           worklog = root / "WORK_LOG_0.05.59.md"
           work = worklog.read_text(encoding="utf-8").replace("No catalog or feature change;", "Corrected official OPPO spec provenance and runtime flags; no change to model/variant/price counts;")
