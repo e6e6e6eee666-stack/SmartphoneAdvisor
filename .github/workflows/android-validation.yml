@@ -694,6 +694,20 @@ jobs:
           if data["counts"] != {"phoneModels": 210, "variants": 341, "salesListings": 654, "priceOptions": 335, "auditFindings": 120}:
               raise SystemExit(f"Unexpected 0.05.59 catalog counts: {data['counts']}")
           catalog.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          # Rebuild the current price-gap CSV after adding confirmed sales channels without independently verified list prices.
+          import csv
+          gaps = []
+          for phone in data["phones"]:
+              for variant in phone.get("variants", []):
+                  for listing in variant.get("sales", []):
+                      if not listing.get("priceOptions"):
+                          gaps.append({"releaseYear": phone.get("releaseYear", ""), "manufacturer": phone.get("manufacturer", ""), "model": phone.get("model", ""), "storageGb": variant.get("storageGb", ""), "channel": listing.get("channel", ""), "retailer": listing.get("retailer", ""), "availability": listing.get("availability", ""), "salesUrl": listing.get("url", "")})
+          gap_csv = root / "CATALOG_PRICE_GAP_AUDIT_2026-12-10.csv"
+          fields = ["releaseYear", "manufacturer", "model", "storageGb", "channel", "retailer", "availability", "salesUrl"]
+          with gap_csv.open("w", encoding="utf-8-sig", newline="") as stream:
+              writer = csv.DictWriter(stream, fieldnames=fields)
+              writer.writeheader()
+              writer.writerows(gaps)
           expansion_path = root / "app/src/main/java/jp/smartphoneadvisor/app/data/CatalogExpansion.kt"
           expansion = expansion_path.read_text(encoding="utf-8")
           start = expansion.index('Record("OPPO", "Find X", "OPPO Find X10"')
@@ -711,10 +725,15 @@ jobs:
           summary = summary_path.read_text(encoding="utf-8")
           summary = re.sub(r"(phones.json SHA-256：`)[0-9a-f]{64}(`)", rf"\g<1>{digest}\g<2>", summary)
           summary = summary.replace("（0.05.58）", "（0.05.59）")
+          year_gaps = sum(str(row["releaseYear"]) == "2026" for row in gaps)
+          summary = re.sub(r"2026年モデル価格未登録：\\d+件", f"2026年モデル価格未登録：{year_gaps}件", summary)
+          summary = re.sub(r"全年価格未登録：\\d+件", f"全年価格未登録：{len(gaps)}件", summary)
+          summary = summary.replace("販売情報：648", "販売情報：654")
           summary_path.write_text(summary, encoding="utf-8")
           subprocess.run(["python3", "tools/audit_price_gap_followup_0_04_96.py"], cwd=root, check=True)
           new_test = root / "tools/test_new_japan_smartphones_0_05_59.py"
           test_text = new_test.read_text(encoding="utf-8")
+          test_text = test_text.replace('"salesListings":648', '"salesListings":654')
           test_text += '\nassert all(u in data["authoritativeCoreSources"] for u in ' + repr(spec_urls) + ')\n'
           test_text += 'assert "microSd = SupportStatus.NOT_SUPPORTED" in e and "osaifu = SupportStatus.NOT_SUPPORTED" in e\n'
           test_text += 'assert "8K/30fps・4K/120fps Dolby Vision" in e and "EIS/OIS" in e\n'
