@@ -564,6 +564,39 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       # --------------------------------------------------
+      # 5.99. Add newly released Japan-market models for 0.05.58
+      # --------------------------------------------------
+      - name: Prepare 0.05.58 Japan new smartphone catalog
+        if: env.SOURCE_VERSION == '0.05.57'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import base64, gzip
+          from pathlib import Path
+          encoded = Path("patches/apply_0_05_58_new_models.py.gz.b64").read_text(encoding="ascii").strip()
+          script = gzip.decompress(base64.b64decode(encoded, validate=True))
+          target = Path("$RUNNER_TEMP") / "apply_0_05_58_new_models.py"
+          target.write_bytes(script)
+          print(f"Decoded catalog updater: {len(script)} bytes")
+          PY
+          python3 "$RUNNER_TEMP/apply_0_05_58_new_models.py"
+          grep -q 'versionName = "0.05.58"' "$ANDROID_PROJECT_DIR/app/build.gradle.kts"
+          grep -q 'versionCode = 200' "$ANDROID_PROJECT_DIR/app/build.gradle.kts"
+          echo "APP_VERSION=0.05.58" >> "$GITHUB_ENV"
+          echo "SOURCE_VERSION=0.05.58" >> "$GITHUB_ENV"
+          echo "GENERATED_058_SOURCE=true" >> "$GITHUB_ENV"
+          {
+            echo "## Prepared SmartphoneAdvisor 0.05.58"
+            echo ""
+            echo "- Added REDMAGIC 12 Pro, OPPO Find X10 and OPPO Find X10 Pro Max."
+            echo "- 6 storage/RAM variants; 10 sales listings; 12 source-backed NORMAL price options."
+            echo "- Japan catalog counts: 210 models / 341 variants / 648 sales / 335 prices / 120 audit findings."
+            echo "- REDMAGIC 12 Pro availability is PREORDER as of 2026-12-22; launch discounts excluded."
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # --------------------------------------------------
       # 6. Python regression tests
       # --------------------------------------------------
       - name: Run Python regression suite
@@ -739,6 +772,47 @@ jobs:
             echo "## Validated 0.05.57 source archive prepared"
             echo ""
             echo "- File: SmartphoneAdvisor_0.05.57_source.zip"
+            echo "- SHA-256: `$ZIP_SHA256`"
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # --------------------------------------------------
+      # 10.45. Package the newly reconstructed 0.05.58 source
+      # --------------------------------------------------
+      - name: Package validated 0.05.58 source ZIP
+        if: success() && env.GENERATED_058_SOURCE == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          PACKAGE="$GITHUB_WORKSPACE/SmartphoneAdvisor_0.05.58_source.zip"
+          python3 - <<'PY'
+          import os, zipfile
+          from pathlib import Path
+          root = Path(os.environ["ANDROID_PROJECT_DIR"])
+          package = Path(os.environ["GITHUB_WORKSPACE"]) / "SmartphoneAdvisor_0.05.58_source.zip"
+          with zipfile.ZipFile(package, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+              for path in sorted(root.rglob("*")):
+                  if not path.is_file():
+                      continue
+                  relative = path.relative_to(root)
+                  if any(part in {".git", ".gradle", "build", "__pycache__"} for part in relative.parts):
+                      continue
+                  if path.suffix == ".pyc":
+                      continue
+                  archive.write(path, relative.as_posix())
+          with zipfile.ZipFile(package) as archive:
+              bad = archive.testzip()
+              if bad:
+                  raise SystemExit(f"ZIP integrity failure: {bad}")
+          print(f"Created {package} ({package.stat().st_size} bytes)")
+          PY
+          ZIP_SHA256="$(sha256sum "$PACKAGE" | awk '{print $1}')"
+          echo "SOURCE_ZIP=$PACKAGE" >> "$GITHUB_ENV"
+          echo "SOURCE_ZIP_SHA256=$ZIP_SHA256" >> "$GITHUB_ENV"
+          {
+            echo "## Validated 0.05.58 source archive prepared"
+            echo ""
+            echo "- File: SmartphoneAdvisor_0.05.58_source.zip"
             echo "- SHA-256: `$ZIP_SHA256`"
             echo ""
           } >> "$GITHUB_STEP_SUMMARY"
