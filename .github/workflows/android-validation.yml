@@ -998,10 +998,10 @@ jobs:
               raise SystemExit("SeedData verifiedAdditions filter anchor missing")
           seed = seed.replace(old_filter, new_filter)
           old_existing = """if (existingVariantId != null) {
-                  // Backfill the new performance-data container for already-installed catalog variants.
-                  db.phoneDao().insertComputeSpecs(listOf(ComputeSpecsEntity(deviceVariantId = existingVariantId)))
-                  return@forEach
-              }"""
+                // Backfill the new performance-data container for already-installed catalog variants.
+                db.phoneDao().insertComputeSpecs(listOf(ComputeSpecsEntity(deviceVariantId = existingVariantId)))
+                return@forEach
+            }"""
           new_existing = """if (existingVariantId != null) {
                   // Replace old empty placeholders with verified compute facts for already-installed variants.
                   if (seed.computeSpecs != null) {
@@ -1019,16 +1019,16 @@ jobs:
               raise SystemExit("SeedData duplicate compute insert anchor missing")
           seed = seed.replace(duplicate_compute, "            db.phoneDao().insertComputeSpecs(listOf((seed.computeSpecs ?: ComputeSpecsEntity(deviceVariantId = variantId)).copy(deviceVariantId = variantId, id = 0)))")
           old_price = """            db.phoneDao().insertPrices(
-                  listOf(
-                      PriceRecordEntity(
-                          deviceVariantId = variantId,
-                          priceType = "NORMAL",
-                          priceYen = seed.testNormalPriceYen,
-                          checkedAt = System.currentTimeMillis(),
-                          isCurrent = true
-                      )
-                  )
-              )"""
+                listOf(
+                    PriceRecordEntity(
+                        deviceVariantId = variantId,
+                        priceType = "NORMAL",
+                        priceYen = seed.testNormalPriceYen,
+                        checkedAt = System.currentTimeMillis(),
+                        isCurrent = true
+                    )
+                )
+            )"""
           new_price = """            seed.testNormalPriceYen?.let { testPrice ->
                   db.phoneDao().insertPrices(listOf(PriceRecordEntity(
                       deviceVariantId = variantId, priceType = "NORMAL", priceYen = testPrice,
@@ -1044,14 +1044,14 @@ jobs:
               raise SystemExit("SeedData verified-addition test-price anchor missing")
           seed = seed.replace(old_verified_price, new_verified_price)
           old_map_price = """byModel[row.modelName]?.let { seed ->
-                          PriceRecordEntity(
-                              deviceVariantId = row.deviceVariantId,
-                              priceType = "NORMAL",
-                              priceYen = seed.testNormalPriceYen,
-                              checkedAt = System.currentTimeMillis(),
-                              isCurrent = true
-                          )
-                      }"""
+                        PriceRecordEntity(
+                            deviceVariantId = row.deviceVariantId,
+                            priceType = "NORMAL",
+                            priceYen = seed.testNormalPriceYen,
+                            checkedAt = System.currentTimeMillis(),
+                            isCurrent = true
+                        )
+                    }"""
           new_map_price = """byModel[row.modelName]?.let { seed ->
                           seed.testNormalPriceYen?.let { testPrice ->
                               PriceRecordEntity(
