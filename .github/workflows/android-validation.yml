@@ -690,7 +690,8 @@ jobs:
           (root / "WORK_LOG_0.05.59.md").write_text(
               "# SmartphoneAdvisor 0.05.59\n\n"
               "- Base: 0.05.58 / 200.\n"
-              "- No catalog or feature change; restore version-scoped tests for diagnostic history and Room migration.\n"
+              "- Corrected official OPPO spec provenance and runtime flags; model/variant/price counts unchanged.\n"
+              "- Restored version-scoped tests for diagnostic history and Room 15→16 migration.\n"
               "- Rename current-version tests to 0.05.59 so the maintained runner auto-discovers them.\n"
               "- Expected Python regression count: 78 (75 maintained baseline + 2 history/migration + 1 new-phone catalog).\n"
               "- CI/JVM/emulator validation pending; no physical-device test.\n", encoding="utf-8")
