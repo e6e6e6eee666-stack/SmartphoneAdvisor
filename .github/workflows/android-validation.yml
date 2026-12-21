@@ -991,18 +991,18 @@ jobs:
                   computeSpecs = ComputeSpecsEntity(0, 0, "MediaTek Dimensity 9600 Pro", 2.0, "4.55GHz×2 + 4.35GHz×3 + 3.1GHz×3", 4550, "ARM Mali G2-ultra @ 1.8GHz", "LPDDR5X", "UFS 4.1", null, "https://www.oppo.com/jp/smartphones/series-find-x/find-x10-pro-max/specs/", 1797897600000L)
               ),
           """
-          seed = seed.replace(marker, new_records + marker)
+          seed = seed.replace(marker, "        ),\n" + new_records + "    )\n\n    suspend fun ensureSeeded(db: AppDatabase) = db.withTransaction")
           old_filter = 'it.model == "Pixel 11 Pro XL" || it.model == "Xperia 1 VIII" || it.model == "Xiaomi 18 Pro Max" || it.model == "S200"'
           new_filter = old_filter + ' || it.model == "REDMAGIC 12 Pro" || it.model == "OPPO Find X10" || it.model == "OPPO Find X10 Pro Max"'
           if seed.count(old_filter) != 1:
               raise SystemExit("SeedData verifiedAdditions filter anchor missing")
           seed = seed.replace(old_filter, new_filter)
-          old_existing = """            if (existingVariantId != null) {
+          old_existing = """if (existingVariantId != null) {
                   // Backfill the new performance-data container for already-installed catalog variants.
                   db.phoneDao().insertComputeSpecs(listOf(ComputeSpecsEntity(deviceVariantId = existingVariantId)))
                   return@forEach
               }"""
-          new_existing = """            if (existingVariantId != null) {
+          new_existing = """if (existingVariantId != null) {
                   // Replace old empty placeholders with verified compute facts for already-installed variants.
                   if (seed.computeSpecs != null) {
                       db.phoneDao().replaceComputeSpecs(listOf(seed.computeSpecs.copy(deviceVariantId = existingVariantId, id = 0)))
@@ -1014,6 +1014,10 @@ jobs:
           if seed.count(old_existing) != 1:
               raise SystemExit("SeedData existing-variant compute backfill anchor missing")
           seed = seed.replace(old_existing, new_existing)
+          duplicate_compute = "            db.phoneDao().insertComputeSpecs(listOf((seed.computeSpecs ?: ComputeSpecsEntity(deviceVariantId = variantId)).copy(deviceVariantId = variantId, id = 0)))\n            db.phoneDao().insertComputeSpecs(listOf((seed.computeSpecs ?: ComputeSpecsEntity(deviceVariantId = variantId)).copy(deviceVariantId = variantId, id = 0)))"
+          if seed.count(duplicate_compute) != 1:
+              raise SystemExit("SeedData duplicate compute insert anchor missing")
+          seed = seed.replace(duplicate_compute, "            db.phoneDao().insertComputeSpecs(listOf((seed.computeSpecs ?: ComputeSpecsEntity(deviceVariantId = variantId)).copy(deviceVariantId = variantId, id = 0)))")
           old_price = """            db.phoneDao().insertPrices(
                   listOf(
                       PriceRecordEntity(
@@ -1039,14 +1043,36 @@ jobs:
           if seed.count(old_verified_price) != 1:
               raise SystemExit("SeedData verified-addition test-price anchor missing")
           seed = seed.replace(old_verified_price, new_verified_price)
+          old_map_price = """byModel[row.modelName]?.let { seed ->
+                          PriceRecordEntity(
+                              deviceVariantId = row.deviceVariantId,
+                              priceType = "NORMAL",
+                              priceYen = seed.testNormalPriceYen,
+                              checkedAt = System.currentTimeMillis(),
+                              isCurrent = true
+                          )
+                      }"""
+          new_map_price = """byModel[row.modelName]?.let { seed ->
+                          seed.testNormalPriceYen?.let { testPrice ->
+                              PriceRecordEntity(
+                                  deviceVariantId = row.deviceVariantId,
+                                  priceType = "NORMAL",
+                                  priceYen = testPrice,
+                                  checkedAt = System.currentTimeMillis(),
+                                  isCurrent = true
+                              )
+                          }
+                      }"""
+          if seed.count(old_map_price) != 1:
+              raise SystemExit("SeedData existing-price null guard anchor missing")
+          seed = seed.replace(old_map_price, new_map_price)
           seed_path.write_text(seed, encoding="utf-8")
           dao_path = root / "app/src/main/java/jp/smartphoneadvisor/app/data/PhoneDao.kt"
           dao = dao_path.read_text(encoding="utf-8")
           dao_anchor = "    @Insert(onConflict = OnConflictStrategy.IGNORE)\n    suspend fun insertComputeSpecs(items: List<ComputeSpecsEntity>)"
           if dao.count(dao_anchor) != 1:
               raise SystemExit("PhoneDao compute-spec insertion point missing")
-          dao = dao.replace(dao_anchor, dao_anchor + "\n\n    @Insert(onConflict = OnConflictStrategy.REPLACE)\n    suspend fun replaceComputeSpecs(items: List<ComputeSpecsEntity>)")
-          dao_path.write_text(dao, encoding="utf-8")
+          dao_path.write_text(dao.replace(dao_anchor, dao_anchor + "\n\n    @Insert(onConflict = OnConflictStrategy.REPLACE)\n    suspend fun replaceComputeSpecs(items: List<ComputeSpecsEntity>)"), encoding="utf-8")
 
           # Add emulator coverage for all six variants and replacement of an old empty placeholder.
           runtime_test = root / "app/src/androidTest/java/jp/smartphoneadvisor/app/data/CatalogExpansionBackfillRuntimeTest.kt"
