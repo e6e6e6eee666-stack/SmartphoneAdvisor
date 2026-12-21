@@ -748,11 +748,12 @@ jobs:
           readme = root / "README.md"
           old = readme.read_text(encoding="utf-8")
           old = old.replace("# SmartphoneAdvisor — 0.05.58更新記録", "# SmartphoneAdvisor — 0.05.58更新記録", 1)
-          readme.write_text("# SmartphoneAdvisor — 0.05.59更新記録\n- versionName 0.05.59 / versionCode 201。診断履歴・Room移行・0.05.58新機種登録の回帰テストを現行版で再実行できるよう整理。機能・カタログ内容は0.05.58を維持。\n\n" + old, encoding="utf-8")
+          readme.write_text("# SmartphoneAdvisor — 0.05.59更新記録\n- versionName 0.05.59 / versionCode 201。診断履歴・Room移行テストを復旧し、OPPOの公式仕様根拠と販売チャネル6件を補完。価格根拠未確認の販路は価格を推測せず空欄で登録。\n\n" + old, encoding="utf-8")
           (root / "WORK_LOG_0.05.59.md").write_text(
               "# SmartphoneAdvisor 0.05.59\n\n"
               "- Base: 0.05.58 / 200.\n"
-              "- Corrected official OPPO spec provenance and runtime flags; model/variant/price counts unchanged.\n"
+              "- Added six officially confirmed OPPO sales channels without inventing unverified channel prices; catalog now 210 models / 341 variants / 654 sales listings / 335 normal prices.\n"
+              "- Corrected official OPPO spec provenance/runtime flags and restored version-scoped diagnostic history + Room 15→16 migration tests.\n"
               "- Restored version-scoped tests for diagnostic history and Room 15→16 migration.\n"
               "- Rename current-version tests to 0.05.59 so the maintained runner auto-discovers them.\n"
               "- Expected Python regression count: 78 (75 maintained baseline + 2 history/migration + 1 new-phone catalog).\n"
