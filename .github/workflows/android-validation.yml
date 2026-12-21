@@ -723,19 +723,19 @@ jobs:
           # Persist verified SoC/CPU/GPU/memory/cooling facts in the per-variant compute_specs table.
           dao_path = root / "app/src/main/java/jp/smartphoneadvisor/app/data/PhoneDao.kt"
           dao = dao_path.read_text(encoding="utf-8")
-          dao_anchor = "    @Insert(onConflict = OnConflictStrategy.IGNORE)\\n    suspend fun insertComputeSpecs(items: List<ComputeSpecsEntity>)"
-          dao_replacement = dao_anchor + "\\n\\n    @Insert(onConflict = OnConflictStrategy.REPLACE)\\n    suspend fun replaceComputeSpecs(items: List<ComputeSpecsEntity>)"
+          dao_anchor = "    @Insert(onConflict = OnConflictStrategy.IGNORE)\n    suspend fun insertComputeSpecs(items: List<ComputeSpecsEntity>)"
+          dao_replacement = dao_anchor + "\n\n    @Insert(onConflict = OnConflictStrategy.REPLACE)\n    suspend fun replaceComputeSpecs(items: List<ComputeSpecsEntity>)"
           if dao.count(dao_anchor) != 1:
               raise SystemExit("PhoneDao compute-spec insertion point not found")
           dao_path.write_text(dao.replace(dao_anchor, dao_replacement), encoding="utf-8")
           expansion = expansion_path.read_text(encoding="utf-8")
-          record_anchor = "        val software: SoftwareTemplate? = null\\n    )"
-          record_replacement = "        val software: SoftwareTemplate? = null,\\n        val computeSpecs: ComputeTemplate? = null\\n    )"
+          record_anchor = "        val software: SoftwareTemplate? = null\n    )"
+          record_replacement = "        val software: SoftwareTemplate? = null,\n        val computeSpecs: ComputeTemplate? = null\n    )"
           if expansion.count(record_anchor) != 1:
               raise SystemExit("CatalogExpansion Record compute-spec field anchor missing")
           expansion = expansion.replace(record_anchor, record_replacement)
           template_anchor = "    data class SoftwareTemplate(val os: String?, val years: Int?, val security: String?, val source: String)"
-          template_replacement = template_anchor + "\\n    data class ComputeTemplate(val socName: String, val processNm: Double?, val cpuCoreConfiguration: String, val cpuMaxClockMhz: Int, val gpuName: String, val ramType: String, val storageType: String, val coolingSystem: String?, val sourceUrl: String, val checkedAt: Long)"
+          template_replacement = template_anchor + "\n    data class ComputeTemplate(val socName: String, val processNm: Double?, val cpuCoreConfiguration: String, val cpuMaxClockMhz: Int, val gpuName: String, val ramType: String, val storageType: String, val coolingSystem: String?, val sourceUrl: String, val checkedAt: Long)"
           if expansion.count(template_anchor) != 1:
               raise SystemExit("CatalogExpansion ComputeTemplate anchor missing")
           expansion = expansion.replace(template_anchor, template_replacement)
