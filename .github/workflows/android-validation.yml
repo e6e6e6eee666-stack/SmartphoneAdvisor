@@ -1114,6 +1114,26 @@ jobs:
               raise SystemExit("SeedData existing-price null guard anchor missing")
           seed = seed.replace(old_map_price, new_map_price)
           seed_path.write_text(seed, encoding="utf-8")
+          expansion_path = root / "app/src/main/java/jp/smartphoneadvisor/app/data/CatalogExpansion.kt"
+          expansion = expansion_path.read_text(encoding="utf-8")
+          red_start = expansion.index('Record("REDMAGIC", "REDMAGIC", "REDMAGIC 12 Pro"')
+          red_end = expansion.index('Record("REDMAGIC", "REDMAGIC", "REDMAGIC 11 Pro"', red_start)
+          red_block = expansion[red_start:red_end]
+          red_block = red_block.replace('wireless = SupportStatus.SUPPORTED, physical =', 'wireless = SupportStatus.SUPPORTED, esim = SupportStatus.NOT_SUPPORTED, headphone = SupportStatus.NOT_SUPPORTED, physical =')
+          red_block = red_block.replace('CameraTemplate(50.0, 50.0, null, 16.0, "4K", "OIS"', 'CameraTemplate(50.0, 50.0, null, 16.0, null, "OIS"')
+          expansion = expansion[:red_start] + red_block + expansion[red_end:]
+          x_start = expansion.index('Record("OPPO", "Find X", "OPPO Find X10"')
+          p_start = expansion.index('Record("OPPO", "Find X", "OPPO Find X10 Pro Max"')
+          m_start = expansion.index('Record("Motorola", "edge", "motorola edge 60"')
+          x_block = expansion[x_start:p_start]
+          p_block = expansion[p_start:m_start]
+          x_block = x_block.replace('CameraTemplate(200.0, 50.0, 200.0, 50.0, "4K/120fps対応", "OIS"', 'CameraTemplate(200.0, 50.0, 200.0, 50.0, "8K/30fps・4K/120fps Dolby Vision", "EIS/OIS"')
+          x_block = x_block.replace('microSd = SupportStatus.NOT_SUPPORTED, physical =', 'microSd = SupportStatus.NOT_SUPPORTED, headphone = SupportStatus.NOT_SUPPORTED, physical =')
+          p_block = p_block.replace('osaifu = SupportStatus.SUPPORTED', 'osaifu = SupportStatus.NOT_SUPPORTED')
+          p_block = p_block.replace('CameraTemplate(200.0, 200.0, 200.0, 50.0, "4K/120fps Dolby Vision", "OIS"', 'CameraTemplate(200.0, 200.0, 200.0, 50.0, "8K/30fps・4K/120fps Dolby Vision", "OIS/EIS"')
+          p_block = p_block.replace('microSd = SupportStatus.NOT_SUPPORTED, physical =', 'microSd = SupportStatus.NOT_SUPPORTED, headphone = SupportStatus.NOT_SUPPORTED, physical =')
+          expansion = expansion[:x_start] + x_block + p_block + expansion[m_start:]
+          expansion_path.write_text(expansion, encoding="utf-8")
           dao_path = root / "app/src/main/java/jp/smartphoneadvisor/app/data/PhoneDao.kt"
           dao = dao_path.read_text(encoding="utf-8")
           dao_anchor = "    @Insert(onConflict = OnConflictStrategy.IGNORE)\n    suspend fun insertComputeSpecs(items: List<ComputeSpecsEntity>)"
@@ -1198,7 +1218,7 @@ jobs:
               runtime_test.write_text(rt, encoding="utf-8")
           readme = root / "README.md"
           old_readme = readme.read_text(encoding="utf-8")
-          readme.write_text("# SmartphoneAdvisor — 0.05.60更新記録\n- versionName 0.05.60 / versionCode 202。3機種6バリエーションのSoC/CPU/GPU/RAM/ROM/冷却仕様をDBへ保存し、既存の空データ行も公式値で補完。\n\n" + old_readme, encoding="utf-8")
+          readme.write_text("# SmartphoneAdvisor — 0.05.60更新記録\n- versionName 0.05.60 / versionCode 202。3機種6バリエーションの寸法・画面・カメラ・電池・通信・OS・SoC/CPU/GPU/RAM/ROM/冷却仕様をDBへ保存し、既存の空データ行も公式値で補完。\n\n" + old_readme, encoding="utf-8")
           (root / "WORK_LOG_0.05.60.md").write_text(
               "# SmartphoneAdvisor 0.05.60\n\n"
               "- Base: 0.05.59 / 201.\n"
@@ -1214,7 +1234,9 @@ jobs:
           test_text += '\nseed=(r/"app/src/main/java/jp/smartphoneadvisor/app/data/SeedData.kt").read_text()\n'
           test_text += 'dao=(r/"app/src/main/java/jp/smartphoneadvisor/app/data/PhoneDao.kt").read_text()\n'
           test_text += 'assert "Snapdragon 8 Elite Extreme Gen 6" in seed and "MediaTek Dimensity 9600M" in seed and "MediaTek Dimensity 9600 Pro" in seed\n'
-          test_text += 'assert "replaceComputeSpecs" in dao and "newJapanModelsReceiveVerifiedComputeSpecsWithoutDuplicateRows" in (r/"app/src/androidTest/java/jp/smartphoneadvisor/app/data/CatalogExpansionBackfillRuntimeTest.kt").read_text()\n'
+          test_text += 'assert "replaceComputeSpecs" in dao and "replaceAttributes" in dao and "replacePhysicalSpecs" in dao and "replaceCameraSpecs" in dao\n'
+          test_text += 'assert "redmagic12Physical" in seed and "findX10ProMaxCamera" in seed and "NOT_SUPPORTED" in seed\n'
+          test_text += 'assert "newJapanModelsReceiveVerifiedComputeSpecsWithoutDuplicateRows" in (r/"app/src/androidTest/java/jp/smartphoneadvisor/app/data/CatalogExpansionBackfillRuntimeTest.kt").read_text()\n'
           new_test.write_text(test_text, encoding="utf-8")
           print("Prepared 0.05.60 verified compute specifications and Room backfill coverage.")
           PY
