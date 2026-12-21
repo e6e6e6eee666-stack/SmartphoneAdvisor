@@ -765,7 +765,7 @@ jobs:
           red_start = expansion.index('Record("REDMAGIC", "REDMAGIC", "REDMAGIC 12 Pro"')
           red_end = expansion.index('Record("REDMAGIC", "REDMAGIC", "REDMAGIC 11 Pro"', red_start)
           red_block = expansion[red_start:red_end]
-          red_block = red_block.replace('headphone = SupportStatus.UNKNOWN,', 'headphone = SupportStatus.NOT_SUPPORTED,')
+          red_block = red_block.replace('wireless = SupportStatus.SUPPORTED, physical', 'wireless = SupportStatus.SUPPORTED, headphone = SupportStatus.NOT_SUPPORTED, physical')
           red_block = red_block.replace('CameraTemplate(50.0, 50.0, null, 16.0, "4K", "OIS"', 'CameraTemplate(50.0, 50.0, null, 16.0, null, "OIS"')
           red_marker = 'software = SoftwareTemplate("REDMAGIC OS 12 / Android 17", null, null, "REDMAGIC日本公式"))'
           red_template = 'software = SoftwareTemplate("REDMAGIC OS 12 / Android 17", null, null, "REDMAGIC日本公式"), computeSpecs = ComputeTemplate("Snapdragon 8 Elite Extreme Gen 6", 2.0, "2+6 Oryon CPU architecture", 5000, "Qualcomm Adreno（型番非公表）", "LPDDR5X Ultra Pro", "UFS 4.1 Pro", "AquaCore Cooling System 3.0: dual-loop liquid cooling / 25,500 RPM turbo fan / vapor chamber / Composite Liquid Metal 4.0", "https://global.redmagic.gg/pages/redmagic-12-pro-specs", 1797897600000L))'
@@ -777,8 +777,8 @@ jobs:
           p_start = expansion.index('Record("OPPO", "Find X", "OPPO Find X10 Pro Max"')
           m_start = expansion.index('Record("Motorola", "edge", "motorola edge 60"')
           x_block, p_block = expansion[x_start:p_start], expansion[p_start:m_start]
-          x_block = x_block.replace('headphone = SupportStatus.UNKNOWN,', 'headphone = SupportStatus.NOT_SUPPORTED,')
-          p_block = p_block.replace('headphone = SupportStatus.UNKNOWN,', 'headphone = SupportStatus.NOT_SUPPORTED,')
+          x_block = x_block.replace('microSd = SupportStatus.NOT_SUPPORTED, physical', 'microSd = SupportStatus.NOT_SUPPORTED, headphone = SupportStatus.NOT_SUPPORTED, physical')
+          p_block = p_block.replace('microSd = SupportStatus.NOT_SUPPORTED, physical', 'microSd = SupportStatus.NOT_SUPPORTED, headphone = SupportStatus.NOT_SUPPORTED, physical')
           x_marker = 'software = SoftwareTemplate("ColorOS 17 / Android 17", null, null, "OPPO Japan公式"))'
           x_template = 'software = SoftwareTemplate("ColorOS 17 / Android 17", null, null, "OPPO Japan公式"), computeSpecs = ComputeTemplate("MediaTek Dimensity 9600M", null, "4.21GHz×1 + 3.5GHz×3 + 2.7GHz×4", 4210, "ARM Mali Drage MC12", "LPDDR5X", "UFS 4.1", null, "https://www.oppo.com/jp/smartphones/series-find-x/find-x10/specs/", 1797897600000L))'
           p_marker = 'software = SoftwareTemplate("ColorOS 17 / Android 17", null, null, "OPPO Japan公式"))'
@@ -830,7 +830,7 @@ jobs:
                   }
               }
               """
-              rt = rt.rsplit("\\n}", 1)[0] + method + "\\n}\\n"
+              rt = rt.rsplit("\n}", 1)[0] + method + "\n}\n"
               runtime_test.write_text(rt, encoding="utf-8")
           digest = hashlib.sha256(catalog.read_bytes()).hexdigest()
           summary_path = root / "AUDIT_PRICE_GAP_COMPLETION_2026-12-10.md"
@@ -853,6 +853,8 @@ jobs:
           test_text += 'assert all(s["modelNumber"] == "CPH2913" for p in data["phones"] if p["id"] == "OPPO:OPPO Find X10 Pro Max:2026" for v in p["variants"] for s in v["sales"])\n'
           test_text += 'assert {s["channel"] for p in data["phones"] if p["id"] == "OPPO:OPPO Find X10:2026" for v in p["variants"] for s in v["sales"]} >= {"SIM_FREE", "IIJ_MIO", "RAKUTEN", "AU", "SOFTBANK", "Y_MOBILE"}\n'
           test_text += 'assert {s["channel"] for p in data["phones"] if p["id"] == "OPPO:OPPO Find X10 Pro Max:2026" for v in p["variants"] for s in v["sales"]} >= {"SIM_FREE", "IIJ_MIO", "AU", "SOFTBANK", "Y_MOBILE"}\n'
+          test_text += 'assert "ComputeTemplate" in e and "replaceComputeSpecs" in e\n'
+          test_text += 'assert "newJapanModelsReceiveVerifiedComputeSpecsWithoutDuplicateRows" in (r/"app/src/androidTest/java/jp/smartphoneadvisor/app/data/CatalogExpansionBackfillRuntimeTest.kt").read_text()\n'
           new_test.write_text(test_text, encoding="utf-8")
           worklog = root / "WORK_LOG_0.05.59.md"
           work = worklog.read_text(encoding="utf-8").replace("No catalog or feature change;", "Corrected official OPPO spec provenance and runtime flags; no change to model/variant/price counts;")
@@ -860,13 +862,13 @@ jobs:
           readme = root / "README.md"
           old = readme.read_text(encoding="utf-8")
           old = old.replace("# SmartphoneAdvisor — 0.05.58更新記録", "# SmartphoneAdvisor — 0.05.58更新記録", 1)
-          readme.write_text("# SmartphoneAdvisor — 0.05.59更新記録\n- versionName 0.05.59 / versionCode 201。診断履歴・Room移行テストを復旧し、OPPOの公式仕様根拠と販売チャネル6件を補完。価格根拠未確認の販路は価格を推測せず空欄で登録。\n\n" + old, encoding="utf-8")
+          readme.write_text("# SmartphoneAdvisor — 0.05.59更新記録\n- versionName 0.05.59 / versionCode 201。診断履歴・Room移行テストを復旧し、3機種のSoC/CPU/GPU/メモリ/冷却情報を公式一次資料から登録。OPPO販売チャネル6件も補完し、未確認価格は推測せず空欄で管理。\n\n" + old, encoding="utf-8")
           (root / "WORK_LOG_0.05.59.md").write_text(
               "# SmartphoneAdvisor 0.05.59\n\n"
               "- Base: 0.05.58 / 200.\n"
-              "- Added six officially confirmed OPPO sales channels without inventing unverified channel prices; catalog now 210 models / 341 variants / 654 sales listings / 335 normal prices.\n"
-              "- Corrected official OPPO spec provenance/runtime flags and restored version-scoped diagnostic history + Room 15→16 migration tests.\n"
-              "- Restored version-scoped tests for diagnostic history and Room 15→16 migration.\n"
+              "- Added six officially confirmed OPPO sales channels; unverified channel prices remain blank. Catalog: 210 models / 341 variants / 654 sales listings / 335 normal prices.\n"
+              "- Added official SoC/CPU/GPU/RAM/storage/cooling data for all six new variants and corrected OPPO feature flags.\n"
+              "- Restored version-scoped diagnostic history and Room 15→16 migration regression tests.\n"
               "- Rename current-version tests to 0.05.59 so the maintained runner auto-discovers them.\n"
               "- Expected Python regression count: 78 (75 maintained baseline + 2 history/migration + 1 new-phone catalog).\n"
               "- CI/JVM/emulator validation pending; no physical-device test.\n", encoding="utf-8")
