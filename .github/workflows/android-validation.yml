@@ -1157,11 +1157,34 @@ jobs:
                       verify("REDMAGIC", "REDMAGIC 12 Pro", 512, 16, "Snapdragon 8 Elite Extreme Gen 6", 2.0, "2+6 Oryon CPU architecture", 5000, "Adreno", "LPDDR5X Ultra Pro", "UFS 4.1 Pro", "AquaCore Cooling System 3.0; dual-loop liquid cooling; 25,500 RPM turbo fan; vapor chamber; Composite Liquid Metal 4.0", "https://global.redmagic.gg/pages/redmagic-12-pro-specs")
                       verify("OPPO", "OPPO Find X10", 256, 12, "MediaTek Dimensity 9600M", null, "4.21GHz×1 + 3.5GHz×3 + 2.7GHz×4", 4210, "ARM Mali Drage MC12", "LPDDR5X", "UFS 4.1", null, "https://www.oppo.com/jp/smartphones/series-find-x/find-x10/specs/")
                       verify("OPPO", "OPPO Find X10 Pro Max", 512, 12, "MediaTek Dimensity 9600 Pro", 2.0, "4.55GHz×2 + 4.35GHz×3 + 3.1GHz×3", 4550, "ARM Mali G2-ultra @ 1.8GHz", "LPDDR5X", "UFS 4.1", null, "https://www.oppo.com/jp/smartphones/series-find-x/find-x10-pro-max/specs/")
-                      val target = database.openHelper.readableDatabase.query("SELECT dv.id FROM device_variant dv JOIN smartphone_model m ON m.id = dv.modelId WHERE m.modelName = 'REDMAGIC 12 Pro' AND dv.storageGb = 512 AND dv.ramGb = 16")
+                      val target = database.openHelper.readableDatabase.query("SELECT dv.id FROM device_variant dv JOIN smartphone_model m ON m.id = dv.modelId WHERE m.modelName = 'OPPO Find X10 Pro Max' AND dv.storageGb = 512 AND dv.ramGb = 12")
                       val targetId = target.use { assertTrue(it.moveToFirst()); it.getLong(0) }
                       database.phoneDao().replaceComputeSpecs(listOf(ComputeSpecsEntity(deviceVariantId = targetId)))
+                      database.phoneDao().replaceAttributes(listOf(RecommendationAttributesEntity(deviceVariantId = targetId, osaifuKeitai = SupportStatus.SUPPORTED)))
+                      database.phoneDao().replacePhysicalSpecs(listOf(PhysicalSpecsEntity(deviceVariantId = targetId)))
+                      database.phoneDao().replaceDisplaySpecs(listOf(DisplaySpecsEntity(deviceVariantId = targetId)))
+                      database.phoneDao().replaceCameraSpecs(listOf(CameraSpecsEntity(deviceVariantId = targetId)))
+                      database.phoneDao().replaceBatterySpecs(listOf(BatterySpecsEntity(deviceVariantId = targetId)))
+                      database.phoneDao().replaceConnectivitySpecs(listOf(ConnectivitySpecsEntity(deviceVariantId = targetId)))
+                      database.phoneDao().replaceSoftwareSpecs(listOf(SoftwareSpecsEntity(deviceVariantId = targetId)))
                       SeedData.ensureSeeded(database)
-                      verify("REDMAGIC", "REDMAGIC 12 Pro", 512, 16, "Snapdragon 8 Elite Extreme Gen 6", 2.0, "2+6 Oryon CPU architecture", 5000, "Adreno", "LPDDR5X Ultra Pro", "UFS 4.1 Pro", "AquaCore Cooling System 3.0; dual-loop liquid cooling; 25,500 RPM turbo fan; vapor chamber; Composite Liquid Metal 4.0", "https://global.redmagic.gg/pages/redmagic-12-pro-specs")
+                      verify("OPPO", "OPPO Find X10 Pro Max", 512, 12, "MediaTek Dimensity 9600 Pro", 2.0, "4.55GHz×2 + 4.35GHz×3 + 3.1GHz×3", 4550, "ARM Mali G2-ultra @ 1.8GHz", "LPDDR5X", "UFS 4.1", null, "https://www.oppo.com/jp/smartphones/series-find-x/find-x10-pro-max/specs/")
+                      val attribute = database.openHelper.readableDatabase.query("SELECT ra.osaifuKeitai FROM recommendation_attributes ra WHERE ra.deviceVariantId = ?", arrayOf(targetId.toString()))
+                      attribute.use { assertTrue(it.moveToFirst()); assertEquals("NOT_SUPPORTED", it.getString(0)) }
+                      val physical = database.openHelper.readableDatabase.query("SELECT heightMm, widthMm, thicknessMm FROM physical_specs WHERE deviceVariantId = ?", arrayOf(targetId.toString()))
+                      physical.use { assertTrue(it.moveToFirst()); assertEquals(161.0, it.getDouble(0), 0.0); assertEquals(77.0, it.getDouble(1), 0.0); assertEquals(8.4, it.getDouble(2), 0.0) }
+                      val display = database.openHelper.readableDatabase.query("SELECT diagonalInch, refreshRateHz FROM display_specs WHERE deviceVariantId = ?", arrayOf(targetId.toString()))
+                      display.use { assertTrue(it.moveToFirst()); assertEquals(6.8, it.getDouble(0), 0.0); assertEquals(144, it.getInt(1)) }
+                      val camera = database.openHelper.readableDatabase.query("SELECT videoMaxText, stabilizationText FROM camera_specs WHERE deviceVariantId = ?", arrayOf(targetId.toString()))
+                      camera.use { assertTrue(it.moveToFirst()); assertEquals("8K/30fps・4K/120fps Dolby Vision", it.getString(0)); assertEquals("OIS/EIS", it.getString(1)) }
+                      val battery = database.openHelper.readableDatabase.query("SELECT capacityMah, chargingPowerW FROM battery_specs WHERE deviceVariantId = ?", arrayOf(targetId.toString()))
+                      battery.use { assertTrue(it.moveToFirst()); assertEquals(8000, it.getInt(0)); assertEquals(80, it.getInt(1)) }
+                      val connectivity = database.openHelper.readableDatabase.query("SELECT esim, wifiText, bluetoothText FROM connectivity_specs WHERE deviceVariantId = ?", arrayOf(targetId.toString()))
+                      connectivity.use { assertTrue(it.moveToFirst()); assertEquals("SUPPORTED", it.getString(0)); assertEquals("Wi-Fi 7", it.getString(1)); assertEquals("Bluetooth 6.2", it.getString(2)) }
+                      val software = database.openHelper.readableDatabase.query("SELECT osVersion FROM software_specs WHERE deviceVariantId = ?", arrayOf(targetId.toString()))
+                      software.use { assertTrue(it.moveToFirst()); assertEquals("ColorOS 17 / Android 17", it.getString(0)) }
+                      val nullPrices = database.openHelper.readableDatabase.query("SELECT COUNT(*) FROM price_record pr JOIN device_variant dv ON dv.id = pr.deviceVariantId JOIN smartphone_model m ON m.id = dv.modelId WHERE m.modelName IN ('REDMAGIC 12 Pro', 'OPPO Find X10', 'OPPO Find X10 Pro Max') AND pr.priceYen IS NULL")
+                      nullPrices.use { assertTrue(it.moveToFirst()); assertEquals(0, it.getInt(0)) }
                       val count = database.openHelper.readableDatabase.query("SELECT COUNT(*) FROM compute_specs cs JOIN device_variant dv ON dv.id = cs.deviceVariantId JOIN smartphone_model m ON m.id = dv.modelId WHERE m.modelName IN ('REDMAGIC 12 Pro', 'OPPO Find X10', 'OPPO Find X10 Pro Max') AND cs.socName IS NOT NULL")
                       count.use { assertTrue(it.moveToFirst()); assertEquals(6, it.getInt(0)) }
                   } finally { database.close() }
