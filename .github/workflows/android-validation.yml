@@ -1038,20 +1038,24 @@ jobs:
                 return@forEach
             }"""
           new_existing = """if (existingVariantId != null) {
-                db.phoneDao().replaceAttributes(listOf(RecommendationAttributesEntity(
-                    deviceVariantId = existingVariantId, gamingLevel = seed.gaming, cameraLevel = seed.camera,
-                    batterySuitability = seed.battery, osaifuKeitai = seed.osaifuKeitai, waterproof = seed.waterproof,
-                    esim = seed.esim, fingerprint = seed.fingerprint, wirelessCharging = seed.wirelessCharging,
-                    microSd = seed.microSd, headphoneJack = seed.headphoneJack, generalLevel = seed.generalLevel,
-                    workStudyLevel = seed.workStudyLevel, videoLevel = seed.videoLevel, aiLevel = seed.aiLevel
-                )))
-                seed.physical?.let { db.phoneDao().replacePhysicalSpecs(listOf(it.copy(deviceVariantId = existingVariantId, id = 0))) }
-                seed.display?.let { db.phoneDao().replaceDisplaySpecs(listOf(it.copy(deviceVariantId = existingVariantId, id = 0))) }
-                seed.cameraSpecs?.let { db.phoneDao().replaceCameraSpecs(listOf(it.copy(deviceVariantId = existingVariantId, id = 0))) }
-                seed.batterySpecs?.let { db.phoneDao().replaceBatterySpecs(listOf(it.copy(deviceVariantId = existingVariantId, id = 0))) }
-                seed.connectivitySpecs?.let { db.phoneDao().replaceConnectivitySpecs(listOf(it.copy(deviceVariantId = existingVariantId, id = 0))) }
-                seed.softwareSpecs?.let { db.phoneDao().replaceSoftwareSpecs(listOf(it.copy(deviceVariantId = existingVariantId, id = 0))) }
-                seed.computeSpecs?.let { db.phoneDao().replaceComputeSpecs(listOf(it.copy(deviceVariantId = existingVariantId, id = 0))) }
+                if (seed.model == "REDMAGIC 12 Pro" || seed.model == "OPPO Find X10" || seed.model == "OPPO Find X10 Pro Max") {
+                    db.phoneDao().replaceAttributes(listOf(RecommendationAttributesEntity(
+                        deviceVariantId = existingVariantId, gamingLevel = seed.gaming, cameraLevel = seed.camera,
+                        batterySuitability = seed.battery, osaifuKeitai = seed.osaifuKeitai, waterproof = seed.waterproof,
+                        esim = seed.esim, fingerprint = seed.fingerprint, wirelessCharging = seed.wirelessCharging,
+                        microSd = seed.microSd, headphoneJack = seed.headphoneJack, generalLevel = seed.generalLevel,
+                        workStudyLevel = seed.workStudyLevel, videoLevel = seed.videoLevel, aiLevel = seed.aiLevel
+                    )))
+                    seed.physical?.let { db.phoneDao().replacePhysicalSpecs(listOf(it.copy(deviceVariantId = existingVariantId, id = 0))) }
+                    seed.display?.let { db.phoneDao().replaceDisplaySpecs(listOf(it.copy(deviceVariantId = existingVariantId, id = 0))) }
+                    seed.cameraSpecs?.let { db.phoneDao().replaceCameraSpecs(listOf(it.copy(deviceVariantId = existingVariantId, id = 0))) }
+                    seed.batterySpecs?.let { db.phoneDao().replaceBatterySpecs(listOf(it.copy(deviceVariantId = existingVariantId, id = 0))) }
+                    seed.connectivitySpecs?.let { db.phoneDao().replaceConnectivitySpecs(listOf(it.copy(deviceVariantId = existingVariantId, id = 0))) }
+                    seed.softwareSpecs?.let { db.phoneDao().replaceSoftwareSpecs(listOf(it.copy(deviceVariantId = existingVariantId, id = 0))) }
+                    seed.computeSpecs?.let { db.phoneDao().replaceComputeSpecs(listOf(it.copy(deviceVariantId = existingVariantId, id = 0))) }
+                } else {
+                    db.phoneDao().insertComputeSpecs(listOf(ComputeSpecsEntity(deviceVariantId = existingVariantId)))
+                }
                 return@forEach
             }"""
           if seed.count(old_existing) != 1:
