@@ -639,6 +639,49 @@ jobs:
               raise SystemExit("Unexpected source version; expected 0.05.58 / 200")
           build = build.replace('versionName = "0.05.58"', 'versionName = "0.05.59"').replace("versionCode = 200", "versionCode = 201")
           gradle.write_text(build, encoding="utf-8")
+          # Add official OPPO spec-page provenance and correct feature flags in the richer runtime catalog.
+          import hashlib, re, subprocess
+          catalog = root / "app/src/main/assets/phones.json"
+          data = json.loads(catalog.read_text(encoding="utf-8"))
+          spec_urls = [
+              "https://www.oppo.com/jp/smartphones/series-find-x/find-x10/specs/",
+              "https://www.oppo.com/jp/smartphones/series-find-x/find-x10-pro-max/specs/",
+          ]
+          for url in spec_urls:
+              if url not in data["authoritativeCoreSources"]:
+                  data["authoritativeCoreSources"].append(url)
+              for finding in data.get("auditFindings", []):
+                  if finding.get("id") == "JAPAN-NEW-SMARTPHONES-2026-12-22-058" and url not in finding.get("sourceUrls", []):
+                      finding.setdefault("sourceUrls", []).append(url)
+          data["generatedFrom"] = "SmartphoneAdvisor 0.05.59; 2026-12-22 Japan official smartphone data"
+          catalog.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          expansion_path = root / "app/src/main/java/jp/smartphoneadvisor/app/data/CatalogExpansion.kt"
+          expansion = expansion_path.read_text(encoding="utf-8")
+          start = expansion.index('Record("OPPO", "Find X", "OPPO Find X10"')
+          mid = expansion.index('Record("OPPO", "Find X", "OPPO Find X10 Pro Max"')
+          end = expansion.index('Record("Motorola", "edge", "motorola edge 60"')
+          x10_block, pro_block = expansion[start:mid], expansion[mid:end]
+          x10_block = x10_block.replace('wireless = SupportStatus.SUPPORTED, physical', 'wireless = SupportStatus.SUPPORTED, microSd = SupportStatus.NOT_SUPPORTED, physical')
+          x10_block = x10_block.replace('"OIS", "OPPO Japan公式"', '"EIS/OIS", "OPPO Japan公式"')
+          pro_block = pro_block.replace('waterproof = SupportStatus.SUPPORTED, fingerprint', 'waterproof = SupportStatus.SUPPORTED, esim = SupportStatus.SUPPORTED, osaifu = SupportStatus.NOT_SUPPORTED, microSd = SupportStatus.NOT_SUPPORTED, fingerprint')
+          pro_block = pro_block.replace('"4K/120fps Dolby Vision", "OIS", "OPPO Japan公式"', '"8K/30fps・4K/120fps Dolby Vision", "OIS/EIS", "OPPO Japan公式"')
+          expansion = expansion[:start] + x10_block + pro_block + expansion[end:]
+          expansion_path.write_text(expansion, encoding="utf-8")
+          digest = hashlib.sha256(catalog.read_bytes()).hexdigest()
+          summary_path = root / "AUDIT_PRICE_GAP_COMPLETION_2026-12-10.md"
+          summary = summary_path.read_text(encoding="utf-8")
+          summary = re.sub(r"(phones.json SHA-256：`)[0-9a-f]{64}(`)", rf"\\g<1>{digest}\\g<2>", summary)
+          summary = summary.replace("（0.05.58）", "（0.05.59）")
+          summary_path.write_text(summary, encoding="utf-8")
+          new_test = root / "tools/test_new_japan_smartphones_0_05_59.py"
+          test_text = new_test.read_text(encoding="utf-8")
+          test_text += '\\nassert all(u in data["authoritativeCoreSources"] for u in ' + repr(spec_urls) + ')\\n'
+          test_text += 'assert "microSd = SupportStatus.NOT_SUPPORTED" in e and "osaifu = SupportStatus.NOT_SUPPORTED" in e\\n'
+          test_text += 'assert "8K/30fps・4K/120fps Dolby Vision" in e and "EIS/OIS" in e\\n'
+          new_test.write_text(test_text, encoding="utf-8")
+          worklog = root / "WORK_LOG_0.05.59.md"
+          work = worklog.read_text(encoding="utf-8").replace("No catalog or feature change;", "Corrected official OPPO spec provenance and runtime flags; no change to model/variant/price counts;")
+          worklog.write_text(work, encoding="utf-8")
           readme = root / "README.md"
           old = readme.read_text(encoding="utf-8")
           old = old.replace("# SmartphoneAdvisor — 0.05.58更新記録", "# SmartphoneAdvisor — 0.05.58更新記録", 1)
