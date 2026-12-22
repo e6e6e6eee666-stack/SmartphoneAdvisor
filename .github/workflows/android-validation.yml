@@ -1106,9 +1106,13 @@ jobs:
                               )
                           }
                       }"""
-          if seed.count(old_map_price) != 1:
-              raise SystemExit("SeedData existing-price null guard anchor missing")
-          seed = seed.replace(old_map_price, new_map_price)
+          map_start = seed.index("byModel[row.modelName]?.let { seed ->", seed.index("if (db.phoneDao().countPriceRecords() == 0)"))
+          map_end = seed.index("\n                    }", map_start) + len("\n                    }")
+          map_block = seed[map_start:map_end]
+          map_block = map_block.replace("byModel[row.modelName]?.let { seed ->", "byModel[row.modelName]?.let { seed ->\n                        seed.testNormalPriceYen?.let { testPrice ->", 1)
+          map_block = map_block.replace("priceYen = seed.testNormalPriceYen,", "priceYen = testPrice,", 1)
+          map_block = map_block[:-len("\n                    }")] + "\n                        }\n                    }"
+          seed = seed[:map_start] + map_block + seed[map_end:]
           seed_path.write_text(seed, encoding="utf-8")
           expansion_path = root / "app/src/main/java/jp/smartphoneadvisor/app/data/CatalogExpansion.kt"
           expansion = expansion_path.read_text(encoding="utf-8")
