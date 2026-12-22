@@ -99,3 +99,19 @@
 2. 診断結果・保存パターン・自動履歴・比較画面のコードを再監査し、UI導線とDAO/Roomの整合を確認する。
 3. カタログは既存登録数だけで完了扱いせず、メーカー別・シリーズ別に2024年以降と現在販売中モデルの抜け、容量/販路/価格根拠を照合する。
 4. Catalog auto monitorは現状レポート生成中心でphones.jsonを自動更新しない。根拠URL・確認日・差分・監査ログ・回帰テストを必須にした安全な反映機構を別工程として設計・実装する。
+
+
+## 2026-12-22 0.05.60 processor-data integration: CI failure and correction
+- Latest main commit before this note: `a3fc7b6e3d445a576be3e2c6d58c546401a3a48a` (workflow patch-anchor correction).
+- Latest completed validation attempt before the correction: Run #179 / `50930258151`, conclusion FAILURE.
+- CI selected `SmartphoneAdvisor_0.05.59_source.zip` (artifact `17493612565`; selected archive SHA-256 `bfaf0be142070ca71a6c9f3c9ee8aad113c17677c576bc28277e82cbed5f4fc4`).
+- 0.05.60 preparation stopped at `SeedData existing-variant compute backfill anchor missing`. This occurred before the Python regression suite, Gradle build, JVM tests, or Android emulator tests. The 78 Python tests shown in the report were the unchanged 0.05.59 tests, not a 0.05.60 validation.
+- Root cause: the workflow patch relied on an exact multiline text anchor for an existing-variant branch in `SeedData.kt`. Replaced this brittle exact-match operation with bounded start/end slicing around the existing variant branch. Correction committed as `a3fc7b6e3d445a576be3e2c6d58c546401a3a48a`.
+- The corrected workflow has not yet been validated by a new CI run. 0.05.60 is NOT a verified source ZIP and must not be treated as released/current.
+- Source inspection confirmed `SeedData.kt` has a single matching existing-variant branch in the selected 0.05.59 ZIP. The 0.05.60 workflow patch is intended to backfill the full specification templates for existing variants as well as new installs; idempotence and Room behavior still require CI/runtime tests.
+- Official-source cross-checks for the three intended Japan additions:
+  - REDMAGIC 12 Pro: Japan official launch/price/spec pages confirm 12+256GB, 16+512GB, 16GB+1TB and list regular prices ¥179,800 / ¥199,800 / ¥234,800; early reservation discounts are separate and must not replace regular price. Sources: https://jp.redmagic.gg/blogs/product-information/redmagic-12-pro and https://jp.redmagic.gg/pages/redmagic-12-pro-launch
+  - OPPO Find X10: OPPO Japan launch and specification pages confirm 12GB RAM with 256GB/512GB storage, Dimensity 9600M, 8,000mAh, and official direct prices ¥179,800 / ¥199,800. Sources: https://www.oppo.com/jp/newsroom/press/findx10-release/ and https://www.oppo.com/jp/smartphones/series-find-x/find-x10/specs/
+  - OPPO Find X10 Pro Max: OPPO Japan launch/spec pages confirm 12GB+512GB, Dimensity 9600 Pro, 8,000mAh, and Japan sales channels; OPPO store lists ¥249,800. Sources: https://www.oppo.com/jp/newsroom/press/findx10promax-release/ and https://www.oppo.com/jp/smartphones/series-find-x/find-x10-pro-max/specs/
+- Important data-quality gate: do not publish estimates or inferred support flags as confirmed physical specs. Any dimensions derived from screen geometry must remain explicitly labeled estimates. Values in the workflow-generated spec template still need field-by-field verification against the cited manufacturer pages before release.
+- Next: run CI against corrected workflow; inspect all generated 0.05.60 records and test output; correct any further patch/schema failures; only then package/register 0.05.60. Keep physical-device testing paused.
