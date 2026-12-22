@@ -1078,9 +1078,9 @@ jobs:
                       checkedAt = System.currentTimeMillis(), isCurrent = true
                   )))
               }"""
-          if seed.count(old_price) != 1:
-              raise SystemExit("SeedData initial test-price insertion anchor missing")
-          seed = seed.replace(old_price, new_price)
+          price_start = seed.index("            db.phoneDao().insertPrices(\n                listOf(\n                    PriceRecordEntity(\n                        deviceVariantId = variantId,")
+          price_end = seed.index("\n            // 詳細スペック", price_start)
+          seed = seed[:price_start] + new_price + seed[price_end:]
           old_verified_price = '            db.phoneDao().insertPrices(listOf(PriceRecordEntity(deviceVariantId = variantId, priceType = "NORMAL", priceYen = seed.testNormalPriceYen, checkedAt = System.currentTimeMillis(), isCurrent = true)))'
           new_verified_price = '            seed.testNormalPriceYen?.let { testPrice -> db.phoneDao().insertPrices(listOf(PriceRecordEntity(deviceVariantId = variantId, priceType = "NORMAL", priceYen = testPrice, checkedAt = System.currentTimeMillis(), isCurrent = true))) }'
           if seed.count(old_verified_price) != 1:
