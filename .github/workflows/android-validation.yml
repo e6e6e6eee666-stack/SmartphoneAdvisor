@@ -1058,9 +1058,9 @@ jobs:
                 }
                 return@forEach
             }"""
-          if seed.count(old_existing) != 1:
-              raise SystemExit("SeedData existing-variant compute backfill anchor missing")
-          seed = seed.replace(old_existing, new_existing)
+          existing_start = seed.index("if (existingVariantId != null) {")
+          existing_end = seed.index("            val variantId =", existing_start)
+          seed = seed[:existing_start] + new_existing + "\n\n" + seed[existing_end:]
           old_price = """            db.phoneDao().insertPrices(
                 listOf(
                     PriceRecordEntity(
