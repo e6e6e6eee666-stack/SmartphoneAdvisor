@@ -716,7 +716,7 @@ jobs:
           x10_block, pro_block = expansion[start:mid], expansion[mid:end]
           x10_block = x10_block.replace('wireless = SupportStatus.SUPPORTED, physical', 'wireless = SupportStatus.SUPPORTED, microSd = SupportStatus.NOT_SUPPORTED, physical')
           x10_block = x10_block.replace('"OIS", "OPPO Japan公式"', '"EIS/OIS", "OPPO Japan公式"')
-          pro_block = pro_block.replace('waterproof = SupportStatus.SUPPORTED, fingerprint', 'waterproof = SupportStatus.SUPPORTED, esim = SupportStatus.SUPPORTED, osaifu = SupportStatus.NOT_SUPPORTED, microSd = SupportStatus.NOT_SUPPORTED, fingerprint')
+          pro_block = pro_block.replace('waterproof = SupportStatus.SUPPORTED, fingerprint', 'waterproof = SupportStatus.SUPPORTED, esim = SupportStatus.SUPPORTED, osaifu = SupportStatus.UNKNOWN, microSd = SupportStatus.NOT_SUPPORTED, fingerprint')
           pro_block = pro_block.replace('"4K/120fps Dolby Vision", "OIS", "OPPO Japan公式"', '"8K/30fps・4K/120fps Dolby Vision", "OIS/EIS", "OPPO Japan公式"')
           expansion = expansion[:start] + x10_block + pro_block + expansion[end:]
           expansion_path.write_text(expansion, encoding="utf-8")
@@ -1011,7 +1011,7 @@ jobs:
                   manufacturer = "OPPO", model = "OPPO Find X10 Pro Max", series = "Find X", platform = "ANDROID", year = 2026,
                   storageGb = 512, ramGb = 12, gaming = AttributeLevel.EXCELLENT, camera = AttributeLevel.EXCELLENT, battery = AttributeLevel.EXCELLENT,
                   generalLevel = AttributeLevel.EXCELLENT, workStudyLevel = AttributeLevel.GOOD, videoLevel = AttributeLevel.EXCELLENT, aiLevel = AttributeLevel.EXCELLENT,
-                  osaifuKeitai = SupportStatus.NOT_SUPPORTED, waterproof = SupportStatus.SUPPORTED, esim = SupportStatus.SUPPORTED,
+                  osaifuKeitai = SupportStatus.UNKNOWN, waterproof = SupportStatus.SUPPORTED, esim = SupportStatus.SUPPORTED,
                   fingerprint = SupportStatus.SUPPORTED, wirelessCharging = SupportStatus.SUPPORTED, microSd = SupportStatus.NOT_SUPPORTED, headphoneJack = SupportStatus.NOT_SUPPORTED,
                   testNormalPriceYen = null,
                   computeSpecs = ComputeSpecsEntity(0, 0, "MediaTek Dimensity 9600 Pro", 2.0, "4.55GHz×2 + 4.35GHz×3 + 3.1GHz×3", 4550, "ARM Mali G2-ultra @ 1.8GHz", "LPDDR5X", "UFS 4.1", null, "https://www.oppo.com/jp/smartphones/series-find-x/find-x10-pro-max/specs/", 1797897600000L)
