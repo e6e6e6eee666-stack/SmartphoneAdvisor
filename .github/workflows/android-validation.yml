@@ -1129,8 +1129,12 @@ jobs:
           x_block = expansion[x_start:p_start]
           p_block = expansion[p_start:m_start]
           x_block = x_block.replace('CameraTemplate(200.0, 50.0, 200.0, 50.0, "4K/120fps対応", "OIS"', 'CameraTemplate(200.0, 50.0, 200.0, 50.0, "8K/30fps・4K/120fps Dolby Vision", "EIS/OIS"')
+          x_block = x_block.replace('DisplayTemplate(6.6, "2768 x 1272", "AMOLED", 144, "OPPO Japan公式")', 'DisplayTemplate(6.6, "2768 x 1272", "AMOLED", 120, "OPPO Japan公式: 通常1-120Hz可変、144Hzは一部ゲームシーンのみ")')
+          x_block = x_block.replace('BatteryTemplate(8000, 80, SupportStatus.SUPPORTED, null, "OPPO Japan公式")', 'BatteryTemplate(8000, 80, SupportStatus.SUPPORTED, "公称8,000mAh／定格7,790mAh。最大80W有線・50Wワイヤレス充電", "OPPO Japan公式")')
           x_block = x_block.replace('wireless = SupportStatus.SUPPORTED,', 'wireless = SupportStatus.SUPPORTED, microSd = SupportStatus.NOT_SUPPORTED, headphone = SupportStatus.NOT_SUPPORTED,', 1)
-          p_block = p_block.replace('osaifu = SupportStatus.SUPPORTED', 'osaifu = SupportStatus.NOT_SUPPORTED')
+          p_block = p_block.replace('osaifu = SupportStatus.SUPPORTED', 'osaifu = SupportStatus.UNKNOWN')
+          p_block = p_block.replace('DisplayTemplate(6.8, "2772 x 1272", "AMOLED", 144, "OPPO Japan公式")', 'DisplayTemplate(6.8, "2772 x 1272", "AMOLED", 120, "OPPO Japan公式: 通常1-120Hz可変、144Hzは一部ゲームシーンのみ")')
+          p_block = p_block.replace('BatteryTemplate(8000, 80, SupportStatus.SUPPORTED, null, "OPPO Japan公式")', 'BatteryTemplate(8000, 80, SupportStatus.SUPPORTED, "公称8,000mAh／定格7,790mAh。最大80W有線・50Wワイヤレス充電・55W PPS", "OPPO Japan公式")')
           p_block = p_block.replace('CameraTemplate(200.0, 200.0, 200.0, 50.0, "4K/120fps Dolby Vision", "OIS"', 'CameraTemplate(200.0, 200.0, 200.0, 50.0, "8K/30fps・4K/120fps Dolby Vision", "OIS/EIS"')
           p_block = p_block.replace('wireless = SupportStatus.SUPPORTED,', 'wireless = SupportStatus.SUPPORTED, microSd = SupportStatus.NOT_SUPPORTED, headphone = SupportStatus.NOT_SUPPORTED,', 1)
           expansion = expansion[:x_start] + x_block + p_block + expansion[m_start:]
