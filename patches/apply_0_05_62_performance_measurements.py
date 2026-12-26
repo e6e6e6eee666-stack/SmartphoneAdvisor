@@ -85,7 +85,8 @@ new = '''    val performanceKeys = comparisonMeasurements.distinctBy { measureme
     }
     val allRows = rows + performanceRows
 '''
-write(rel, once(s, old, new, "condition-aligned comparison rows"))
+s = once(s, old, new, "condition-aligned comparison rows")
+write(rel, s)
 
 # Remove old first-match helpers; use score type labels for benchmark sub-scores.
 start = s.index("private fun performanceValue(")
