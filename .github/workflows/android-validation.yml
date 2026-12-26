@@ -1336,6 +1336,37 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       # --------------------------------------------------
+      # 5.999. OPPO Find X10 review measurements and Amazon listings (0.05.63)
+      # --------------------------------------------------
+      - name: Prepare 0.05.63 OPPO performance and Amazon listings
+        if: env.SOURCE_VERSION == '0.05.62'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import base64, gzip, os
+          from pathlib import Path
+          encoded = Path("patches/apply_0_05_63_oppo_performance_and_amazon.py.gz.b64").read_text(encoding="ascii").strip()
+          script = gzip.decompress(base64.b64decode(encoded, validate=True))
+          output = Path(os.environ["RUNNER_TEMP"]) / "apply_0_05_63_oppo_performance_and_amazon.py"
+          output.write_bytes(script)
+          print(f"Decoded patch: {len(script)} bytes")
+          PY
+          python3 "$RUNNER_TEMP/apply_0_05_63_oppo_performance_and_amazon.py" "$ANDROID_PROJECT_DIR"
+          grep -q 'versionName = "0.05.63"' "$ANDROID_PROJECT_DIR/app/build.gradle.kts"
+          echo "APP_VERSION=0.05.63" >> "$GITHUB_ENV"
+          echo "SOURCE_VERSION=0.05.63" >> "$GITHUB_ENV"
+          echo "GENERATED_063_SOURCE=true" >> "$GITHUB_ENV"
+          {
+            echo "## Prepared SmartphoneAdvisor 0.05.63"
+            echo ""
+            echo "- Add exact-variant OPPO Find X10 12GB/512GB review measurements."
+            echo "- Add Amazon links for OPPO Find X10 12GB/512GB and REDMAGIC 12 Pro 12GB/256GB."
+            echo "- Amazon live availability and price remain UNKNOWN; no price is fabricated."
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # --------------------------------------------------
       # 6. Python regression tests
       # --------------------------------------------------
       - name: Run Python regression suite
@@ -1706,6 +1737,44 @@ jobs:
             echo "## Validated 0.05.62 source archive prepared"
             echo ""
             echo "- File: SmartphoneAdvisor_0.05.62_source.zip"
+            echo "- SHA-256: `$ZIP_SHA256`"
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # --------------------------------------------------
+      # 10.497. Package validated 0.05.63 source
+      # --------------------------------------------------
+      - name: Package validated 0.05.63 source ZIP
+        if: success() && env.GENERATED_063_SOURCE == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          PACKAGE="$GITHUB_WORKSPACE/SmartphoneAdvisor_0.05.63_source.zip"
+          python3 - <<'PY'
+          import os, zipfile
+          from pathlib import Path
+          root = Path(os.environ["ANDROID_PROJECT_DIR"])
+          package = Path(os.environ["GITHUB_WORKSPACE"]) / "SmartphoneAdvisor_0.05.63_source.zip"
+          with zipfile.ZipFile(package, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+              for path in sorted(root.rglob("*")):
+                  if not path.is_file():
+                      continue
+                  rel = path.relative_to(root)
+                  if any(part in {".git", ".gradle", "build", "__pycache__"} for part in rel.parts) or path.suffix == ".pyc":
+                      continue
+                  archive.write(path, rel.as_posix())
+          with zipfile.ZipFile(package) as archive:
+              bad = archive.testzip()
+              if bad:
+                  raise SystemExit(f"ZIP integrity failure: {bad}")
+          PY
+          ZIP_SHA256="$(sha256sum "$PACKAGE" | awk '{print $1}')"
+          echo "SOURCE_ZIP=$PACKAGE" >> "$GITHUB_ENV"
+          echo "SOURCE_ZIP_SHA256=$ZIP_SHA256" >> "$GITHUB_ENV"
+          {
+            echo "## Validated 0.05.63 source archive prepared"
+            echo ""
+            echo "- File: SmartphoneAdvisor_0.05.63_source.zip"
             echo "- SHA-256: `$ZIP_SHA256`"
             echo ""
           } >> "$GITHUB_STEP_SUMMARY"
