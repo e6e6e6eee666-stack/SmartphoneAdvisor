@@ -152,3 +152,30 @@
 - Existing ComputeSpecsEntity is limited to SoC/process/CPU/GPU/RAM/storage/cooling/source metadata; measured benchmark/FPS/frame pacing/touch latency/app switching/background retention/thermal/battery runtime fields are not yet represented.
 - Proposed next data-model design (not implemented): separate ordinary/adaptive display refresh from game-only peak refresh; typical vs rated battery capacity; wired vs wireless charge wattage; standardized measured-performance evidence with version, conditions, device variant and source.
 - Latest main commit now includes the workflow repair, 0.05.60 REDMAGIC availability update, and technical coverage audit. No CI run is confirmed for these commits. Python 78/78 applies only to locally extracted 0.05.59.
+
+
+
+## 2026-12-27: 0.05.60 second CI attempt, data-quality corrections and review evidence
+
+- Latest workflow repair commit: `6aec9a2847b21fc7a79f4007bc227d10e3760b25`. It corrects two Python string-escape defects in the 0.05.60 generator: Kotlin template insertion must emit a real newline, and `phones.json` must end with a real newline rather than literal backslash+n.
+- Run #193 (commit `b506bc732c25f0749e410f280510ac13248f13ee`) failed during preparation because the seed guard incorrectly assumed the REDMAGIC 12 Pro 256/512/1024GB entries all had 12GB RAM. Actual RAM is 12/16/16GB. The workflow was changed to match PREORDER status while preserving each row's RAM value.
+- Run #196 (commit `18acf43f92f2dce7c69c8e19c2fffdae825e03a2`) passed the preparation step, then Python regression failed 51/78. The 51 failures shared one cause: malformed trailing literal `\\n` in `phones.json`; 27 tests passed, including the two diagnosis-history/migration tests. Android build, JVM tests and emulator tests were skipped. The second escaping repair is committed above; a new CI run is required to validate it.
+- 0.05.60 remains unverified and is not a releasable source ZIP. The selected input archive is still the 0.05.59 source ZIP. Do not claim Android build/runtime success.
+
+### Additional official-source data corrections in the 0.05.60 generation step
+- OPPO Find X10 / Pro Max: the single `refreshRateHz` field now stores 120Hz (ordinary adaptive maximum); the note separately says 144Hz is available only in some game scenes. The schema should later separate these structurally.
+- OPPO Find X10 Pro Max Osaifu-Keitai remains UNKNOWN because the Japanese official page does not explicitly establish unsupported status.
+- OPPO Find X10 / Pro Max battery note records typical 8,000mAh and rated 7,790mAh, plus up to 80W wired and 50W wireless charging. Pro Max official spec also lists 55W PPS.
+- REDMAGIC 12 Pro official availability correction is retained: all three storage variants change from PREORDER to AVAILABLE, preserving 12/16/16GB RAM variants.
+
+### Performance data model correction and initial independent-review research
+- Static source re-audit confirms `PerformanceMeasurementEntity` and its Room table/DAO already exist (AnTuTu/Geekbench score/version, average/min/max FPS, stability, average/max temperature, average power, duration, device mode, conditions, sample count, source URL and checked timestamp). The prior audit wording that those measurements were not represented was too broad.
+- No application-source `PerformanceMeasurementEntity(...)` initializers were found in 0.05.59, and the DAO data is not consumed by the comparison UI. Thus the schema exists, but the measurement dataset/UI integration is effectively empty.
+- A source-backed review evidence section was added to `docs/TECHNICAL_SPEC_COVERAGE_AUDIT_2026-12-27.md` (commit `a7ef031a3f56087c337b47c0450cd89d6ee19494`). Initial findings include:
+  - OPPO Find X10 12GB+512GB Japan review: Geekbench 7 single/multi 1,396/5,737; 3DMark Wild Life Stress 13,109/13,060, 99.6%; AnTuTu v12.0.3 high-performance 3,629,698; Genshin 15-minute tests average 52.3fps and 57.9fps under two areas; PCMark 100%-20% 28h50m at 50% brightness; one-hour Genshin rear temperature 41.7°C. Source: https://chibimegane.jp/oppo-find-x10-review/
+  - OPPO Find X10 Pro Max 12GB+512GB India review: AnTuTu v12 3,860,760; Geekbench 7 2,558/9,176; 3DMark Wild Life Extreme 6,232 / 37.32fps; stress stability 82.6%. Source: https://www.smartprix.com/bytes/oppo-find-x10-pro-max-review-with-pros-and-cons/
+  - REDMAGIC 12 Pro 16GB+512GB North America review: GameBench PUBG Smooth average 111.6fps / 1% low 91.3fps; HD average 89.2fps; Ultra average 40.6fps / 1% low 28.2fps. Source: https://www.notebookcheck.net/RedMagic-12-Pro-gaming-test-How-much-of-a-difference-does-185-Hz-make.1470852.0.html
+  - OPPO Find X10 app retention: Smartprix reports approximately 7–8 apps in memory including 1–2 heavy apps, with the heaviest (often a game) sometimes killed. Exact tested storage variant is not specified, so this is model-level qualitative evidence, not a variant-specific numeric row. TechRadar also reports no slowdown with many apps left open, but gives no count.
+  - REDMAGIC 12 Pro 9to5Google review reports Monster Hunter Outlanders at locked 60fps for over an hour with about 10% battery consumed, and a 3DMark Solar Bay Extreme decline from 2,065 to 1,169 over 20 minutes with temperature around 50°C; exact RAM/storage variant is not stated.
+- These review results are documented evidence candidates, not yet inserted into the app's Room measurement rows. Next data step: populate exact-variant measurements only where the review identifies the tested RAM/storage variant and preserve region, test version, settings, test duration and source. Keep unspecified-variant results as model-level observations until the data model can represent them without misattribution.
+- Current AVAILABLE price gap inventory remains based on 0.05.59: 268 AVAILABLE listings without price options; prioritise these after 0.05.60 CI is repaired. Do not infer missing prices.
