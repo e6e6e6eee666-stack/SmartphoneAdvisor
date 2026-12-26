@@ -1232,8 +1232,8 @@ jobs:
           catalog_path.write_text(json.dumps(catalog_data, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
           sim_free_path = root / "app/src/main/java/jp/smartphoneadvisor/app/data/SimFreeCatalogSeed.kt"
           sim_free = sim_free_path.read_text(encoding="utf-8")
-          old_status_pattern = r"AvailabilityStatus\\.PREORDER,(\\s*\\d+,\\s*1797897600000L)"
-          sim_free, status_count = re.subn(old_status_pattern, r"AvailabilityStatus.AVAILABLE,\\1", sim_free)
+          old_status_pattern = r"AvailabilityStatus\.PREORDER,(\s*\d+,\s*1797897600000L)"
+          sim_free, status_count = re.subn(old_status_pattern, r"AvailabilityStatus.AVAILABLE,\1", sim_free)
           if status_count != 3:
               raise SystemExit(f"Expected three REDMAGIC 12 Pro PREORDER seed rows; found {status_count}")
           sim_free_path.write_text(sim_free, encoding="utf-8")
