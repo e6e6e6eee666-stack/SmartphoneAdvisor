@@ -845,6 +845,10 @@ jobs:
           subprocess.run(["python3", "tools/audit_price_gap_followup_0_04_96.py"], cwd=root, check=True)
           new_test = root / "tools/test_new_japan_smartphones_0_05_59.py"
           test_text = new_test.read_text(encoding="utf-8")
+          test_text = test_text.replace('=="PREORDER"', '=="AVAILABLE"')
+          test_text += '\\nassert all(s["availability"] == "AVAILABLE" for v in models["REDMAGIC:REDMAGIC 12 Pro:2026"]["variants"] for s in v["sales"])\\n'
+          test_text += 'simfree=(root/"app/src/main/java/jp/smartphoneadvisor/app/data/SimFreeCatalogSeed.kt").read_text()\\nassert simfree.count("AvailabilityStatus.AVAILABLE, 12, 1797897600000L") >= 3\\n'
+          
           test_text = test_text.replace('"salesListings":648', '"salesListings":654')
           test_text += '\nassert all(u in data["authoritativeCoreSources"] for u in ' + repr(spec_urls) + ')\n'
           test_text += 'assert "microSd = SupportStatus.NOT_SUPPORTED" in e and "osaifu = SupportStatus.NOT_SUPPORTED" in e\n'
@@ -1216,6 +1220,27 @@ jobs:
               """
               rt = rt.rsplit("\n}", 1)[0] + method + "\n}\n"
               runtime_test.write_text(rt, encoding="utf-8")
+          runtime_test.write_text(rt, encoding="utf-8")
+          # REDMAGIC 12 Pro entered regular sales on 2026-12-25; synchronize JSON and Room seed.
+          catalog_path = root / "app/src/main/assets/phones.json"
+          catalog_data = json.loads(catalog_path.read_text(encoding="utf-8"))
+          redmagic_record = next(p for p in catalog_data["phones"] if p["id"] == "REDMAGIC:REDMAGIC 12 Pro:2026")
+          for variant in redmagic_record["variants"]:
+              for listing in variant.get("sales", []):
+                  listing["availability"] = "AVAILABLE"
+          for finding in catalog_data.get("auditFindings", []):
+              if finding.get("id") == "JAPAN-NEW-SMARTPHONES-2026-12-22-058":
+                  finding["checkedAt"] = "2026-12-27"
+                  finding["summary"] = "日本公式一次情報を再確認。REDMAGIC 12 Proは2026-12-25に正式販売開始。OPPO Find X10シリーズは2026-12-17発売済み。"
+                  finding["details"] = finding.get("details", "") + " 2026-12-27再確認：REDMAGIC 12 Proは12月25日正午に正式販売開始済み。予約受付状態からAVAILABLEへ更新。"
+          catalog_path.write_text(json.dumps(catalog_data, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          sim_free_path = root / "app/src/main/java/jp/smartphoneadvisor/app/data/SimFreeCatalogSeed.kt"
+          sim_free = sim_free_path.read_text(encoding="utf-8")
+          old_status = "AvailabilityStatus.PREORDER, 12, 1797897600000L"
+          if sim_free.count(old_status) != 3:
+              raise SystemExit("Expected three REDMAGIC 12 Pro PREORDER seed rows")
+          sim_free = sim_free.replace(old_status, "AvailabilityStatus.AVAILABLE, 12, 1797897600000L")
+          sim_free_path.write_text(sim_free, encoding="utf-8")
           readme = root / "README.md"
           old_readme = readme.read_text(encoding="utf-8")
           readme.write_text("# SmartphoneAdvisor — 0.05.60更新記録\n- versionName 0.05.60 / versionCode 202。3機種6バリエーションの寸法・画面・カメラ・電池・通信・OS・SoC/CPU/GPU/RAM/ROM/冷却仕様をDBへ保存し、既存の空データ行も公式値で補完。\n\n" + old_readme, encoding="utf-8")
