@@ -1234,6 +1234,8 @@ jobs:
                   finding["summary"] = "日本公式一次情報を再確認。REDMAGIC 12 Proは2026-12-25に正式販売開始。OPPO Find X10シリーズは2026-12-17発売済み。"
                   finding["details"] = finding.get("details", "") + " 2026-12-27再確認：REDMAGIC 12 Proは12月25日正午に正式販売開始済み。予約受付状態からAVAILABLEへ更新。"
           catalog_path.write_text(json.dumps(catalog_data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          # Regenerate audit CSV/Markdown and the pinned JSON digest after catalog mutation.
+          subprocess.run(["python3", "tools/audit_price_gap_followup_0_04_96.py"], cwd=root, check=True)
           sim_free_path = root / "app/src/main/java/jp/smartphoneadvisor/app/data/SimFreeCatalogSeed.kt"
           sim_free = sim_free_path.read_text(encoding="utf-8")
           old_status_pattern = r"AvailabilityStatus\.PREORDER,(\s*\d+,\s*1797897600000L)"
