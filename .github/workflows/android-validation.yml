@@ -896,7 +896,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import json, os, re, subprocess
+          import hashlib, json, os, re, subprocess
           from pathlib import Path
           root = Path(os.environ["ANDROID_PROJECT_DIR"])
           tools = root / "tools"
@@ -1236,6 +1236,13 @@ jobs:
           catalog_path.write_text(json.dumps(catalog_data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           # Regenerate audit CSV/Markdown and the pinned JSON digest after catalog mutation.
           subprocess.run(["python3", "tools/audit_price_gap_followup_0_04_96.py"], cwd=root, check=True)
+          catalog_raw = catalog_path.read_bytes()
+          digest = hashlib.sha256(catalog_raw).hexdigest()
+          audit_summary = root / "AUDIT_PRICE_GAP_COMPLETION_2026-12-10.md"
+          summary_text = audit_summary.read_text(encoding="utf-8")
+          summary_text = re.sub(r"(?m)^- phones.json SHA-256：`[0-9a-f]+`$", f"- phones.json SHA-256：`{digest}`", summary_text)
+          audit_summary.write_text(summary_text, encoding="utf-8")
+          print(f"Updated price-gap audit SHA-256: {digest}")
           sim_free_path = root / "app/src/main/java/jp/smartphoneadvisor/app/data/SimFreeCatalogSeed.kt"
           sim_free = sim_free_path.read_text(encoding="utf-8")
           old_status_pattern = r"AvailabilityStatus\.PREORDER,(\s*\d+,\s*1797897600000L)"
