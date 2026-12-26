@@ -1292,6 +1292,28 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       # --------------------------------------------------
+      # 5.997. Connect measured performance data to comparison UI in 0.05.61
+      # --------------------------------------------------
+      - name: Prepare 0.05.61 measured performance comparison
+        if: env.SOURCE_VERSION == '0.05.60'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 patches/apply_0_05_61_performance_measurements.py "$ANDROID_PROJECT_DIR"
+          grep -q 'versionName = "0.05.61"' "$ANDROID_PROJECT_DIR/app/build.gradle.kts"
+          echo "APP_VERSION=0.05.61" >> "$GITHUB_ENV"
+          echo "SOURCE_VERSION=0.05.61" >> "$GITHUB_ENV"
+          echo "GENERATED_061_SOURCE=true" >> "$GITHUB_ENV"
+          {
+            echo "## Prepared SmartphoneAdvisor 0.05.61"
+            echo ""
+            echo "- Connect Room performance measurements to selected comparison devices."
+            echo "- Add source-backed REDMAGIC 12 Pro 16GB/512GB WALT touch-latency evidence."
+            echo "- Add Android runtime idempotence and variant-specificity coverage."
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # --------------------------------------------------
       # 6. Python regression tests
       # --------------------------------------------------
       - name: Run Python regression suite
@@ -1586,6 +1608,44 @@ jobs:
             echo "## Validated 0.05.60 source archive prepared"
             echo ""
             echo "- File: SmartphoneAdvisor_0.05.60_source.zip"
+            echo "- SHA-256: `$ZIP_SHA256`"
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # --------------------------------------------------
+      # 10.495. Package validated 0.05.61 source
+      # --------------------------------------------------
+      - name: Package validated 0.05.61 source ZIP
+        if: success() && env.GENERATED_061_SOURCE == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          PACKAGE="$GITHUB_WORKSPACE/SmartphoneAdvisor_0.05.61_source.zip"
+          python3 - <<'PY'
+          import os, zipfile
+          from pathlib import Path
+          root = Path(os.environ["ANDROID_PROJECT_DIR"])
+          package = Path(os.environ["GITHUB_WORKSPACE"]) / "SmartphoneAdvisor_0.05.61_source.zip"
+          with zipfile.ZipFile(package, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+              for path in sorted(root.rglob("*")):
+                  if not path.is_file():
+                      continue
+                  rel = path.relative_to(root)
+                  if any(part in {".git", ".gradle", "build", "__pycache__"} for part in rel.parts) or path.suffix == ".pyc":
+                      continue
+                  archive.write(path, rel.as_posix())
+          with zipfile.ZipFile(package) as archive:
+              bad = archive.testzip()
+              if bad:
+                  raise SystemExit(f"ZIP integrity failure: {bad}")
+          PY
+          ZIP_SHA256="$(sha256sum "$PACKAGE" | awk '{print $1}')"
+          echo "SOURCE_ZIP=$PACKAGE" >> "$GITHUB_ENV"
+          echo "SOURCE_ZIP_SHA256=$ZIP_SHA256" >> "$GITHUB_ENV"
+          {
+            echo "## Validated 0.05.61 source archive prepared"
+            echo ""
+            echo "- File: SmartphoneAdvisor_0.05.61_source.zip"
             echo "- SHA-256: `$ZIP_SHA256`"
             echo ""
           } >> "$GITHUB_STEP_SUMMARY"
