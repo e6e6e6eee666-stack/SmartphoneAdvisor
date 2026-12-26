@@ -53,7 +53,7 @@ new = '''    val performanceKeys = comparisonMeasurements.distinctBy { measureme
     }
     val performanceRows = buildList<Pair<String, (ComparisonRow) -> String>> {
         performanceKeys.forEach { key ->
-            val suffix = listOfNotNull(key.testVersion, key.testConditions).joinToString(" / ")
+            val suffix = listOfNotNull(key.testVersion, normalizePerformanceConditions(key.testConditions)).joinToString(" / ")
             val prefix = listOf(key.testName, suffix).filter { it.isNotBlank() }.joinToString(" / ")
             val recordFor: (ComparisonRow) -> PerformanceMeasurementEntity? = { item ->
                 comparisonMeasurements.firstOrNull { record ->
@@ -63,7 +63,7 @@ new = '''    val performanceKeys = comparisonMeasurements.distinctBy { measureme
                         record.testVersion == key.testVersion &&
                         record.scoreType == key.scoreType &&
                         record.scoreUnit == key.scoreUnit &&
-                        record.testConditions == key.testConditions
+                        normalizePerformanceConditions(record.testConditions) == normalizePerformanceConditions(key.testConditions)
                 }
             }
             fun addMetricRow(metricLabel: String, selector: (PerformanceMeasurementEntity) -> String?) {
@@ -90,7 +90,12 @@ write(rel, once(s, old, new, "condition-aligned comparison rows"))
 # Remove old first-match helpers; use score type labels for benchmark sub-scores.
 start = s.index("private fun performanceValue(")
 end = s.index("private fun priceTypeLabelJa(", start)
-helpers = '''private fun performanceScoreTypeLabel(scoreType: String?): String = when (scoreType) {
+helpers = '''private fun normalizePerformanceConditions(conditions: String?): String? = conditions
+    ?.replace("AndroPlus explicitly tested 16GB+512GB. ", "")
+    ?.replace("16GB+512GB review unit. ", "")
+    ?.trim()
+
+private fun performanceScoreTypeLabel(scoreType: String?): String = when (scoreType) {
     "SINGLE_CORE" -> "シングルコア"
     "MULTI_CORE" -> "マルチコア"
     "SINGLE_CORE_UNBOOSTED" -> "シングルコア（ブースト回避）"
@@ -102,6 +107,8 @@ helpers = '''private fun performanceScoreTypeLabel(scoreType: String?): String =
     "SEQUENTIAL_WRITE" -> "連続書込"
     "RANDOM_READ_Q1T1" -> "ランダム読込（Q1T1）"
     "RANDOM_WRITE_Q1T1" -> "ランダム書込（Q1T1）"
+    "LATENCY" -> "遅延"
+    "SCORE" -> "スコア"
     else -> scoreType ?: "スコア"
 }
 
@@ -184,7 +191,7 @@ runtime = (root / "app/src/androidTest/java/jp/smartphoneadvisor/app/data/Catalo
 gradle = (root / "app/build.gradle.kts").read_text(encoding="utf-8")
 assert 'versionName = "0.05.62"' in gradle and "versionCode = 204" in gradle
 assert "testVersion IS :testVersion" in dao and "testConditions IS :testConditions" in dao
-assert "testConditions == key.testConditions" in main
+assert "normalizePerformanceConditions(record.testConditions)" in main and "normalizePerformanceConditions(measurement.testConditions)" in main
 assert "distinctBy { measurement" in main
 assert "performanceScoreTypeLabel" in main
 for value in ("3196.0", "11604.0", "3431.0", "11479.0", "8259.0", "4650.0", "14675.0", "60.4", "60.3", "3438.0", "1142.0", "57.4", "178.0"):
