@@ -122,3 +122,12 @@
 - OS・メーカー・機種・バージョンとアプリ側制約を区別。動画再生継続、ゲーム同時動作は別項目。対応可否は公式根拠と実機検証を区別し、未確認を断定しない。
 - 既存の診断・比較への追加範囲、優先度、画面構成は未決定。既存仕様を勝手に変更しない。
 - 0.05.60 Run #184 (50934424892) は失敗。準備工程は通過したが Python 回帰 test_new_japan_smartphones_0_05_60.py が失敗（77/78）。Androidビルド・エミュレーターは未実行。原因の詳細調査と修正が次工程。0.05.60 は未検証。
+
+
+## 2026-12-27: 0.05.60 Run #185 failure analysis and workflow repair
+- GitHub main commit before repair: 22bd56ecaad9fc65f38216e8030d10566d93fb3f. Run #185 (51960967580) selected 0.05.59 source ZIP and successfully prepared 0.05.60.
+- Python regression: 77/78. Failure was a test-generation bug in .github/workflows/android-validation.yml: appended checks referenced undefined variable `r`, while the test defines `root`. Traceback: NameError at test_new_japan_smartphones_0_05_60.py line 37. Earlier checks for three new Japan models/six variants, prices, seed, history/migration passed.
+- Corrected all four generated test path references from `r/` to `root/` in workflow file. Repair commit: 79fdde0d1d247b54c0a1cb8edbd6e3315727538c.
+- This repair changes CI test generation only; it does not yet prove 0.05.60 passes. No Android build/JVM/emulator validation has run after the repair. Need a new workflow run and inspect all results before packaging/registering 0.05.60.
+- Latest selected source archive from Run #185 was 0.05.59, 1,605,172 bytes; artifact SHA-256: 4f71de22e8c272ef138379df81010a8c55463b02c05cc3f4bf58a0a6d29b0702.
+- Physical-device tests remain paused. Continue catalog/spec verification and add a distinct, evidence-backed multitasking/multi-window comparison data model without silently changing user-facing scope.
