@@ -183,3 +183,10 @@ The gap count includes discontinued and out-of-stock listings; price collection 
 ### App retention evidence remains qualitative
 - The existing Smartprix Find X10 review's approximately 7–8 retained apps observation is not tied to an explicitly identified storage variant. It must not become a variant-specific numeric performance row.
 - None of the additional Japanese reviews above provides a controlled app-retention test with a fixed app set, wait duration, memory pressure, relaunch rate and state-restoration checks. This remains a measurement gap; do not infer background app retention from AnTuTu or RAM size.
+
+### OPPO Find X10 Pro Max — Japan FeliCa status and additional multitasking reviews
+- K-tai Watch's Japan review explicitly states that Find X10 Pro Max does not support Osaifu-Keitai/FeliCa. This supersedes the earlier conservative UNKNOWN state in the 0.05.60 seed plan; the 0.05.60 generator and Room test were corrected to `NOT_SUPPORTED` in commit `5e280d5a91e34dca900d73e20e37e226549b5442`.
+- K-tai Watch identifies the Japan review unit as 12GB RAM / 512GB storage and says demanding games were generally comfortable, with occasional heavy-scene sluggishness and moderate heat. No controlled background app count is given.
+- ChinaMobileMag explicitly tested a China-import 16GB+512GB unit for about one week. It reports many open apps and simultaneous app use without slowdown, but notes power-management settings may need adjustment to keep apps running in the background. This is not the Japan 12GB SKU and must not be transferred as a direct numeric score.
+- Beebom's India review reports apps remained in memory longer and multitasking was smooth, but does not publish a fixed app list, retained-app count, wait time or reload rate. Treat as qualitative only.
+- Sources: https://k-tai.watch.impress.co.jp/docs/review/2165313.html (2026-12-17); https://www.chinamobilemag.de/test/oppo-find-x10-pro-max.html (2026-10-16; China 16GB+512GB); https://gadgets.beebom.com/reviews/oppo-find-x10-pro-max-review (2026-10-30; India review).
