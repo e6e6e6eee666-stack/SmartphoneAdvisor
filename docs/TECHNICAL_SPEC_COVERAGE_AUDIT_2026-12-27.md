@@ -61,6 +61,62 @@ Still missing as dedicated comparable fields:
 
 These should not be inferred from SoC model or RAM capacity. Each result must be tied to exact device variant, firmware, OS, app/game version, test duration, ambient temperature, settings, sample count and source. Manufacturer claims, reviewer measurements and user reports must be labeled separately.
 
+## Initial third-party measured evidence collected (not yet imported into the app database)
+
+These are review observations and measurements, not manufacturer specifications. Keep each source, test version, device variant, region and conditions attached; do not average results from different reviewers or modes.
+
+### OPPO Find X10 — exact 12GB+512GB review unit
+Japanese reviewer ちびめがね identifies the tested unit as 512GB and reports 12GB physical RAM:
+- Geekbench 7: CPU single 1,396; multi 5,737; GPU 18,372.
+- 3DMark Wild Life Stress Test: best loop 13,109; lowest loop 13,060; stability 99.6%.
+- AnTuTu v12.0.3 in high-performance mode: 3,629,698. Four consecutive runs were 3,679,167 → 3,451,320 → 3,273,980 → 3,136,548, with battery temperature rising to 42.7°C; reviewer reports about 15% decline from first to fourth.
+- Genshin Impact, highest graphics / 60fps target, approximately 15 minutes in Sumeru: average 52.3fps, peak 61fps, low 28fps; at least 45fps for about 90% of the run. A second approximately 15-minute Snezhnaya route averaged 57.9fps, at least 45fps for about 95%.
+- Rear surface temperature was 41.7°C after approximately one hour of Genshin at default settings.
+- PCMark battery test: 28h50m from 100% to 20%, brightness fixed at 50%, resolution and refresh rate left on automatic. Reviewer notes this is not a perfect apples-to-apples comparison with the predecessor.
+- Separate hourly drain observations: Amazon Music streaming 2%, YouTube 1080p/60fps 6%, Genshin default graphics 10%; 24-hour idle drain 4%.
+
+Source: https://chibimegane.jp/oppo-find-x10-review/ (published 2026-12-10; sections on benchmarks, gaming, heat and battery).
+
+### OPPO Find X10 — multitasking observations, variant not sufficiently identified
+- Smartprix reports approximately 7–8 apps retained in memory, including one or two heavy apps, but says the heaviest app (mostly a game) was sometimes killed. The article specifies 12GB RAM and lists 256GB/512GB retail configurations, but the exact storage variant used for this retention observation is not explicit. Keep it as model-level qualitative evidence, not a variant-specific numeric result.
+- TechRadar reports that many apps could be left open without slowdown during daily use and Call of Duty: Mobile testing, but gives no retained-app count or exact app set. Do not convert this into a numeric retention score.
+
+Sources:
+- https://www.smartprix.com/bytes/oppo-find-x10-review-excellent-cameras-exceptional-battery-life-and-an-ambitious-price-tag/ (updated 2026-10-28)
+- https://www.techradar.com/phones/oppo-phones/oppo-find-x10-review
+
+### OPPO Find X10 Pro Max — 12GB+512GB India review unit
+Smartprix states the review unit was supplied by OPPO, used as the primary phone for over a week on Jio in India, and sold in a single 12GB+512GB configuration in that market:
+- AnTuTu v12: 3,860,760.
+- Storage: score 113,004; sequential read 4,127MB/s; write 4,086MB/s.
+- Geekbench 7 CPU: single 2,558; multi 9,176. GPU: OpenCL 18,771; Vulkan 19,099.
+- 3DMark Wild Life Extreme: score 6,232; average 37.32fps. Stress test: best loop 5,060; lowest 4,179; stability 82.6%.
+- BGMI: reviewer reports 120fps; Genshin Impact: reviewer reports 60fps in extended play. No full frame-time series or precise game duration is supplied, so these remain review observations, not controlled comparable FPS runs.
+- Multiple apps open, app launches and switching were described as smooth/quick, but no retained-app count or fixed workload was disclosed.
+
+Source: https://www.smartprix.com/bytes/oppo-find-x10-pro-max-review-with-pros-and-cons/ (updated 2026-10-23; testing method and performance sections). This is an India-region review unit; firmware/region differences from the Japan SKU must remain visible in the evidence record.
+
+### REDMAGIC 12 Pro — exact 16GB+512GB North America review unit
+Notebookcheck identifies a 16GB RAM / 512GB storage review unit and uses GameBench for game measurements:
+- PUBG Mobile Smooth: average 111.6fps; 1% low 91.3fps.
+- PUBG Mobile HD: average 89.2fps.
+- PUBG Mobile Ultra: average 40.6fps; 1% low 28.2fps.
+- Genshin Impact: approximately 60fps in both low and high settings; Notebookcheck's recorded runs show averages around 60.2fps.
+- Call of Duty Mobile: average 59.4fps.
+- The review cautions that the games did not use the panel's full 185Hz; frame interpolation is not equivalent to native frame rate for responsiveness.
+
+Source: https://www.notebookcheck.net/RedMagic-12-Pro-gaming-test-How-much-of-a-difference-does-185-Hz-make.1470852.0.html (published 2026-12-15); device variant corroborated by https://www.notebookcheck.net/185-Hz-8-400-mAh-and-liquid-cooling-RedMagic-12-Pro-review.1474287.0.html .
+
+### REDMAGIC 12 Pro — model-level sustained-use observation, exact variant not stated
+9to5Google reports Monster Hunter Outlanders held 60fps for over an hour with about 10% battery consumed; the reviewer also reports a 3DMark Solar Bay Extreme score falling from 2,065 to 1,169 over 20 minutes (43% decline) and a temperature peak around 50°C. The exact RAM/storage variant and full test settings are not stated in the cited passage. Keep this separate from Notebookcheck's 16GB+512GB/GameBench measurements.
+
+Source: https://9to5google.com/2026/11/03/redmagic-12-pro-review/ (published 2026-11-03).
+
+### Import decision
+- The exact-variant measurements above are candidates for `PerformanceMeasurementEntity` records, each stored as its own source/test row.
+- The app-retention reports are currently qualitative/model-level and should not be turned into a fabricated precise score. The schema still lacks dedicated app-retention count, dwell-time, app-set, relaunch-rate and restored-state fields.
+- Do not merge India, North America and Japan test results without retaining region/firmware context. Do not compare AnTuTu v11 with v12, or different game settings/versions, as if they were the same test.
+
 ## Price-gap prioritization snapshot
 Largest brand counts among the 318 gaps:
 - Samsung 70
