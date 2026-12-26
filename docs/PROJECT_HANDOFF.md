@@ -115,3 +115,10 @@
   - OPPO Find X10 Pro Max: OPPO Japan launch/spec pages confirm 12GB+512GB, Dimensity 9600 Pro, 8,000mAh, and Japan sales channels; OPPO store lists ¥249,800. Sources: https://www.oppo.com/jp/newsroom/press/findx10promax-release/ and https://www.oppo.com/jp/smartphones/series-find-x/find-x10-pro-max/specs/
 - Important data-quality gate: do not publish estimates or inferred support flags as confirmed physical specs. Any dimensions derived from screen geometry must remain explicitly labeled estimates. Values in the workflow-generated spec template still need field-by-field verification against the cited manufacturer pages before release.
 - Next: run CI against corrected workflow; inspect all generated 0.05.60 records and test output; correct any further patch/schema failures; only then package/register 0.05.60. Keep physical-device testing paused.
+
+
+## 2026-12-26: マルチウィンドウ比較（ユーザー提案・未実装）
+- YouTube再生中にYahoo検索やゲームを操作する用途。分割画面、上下左右交換、表示比率・幅の変更、フローティング窓の移動・サイズ変更を比較候補とする。
+- OS・メーカー・機種・バージョンとアプリ側制約を区別。動画再生継続、ゲーム同時動作は別項目。対応可否は公式根拠と実機検証を区別し、未確認を断定しない。
+- 既存の診断・比較への追加範囲、優先度、画面構成は未決定。既存仕様を勝手に変更しない。
+- 0.05.60 Run #184 (50934424892) は失敗。準備工程は通過したが Python 回帰 test_new_japan_smartphones_0_05_60.py が失敗（77/78）。Androidビルド・エミュレーターは未実行。原因の詳細調査と修正が次工程。0.05.60 は未検証。
