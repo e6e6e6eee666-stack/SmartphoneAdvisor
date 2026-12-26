@@ -49,7 +49,7 @@ old = '''    val performanceRows: List<Pair<String, (ComparisonRow) -> String>> 
     val allRows = rows + performanceRows
 '''
 new = '''    val performanceKeys = comparisonMeasurements.distinctBy { measurement ->
-        listOf(measurement.testType, measurement.testName, measurement.testVersion, measurement.scoreType, measurement.scoreUnit, measurement.testConditions)
+        listOf(measurement.testType, measurement.testName, measurement.testVersion, measurement.scoreType, measurement.scoreUnit, normalizePerformanceConditions(measurement.testConditions))
     }
     val performanceRows = buildList<Pair<String, (ComparisonRow) -> String>> {
         performanceKeys.forEach { key ->
