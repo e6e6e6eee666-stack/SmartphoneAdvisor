@@ -1367,6 +1367,38 @@ jobs:
             echo ""
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # 6.000. Repair comparison selection, duplicate rows, and navigation (0.05.64)
+      # --------------------------------------------------
+      - name: Prepare 0.05.64 comparison UX fixes
+        if: env.SOURCE_VERSION == '0.05.63'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import base64, gzip, os
+          from pathlib import Path
+          encoded = Path("patches/apply_0_05_64_comparison_ux.py.gz.b64").read_text(encoding="ascii").strip()
+          script = gzip.decompress(base64.b64decode(encoded, validate=True))
+          output = Path(os.environ["RUNNER_TEMP"]) / "apply_0_05_64_comparison_ux.py"
+          output.write_bytes(script)
+          print(f"Decoded comparison UX patch: {len(script)} bytes")
+          PY
+          python3 "$RUNNER_TEMP/apply_0_05_64_comparison_ux.py" "$ANDROID_PROJECT_DIR"
+          grep -q 'versionName = "0.05.64"' "$ANDROID_PROJECT_DIR/app/build.gradle.kts"
+          echo "APP_VERSION=0.05.64" >> "$GITHUB_ENV"
+          echo "SOURCE_VERSION=0.05.64" >> "$GITHUB_ENV"
+          echo "GENERATED_064_SOURCE=true" >> "$GITHUB_ENV"
+          {
+            echo "## Prepared SmartphoneAdvisor 0.05.64"
+            echo ""
+            echo "- Comparison add/remove state is now visible and selectable."
+            echo "- Comparison SQL no longer multiplies phones by one-to-many price rows."
+            echo "- Duplicate variants are filtered; invalid empty comparisons have a safe return state."
+            echo "- Comparison columns are equal-width with vertical separators; row labels are centered and emphasized."
+            echo "- Phone names open detail pages and detail returns to the originating screen."
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+
       # --------------------------------------------------
       # 6. Python regression tests
       # --------------------------------------------------
@@ -1776,6 +1808,44 @@ jobs:
             echo "## Validated 0.05.63 source archive prepared"
             echo ""
             echo "- File: SmartphoneAdvisor_0.05.63_source.zip"
+            echo "- SHA-256: `$ZIP_SHA256`"
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # --------------------------------------------------
+      # 10.497. Package validated 0.05.64 source
+      # --------------------------------------------------
+      - name: Package validated 0.05.64 source ZIP
+        if: success() && env.GENERATED_064_SOURCE == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          PACKAGE="$GITHUB_WORKSPACE/SmartphoneAdvisor_0.05.64_source.zip"
+          python3 - <<'PY'
+          import os, zipfile
+          from pathlib import Path
+          root = Path(os.environ["ANDROID_PROJECT_DIR"])
+          package = Path(os.environ["GITHUB_WORKSPACE"]) / "SmartphoneAdvisor_0.05.64_source.zip"
+          with zipfile.ZipFile(package, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+              for path in sorted(root.rglob("*")):
+                  if not path.is_file():
+                      continue
+                  rel = path.relative_to(root)
+                  if any(part in {".git", ".gradle", "build", "__pycache__"} for part in rel.parts) or path.suffix == ".pyc":
+                      continue
+                  archive.write(path, rel.as_posix())
+          with zipfile.ZipFile(package) as archive:
+              bad = archive.testzip()
+              if bad:
+                  raise SystemExit(f"ZIP integrity failure: {bad}")
+          PY
+          ZIP_SHA256="$(sha256sum "$PACKAGE" | awk '{print $1}')"
+          echo "SOURCE_ZIP=$PACKAGE" >> "$GITHUB_ENV"
+          echo "SOURCE_ZIP_SHA256=$ZIP_SHA256" >> "$GITHUB_ENV"
+          {
+            echo "## Validated 0.05.64 source archive prepared"
+            echo ""
+            echo "- File: SmartphoneAdvisor_0.05.64_source.zip"
             echo "- SHA-256: `$ZIP_SHA256`"
             echo ""
           } >> "$GITHUB_STEP_SUMMARY"
