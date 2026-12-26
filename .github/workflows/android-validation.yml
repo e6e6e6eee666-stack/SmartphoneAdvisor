@@ -1253,8 +1253,8 @@ jobs:
           new_test = tools / "test_new_japan_smartphones_0_05_60.py"
           test_text = new_test.read_text(encoding="utf-8")
           test_text = test_text.replace('=="PREORDER"', '=="AVAILABLE"')
-          test_text += '\\nassert all(s["availability"] == "AVAILABLE" for v in models["REDMAGIC:REDMAGIC 12 Pro:2026"]["variants"] for s in v["sales"])\\n'
-          test_text += 'simfree=(root/"app/src/main/java/jp/smartphoneadvisor/app/data/SimFreeCatalogSeed.kt").read_text()\\nassert simfree.count("AvailabilityStatus.AVAILABLE, 12, 1797897600000L") >= 3\\n'
+          test_text += '\nassert all(s["availability"] == "AVAILABLE" for v in models["REDMAGIC:REDMAGIC 12 Pro:2026"]["variants"] for s in v["sales"])\n'
+          test_text += 'simfree=(root/"app/src/main/java/jp/smartphoneadvisor/app/data/SimFreeCatalogSeed.kt").read_text()\nassert simfree.count("AvailabilityStatus.AVAILABLE, 12, 1797897600000L") >= 3\n'
 
           test_text += '\nseed=(root/"app/src/main/java/jp/smartphoneadvisor/app/data/SeedData.kt").read_text()\n'
           test_text += 'dao=(root/"app/src/main/java/jp/smartphoneadvisor/app/data/PhoneDao.kt").read_text()\n'
