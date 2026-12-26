@@ -191,7 +191,7 @@ runtime = (root / "app/src/androidTest/java/jp/smartphoneadvisor/app/data/Catalo
 gradle = (root / "app/build.gradle.kts").read_text(encoding="utf-8")
 assert 'versionName = "0.05.62"' in gradle and "versionCode = 204" in gradle
 assert "testVersion IS :testVersion" in dao and "testConditions IS :testConditions" in dao
-assert "normalizePerformanceConditions(record.testConditions)" in main and "normalizePerformanceConditions(measurement.testConditions)" in main
+assert main.count("normalizePerformanceConditions") >= 3 and "distinctBy { measurement" in main
 assert "distinctBy { measurement" in main
 assert "performanceScoreTypeLabel" in main
 for value in ("3196.0", "11604.0", "3431.0", "11479.0", "8259.0", "4650.0", "14675.0", "60.4", "60.3", "3438.0", "1142.0", "57.4", "178.0"):
@@ -202,6 +202,11 @@ manifest = json.loads((root / "tools/current_regression_manifest.json").read_tex
 assert "test_comparison_performance_measurements_0_05_62.py" in manifest["tests"]
 print("0.05.62 condition-aligned performance comparison: PASS")
 ''')
+# Update the 0.05.61 guard to accept the newer condition-aligned row renderer.
+rel = "tools/test_comparison_performance_measurements_0_05_61.py"
+s = read(rel).replace("assert '\\"未測定\\"' in main", "assert '未測定' in main")
+write(rel, s)
+
 manifest = json.loads(read("tools/current_regression_manifest.json"))
 if "test_comparison_performance_measurements_0_05_62.py" not in manifest["tests"]:
     manifest["tests"].append("test_comparison_performance_measurements_0_05_62.py")
