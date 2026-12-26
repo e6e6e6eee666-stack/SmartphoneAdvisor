@@ -854,7 +854,7 @@ jobs:
           test_text += 'assert {s["channel"] for p in data["phones"] if p["id"] == "OPPO:OPPO Find X10:2026" for v in p["variants"] for s in v["sales"]} >= {"SIM_FREE", "IIJ_MIO", "RAKUTEN", "AU", "SOFTBANK", "Y_MOBILE"}\n'
           test_text += 'assert {s["channel"] for p in data["phones"] if p["id"] == "OPPO:OPPO Find X10 Pro Max:2026" for v in p["variants"] for s in v["sales"]} >= {"SIM_FREE", "IIJ_MIO", "AU", "SOFTBANK", "Y_MOBILE"}\n'
           test_text += 'assert "ComputeTemplate" in e and "replaceComputeSpecs" in e\n'
-          test_text += 'assert "newJapanModelsReceiveVerifiedComputeSpecsWithoutDuplicateRows" in (r/"app/src/androidTest/java/jp/smartphoneadvisor/app/data/CatalogExpansionBackfillRuntimeTest.kt").read_text()\n'
+          test_text += 'assert "newJapanModelsReceiveVerifiedComputeSpecsWithoutDuplicateRows" in (root/"app/src/androidTest/java/jp/smartphoneadvisor/app/data/CatalogExpansionBackfillRuntimeTest.kt").read_text()\n'
           new_test.write_text(test_text, encoding="utf-8")
           worklog = root / "WORK_LOG_0.05.59.md"
           work = worklog.read_text(encoding="utf-8").replace("No catalog or feature change;", "Corrected official OPPO spec provenance and runtime flags; no change to model/variant/price counts;")
@@ -1231,12 +1231,12 @@ jobs:
               "- CI validation pending; no physical-device test.\n", encoding="utf-8")
           new_test = tools / "test_new_japan_smartphones_0_05_60.py"
           test_text = new_test.read_text(encoding="utf-8")
-          test_text += '\nseed=(r/"app/src/main/java/jp/smartphoneadvisor/app/data/SeedData.kt").read_text()\n'
-          test_text += 'dao=(r/"app/src/main/java/jp/smartphoneadvisor/app/data/PhoneDao.kt").read_text()\n'
+          test_text += '\nseed=(root/"app/src/main/java/jp/smartphoneadvisor/app/data/SeedData.kt").read_text()\n'
+          test_text += 'dao=(root/"app/src/main/java/jp/smartphoneadvisor/app/data/PhoneDao.kt").read_text()\n'
           test_text += 'assert "Snapdragon 8 Elite Extreme Gen 6" in seed and "MediaTek Dimensity 9600M" in seed and "MediaTek Dimensity 9600 Pro" in seed\n'
           test_text += 'assert "replaceComputeSpecs" in dao and "replaceAttributes" in dao and "replacePhysicalSpecs" in dao and "replaceCameraSpecs" in dao\n'
           test_text += 'assert "redmagic12Physical" in seed and "findX10ProMaxCamera" in seed and "NOT_SUPPORTED" in seed\n'
-          test_text += 'assert "newJapanModelsReceiveVerifiedComputeSpecsWithoutDuplicateRows" in (r/"app/src/androidTest/java/jp/smartphoneadvisor/app/data/CatalogExpansionBackfillRuntimeTest.kt").read_text()\n'
+          test_text += 'assert "newJapanModelsReceiveVerifiedComputeSpecsWithoutDuplicateRows" in (root/"app/src/androidTest/java/jp/smartphoneadvisor/app/data/CatalogExpansionBackfillRuntimeTest.kt").read_text()\n'
           new_test.write_text(test_text, encoding="utf-8")
           print("Prepared 0.05.60 verified compute specifications and Room backfill coverage.")
           PY
