@@ -112,10 +112,10 @@ write(rel, s)
 # Add independently measured results only to the explicitly reviewed 16GB/512GB variant.
 rel = "app/src/main/java/jp/smartphoneadvisor/app/data/SeedData.kt"
 s = read(rel)
-source_anchor = '            val source = "https://androplus.jp/entry/redmagic-12-pro-review/"\\n'
+source_anchor = '            val source = "https://androplus.jp/entry/redmagic-12-pro-review/"\n'
 pos = s.index(source_anchor)
 start = s.index("            val records = listOf(", pos)
-end = s.index("\\n        }\\n\\n        // 0.2.20", start)
+end = s.index("\n        }\n\n        // 0.2.20", start)
 records = '''            val records = listOf(
                 PerformanceMeasurementEntity(deviceVariantId = redmagicVariantId, testType = "TOUCH_LATENCY", testName = "WALT touch latency", testVersion = "AndroPlus measurement", scoreType = "LATENCY", scoreValue = 24.4, scoreUnit = "ms", testConditions = "AndroPlus explicitly tested 16GB+512GB. WALT measurement at 185Hz display refresh; not an app input-to-photon measurement.", sourceUrl = source, checkedAt = measuredAt),
                 PerformanceMeasurementEntity(deviceVariantId = redmagicVariantId, testType = "TOUCH_LATENCY", testName = "WALT touch latency", testVersion = "AndroPlus measurement", scoreType = "LATENCY", scoreValue = 33.9, scoreUnit = "ms", testConditions = "AndroPlus explicitly tested 16GB+512GB. WALT measurement at 120Hz display refresh; not an app input-to-photon measurement.", sourceUrl = source, checkedAt = measuredAt),
@@ -198,7 +198,7 @@ print("0.05.62 condition-aligned performance comparison: PASS")
 manifest = json.loads(read("tools/current_regression_manifest.json"))
 if "test_comparison_performance_measurements_0_05_62.py" not in manifest["tests"]:
     manifest["tests"].append("test_comparison_performance_measurements_0_05_62.py")
-write("tools/current_regression_manifest.json", json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n")
+write("tools/current_regression_manifest.json", json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
 
 # Advance existing version-specific guards without weakening their assertions.
 for rel in ["tools/test_xiaomi_doogee_catalog_0_05_53.py", "tools/test_performance_data_schema_0_05_52.py"]:
@@ -206,7 +206,7 @@ for rel in ["tools/test_xiaomi_doogee_catalog_0_05_53.py", "tools/test_performan
     write(rel, s)
 
 readme = read("README.md")
-write("README.md", "# SmartphoneAdvisor — 0.05.62更新記録\\n- versionName 0.05.62 / versionCode 204。性能測定の照合を測定条件単位に変更し、REDMAGIC 12 Pro 16GB/512GBのGeekbench 7・3DMark・PCMark・原神・崩壊：スターレイル・ストレージ実測を追加。NULLを含む重複登録防止を修正。\\n\\n" + readme)
+write("README.md", "# SmartphoneAdvisor — 0.05.62更新記録\n- versionName 0.05.62 / versionCode 204。性能測定の照合を測定条件単位に変更し、REDMAGIC 12 Pro 16GB/512GBのGeekbench 7・3DMark・PCMark・原神・崩壊：スターレイル・ストレージ実測を追加。NULLを含む重複登録防止を修正。\n\n" + readme)
 write("WORK_LOG_0.05.62.md", """# SmartphoneAdvisor 0.05.62
 
 - Base: CI-validated 0.05.61.
