@@ -1024,7 +1024,7 @@ jobs:
               ("OPPO", "OPPO Find X10 Pro Max", 1, "physical = findX10ProMaxPhysical, display = findX10ProMaxDisplay, cameraSpecs = findX10ProMaxCamera, batterySpecs = findX10ProMaxBattery, connectivitySpecs = findX10ProMaxConnectivity, softwareSpecs = findX10ProMaxSoftware"),
           ]:
               pattern = rf'(manufacturer = "{brand}", model = "{model}".*?testNormalPriceYen = null,)'
-              new_records, count_added = re.subn(pattern, lambda match: match.group(1) + "\\n                  " + fields + ",", new_records, count=count, flags=re.S)
+              new_records, count_added = re.subn(pattern, lambda match: match.group(1) + "\n                  " + fields + ",", new_records, count=count, flags=re.S)
               if count_added != count:
                   raise SystemExit(f"Could not attach full spec templates for {model}: {count_added}/{count}")
           seed = seed.replace(marker, "        ),\n" + new_records + "    )\n\n    suspend fun ensureSeeded(db: AppDatabase) = db.withTransaction")
@@ -1229,7 +1229,7 @@ jobs:
                   finding["checkedAt"] = "2026-12-27"
                   finding["summary"] = "日本公式一次情報を再確認。REDMAGIC 12 Proは2026-12-25に正式販売開始。OPPO Find X10シリーズは2026-12-17発売済み。"
                   finding["details"] = finding.get("details", "") + " 2026-12-27再確認：REDMAGIC 12 Proは12月25日正午に正式販売開始済み。予約受付状態からAVAILABLEへ更新。"
-          catalog_path.write_text(json.dumps(catalog_data, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          catalog_path.write_text(json.dumps(catalog_data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           sim_free_path = root / "app/src/main/java/jp/smartphoneadvisor/app/data/SimFreeCatalogSeed.kt"
           sim_free = sim_free_path.read_text(encoding="utf-8")
           old_status_pattern = r"AvailabilityStatus\.PREORDER,(\s*\d+,\s*1797897600000L)"
