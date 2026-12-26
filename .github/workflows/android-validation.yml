@@ -1012,7 +1012,7 @@ jobs:
                   manufacturer = "OPPO", model = "OPPO Find X10 Pro Max", series = "Find X", platform = "ANDROID", year = 2026,
                   storageGb = 512, ramGb = 12, gaming = AttributeLevel.EXCELLENT, camera = AttributeLevel.EXCELLENT, battery = AttributeLevel.EXCELLENT,
                   generalLevel = AttributeLevel.EXCELLENT, workStudyLevel = AttributeLevel.GOOD, videoLevel = AttributeLevel.EXCELLENT, aiLevel = AttributeLevel.EXCELLENT,
-                  osaifuKeitai = SupportStatus.UNKNOWN, waterproof = SupportStatus.SUPPORTED, esim = SupportStatus.SUPPORTED,
+                  osaifuKeitai = SupportStatus.NOT_SUPPORTED, waterproof = SupportStatus.SUPPORTED, esim = SupportStatus.SUPPORTED,
                   fingerprint = SupportStatus.SUPPORTED, wirelessCharging = SupportStatus.SUPPORTED, microSd = SupportStatus.NOT_SUPPORTED, headphoneJack = SupportStatus.NOT_SUPPORTED,
                   testNormalPriceYen = null,
                   computeSpecs = ComputeSpecsEntity(0, 0, "MediaTek Dimensity 9600 Pro", 2.0, "4.55GHz×2 + 4.35GHz×3 + 3.1GHz×3", 4550, "ARM Mali G2-ultra @ 1.8GHz", "LPDDR5X", "UFS 4.1", null, "https://www.oppo.com/jp/smartphones/series-find-x/find-x10-pro-max/specs/", 1797897600000L)
@@ -1199,7 +1199,7 @@ jobs:
                       SeedData.ensureSeeded(database)
                       verify("OPPO", "OPPO Find X10 Pro Max", 512, 12, "MediaTek Dimensity 9600 Pro", 2.0, "4.55GHz×2 + 4.35GHz×3 + 3.1GHz×3", 4550, "ARM Mali G2-ultra @ 1.8GHz", "LPDDR5X", "UFS 4.1", null, "https://www.oppo.com/jp/smartphones/series-find-x/find-x10-pro-max/specs/")
                       val attribute = database.openHelper.readableDatabase.query("SELECT ra.osaifuKeitai FROM recommendation_attributes ra WHERE ra.deviceVariantId = ?", arrayOf(targetId.toString()))
-                      attribute.use { assertTrue(it.moveToFirst()); assertEquals("UNKNOWN", it.getString(0)) }
+                      attribute.use { assertTrue(it.moveToFirst()); assertEquals("NOT_SUPPORTED", it.getString(0)) }
                       val physical = database.openHelper.readableDatabase.query("SELECT heightMm, widthMm, thicknessMm FROM physical_specs WHERE deviceVariantId = ?", arrayOf(targetId.toString()))
                       physical.use { assertTrue(it.moveToFirst()); assertEquals(161.0, it.getDouble(0), 0.0); assertEquals(77.0, it.getDouble(1), 0.0); assertEquals(8.4, it.getDouble(2), 0.0) }
                       val display = database.openHelper.readableDatabase.query("SELECT heightMm, widthMm, diagonalInch, refreshRateHz FROM display_specs WHERE deviceVariantId = ?", arrayOf(targetId.toString()))
