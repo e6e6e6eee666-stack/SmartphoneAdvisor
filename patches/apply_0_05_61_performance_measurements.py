@@ -110,7 +110,7 @@ seed = '''        // 0.05.61: Variant-specific WALT measurements from the explic
         val redmagicVariantId = redmagicModelId?.let { db.phoneDao().getDeviceVariantIdByModelIdStorageAndRam(it, 512, 16) }
         if (redmagicVariantId != null) {
             val source = "https://androplus.jp/entry/redmagic-12-pro-review/"
-            val measuredAt = 1798416000000L
+            val measuredAt = 1798329600000L
             val records = listOf(
                 PerformanceMeasurementEntity(deviceVariantId = redmagicVariantId, testType = "TOUCH_LATENCY", testName = "WALT touch latency", testVersion = "AndroPlus measurement", scoreType = "LATENCY", scoreValue = 24.4, scoreUnit = "ms", testConditions = "AndroPlus explicitly tested 16GB+512GB. WALT measurement at 185Hz display refresh; not an app input-to-photon measurement.", sourceUrl = source, checkedAt = measuredAt),
                 PerformanceMeasurementEntity(deviceVariantId = redmagicVariantId, testType = "TOUCH_LATENCY", testName = "WALT touch latency", testVersion = "AndroPlus measurement", scoreType = "LATENCY", scoreValue = 33.9, scoreUnit = "ms", testConditions = "AndroPlus explicitly tested 16GB+512GB. WALT measurement at 120Hz display refresh; not an app input-to-photon measurement.", sourceUrl = source, checkedAt = measuredAt)
