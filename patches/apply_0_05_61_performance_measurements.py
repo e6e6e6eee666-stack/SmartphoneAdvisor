@@ -186,6 +186,13 @@ if "test_comparison_performance_measurements_0_05_61.py" not in manifest["tests"
     manifest["tests"].append("test_comparison_performance_measurements_0_05_61.py")
 write("tools/current_regression_manifest.json", json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
 
+# Existing Xiaomi/DOOGEE catalog guard must follow the active app release.
+rel = "tools/test_xiaomi_doogee_catalog_0_05_53.py"
+s = read(rel)
+s = s.replace("assert 'versionCode = 202' in build and 'versionName = \\"0.05.60\\"' in build",
+              "assert 'versionCode = 203' in build and 'versionName = \\"0.05.61\\"' in build")
+write(rel, s)
+
 # The schema test is version-aware and must follow the current release.
 rel = "tools/test_performance_data_schema_0_05_52.py"
 s = read(rel)
