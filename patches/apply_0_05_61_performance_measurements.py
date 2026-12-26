@@ -188,9 +188,7 @@ write("tools/current_regression_manifest.json", json.dumps(manifest, ensure_asci
 
 # Existing Xiaomi/DOOGEE catalog guard must follow the active app release.
 rel = "tools/test_xiaomi_doogee_catalog_0_05_53.py"
-s = read(rel)
-s = s.replace("assert 'versionCode = 202' in build and 'versionName = \\"0.05.60\\"' in build",
-              "assert 'versionCode = 203' in build and 'versionName = \\"0.05.61\\"' in build")
+s = read(rel).replace("versionCode = 202", "versionCode = 203").replace("0.05.60", "0.05.61")
 write(rel, s)
 
 # The schema test is version-aware and must follow the current release.
