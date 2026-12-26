@@ -205,7 +205,7 @@ print("0.05.62 condition-aligned performance comparison: PASS")
 ''')
 # Update the 0.05.61 guard to accept the newer condition-aligned row renderer.
 rel = "tools/test_comparison_performance_measurements_0_05_61.py"
-s = read(rel).replace("""assert '"未測定"' in main""", """assert '未測定' in main""")
+s = read(rel).replace("""assert '"AnTuTu実測"' in main and '"タッチ遅延実測"' in main""", """assert "performanceKeys" in main and "performanceScoreTypeLabel" in main""").replace("""assert '"未測定"' in main""", """assert '未測定' in main""")
 write(rel, s)
 
 manifest = json.loads(read("tools/current_regression_manifest.json"))
