@@ -154,3 +154,32 @@ The gap count includes discontinued and out-of-stock listings; price collection 
 3. Expand technical specs from official Japan manufacturer sources for the highest-priority current models and every supported storage/RAM variant.
 4. Build a source-backed performance evidence model for measured benchmarks, FPS/frame pacing, touch latency, thermal behavior, battery runtime, app switching and background retention.
 5. Work through current AVAILABLE price gaps by brand/channel; never fill a missing price from an unrelated model, capacity, carrier or discount offer.
+
+
+## Additional Japanese-market review evidence checked on 2026-12-27
+
+### REDMAGIC 12 Pro — 16GB+512GB Japan review unit (AndroPlus)
+- The reviewer explicitly states the tested unit was 16GB+512GB.
+- Touch sampling movement rate: average 482Hz using Touch Sample Rate Tester.
+- Touch latency using WALT Latency Timer: 24.4ms at 185Hz; 33.9ms at 120Hz.
+- Full-screen white brightness measurement: 1,524nit using LX-1336B.
+- Weight measured 231.5g versus 223g nominal.
+- In Honkai: Star Rail, highest settings / 60fps target, 30-minute Golden Hour run: 60.4fps average with liquid cooling off; 60.3fps with liquid cooling on. Battery temperature maxima 45°C and 46°C respectively. In this specific test, liquid cooling did not improve temperature or power efficiency.
+- The review includes separate 30-minute game measurements for Genshin and Star Rail, and reports that fan/liquid cooling and frame interpolation settings materially affect power draw. Preserve test mode and do not merge results across different game routes.
+- Source: https://androplus.jp/entry/redmagic-12-pro-review/ (2026-12-25; exact variant, touch, brightness, thermal and game sections).
+
+### REDMAGIC 12 Pro — Japanese review by Mobile-com
+- Review device was supplied by the manufacturer and tested for about two weeks; storage/RAM configuration is not explicitly identified in the article, so results are model-level only.
+- AnTuTu v12: maximum 4,210,771; three consecutive runs described as showing little decline; device temperature up to approximately 43°C.
+- Genshin highest graphics / 60fps target in Nod-Krai: reviewer reports smooth play; frame interpolation can display up to 185fps, which must not be mistaken for native rendered FPS.
+- Wuthering Waves highest settings: reviewer reports 60fps target smooth; frame interpolation up to 185fps, but not sustained native 185fps. After 30 minutes, body temperature approximately 47°C; Genshin 30-minute run approximately 44°C.
+- Source: https://mobile-com.ne.jp/review/redmagic-12-pro/ (2026-12-26; specifications, benchmarks and gaming sections).
+
+### OPPO Find X10 — BIC SIM / Bic Camera review
+- BIC SIM reports AnTuTu v12.0.4 total 3,613,748 (CPU 1,040,028; GPU 1,247,222; MEM 583,542; UX 742,956). Treat as a separate review run; do not average with ちびめがね's v12.0.3 score.
+- The article confirms 8,000mAh nominal battery, 80W wired and 50W wireless charging, and says 144Hz applies only in some game scenes. This is consistent with recording the ordinary adaptive display ceiling as 120Hz and game-only peak as a separate qualifier, not a generic 144Hz everyday refresh rate.
+- Source: https://bicsim.com/column/service/261210100500.html (2026-12-22).
+
+### App retention evidence remains qualitative
+- The existing Smartprix Find X10 review's approximately 7–8 retained apps observation is not tied to an explicitly identified storage variant. It must not become a variant-specific numeric performance row.
+- None of the additional Japanese reviews above provides a controlled app-retention test with a fixed app set, wait duration, memory pressure, relaunch rate and state-restoration checks. This remains a measurement gap; do not infer background app retention from AnTuTu or RAM size.
