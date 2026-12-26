@@ -144,3 +144,11 @@
 - Local Python baseline on extracted 0.05.59 source: all 78 maintained regression tests passed in seven batches (12 tests per batch except final 6). The first all-at-once run timed out after test 32; the seven clean batch runs completed and merged to 78/78 PASS. This is local Python-only evidence for 0.05.59, not CI, Android build, JVM, Room emulator, or 0.05.60 verification.
 - Workflow file is active, but no new push-triggered workflow run was returned for repair commits. Workflow dispatch is not exposed through the connected GitHub actions; wait for scheduled run or trigger manually through GitHub Actions UI if needed. Do not claim CI passed.
 - Physical-device tests remain paused. Current next actions: validate 0.05.60 CI after a new run; then fix data-model representation for refresh rates; prioritize verified current-sale price gaps and detailed official technical specs; preserve all existing catalog rows and sales registrations.
+
+
+## 2026-12-27: technical-spec coverage audit
+- Added `docs/TECHNICAL_SPEC_COVERAGE_AUDIT_2026-12-27.md` in commit e05e02e6193838eec3c4309b0b0cf993db0f4c41.
+- 0.05.59 static audit: CatalogExpansion has 201 records, but populated templates only 20 physical, 18 display, 11 camera, 59 battery, 14 connectivity, 13 software, and zero compute templates. SeedData has one explicit compute initializer in the base source. 0.05.60 intends to add compute details for six variants across three new models only.
+- Existing ComputeSpecsEntity is limited to SoC/process/CPU/GPU/RAM/storage/cooling/source metadata; measured benchmark/FPS/frame pacing/touch latency/app switching/background retention/thermal/battery runtime fields are not yet represented.
+- Proposed next data-model design (not implemented): separate ordinary/adaptive display refresh from game-only peak refresh; typical vs rated battery capacity; wired vs wireless charge wattage; standardized measured-performance evidence with version, conditions, device variant and source.
+- Latest main commit now includes the workflow repair, 0.05.60 REDMAGIC availability update, and technical coverage audit. No CI run is confirmed for these commits. Python 78/78 applies only to locally extracted 0.05.59.
