@@ -10,9 +10,9 @@ def once(s,a,b,n):
     return s.replace(a,b,1)
 
 p="app/build.gradle.kts"; s=read(p)
-if 'versionCode = 205' not in s or 'versionName = "0.05.63"' not in s: raise SystemExit("base version mismatch")
-s=once(s,'versionCode = 205','versionCode = 207','versionCode')
-s=once(s,'versionName = "0.05.63"','versionName = "0.05.65"','versionName'); write(p,s)
+if 'versionCode = 206' not in s or 'versionName = "0.05.64"' not in s: raise SystemExit("base version mismatch")
+s=once(s,'versionCode = 206','versionCode = 207','versionCode')
+s=once(s,'versionName = "0.05.64"','versionName = "0.05.65"','versionName'); write(p,s)
 
 p="app/src/main/java/jp/smartphoneadvisor/app/MainActivity.kt"; s=read(p)
 s=once(s,'COMMON, BATTERY_CHARGE, SIZE','COMMON, SIZE','screen enum')
