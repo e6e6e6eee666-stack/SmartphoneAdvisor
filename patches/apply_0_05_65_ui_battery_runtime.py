@@ -103,11 +103,25 @@ for p in ["app/src/main/res/values/strings.xml","app/src/debug/res/values/string
 assert 'versionCode = 207' in gradle and 'versionName = "0.05.65"' in gradle
 assert '充電できる環境はありますか？' not in main and 'モバイルバッテリーをよく使う' not in main
 assert 'Screen.BATTERY_CHARGE ->' not in main and 'batteryChargePreference = null' in main
-assert 'comparisonCellBackground(label, values, index)' in main
+assert 'comparisonCellBackground(row.first, cellValues, index)' in main
 assert 'Color(0xFFDCEBFF)' in main and 'Color(0xFFFFE0E0)' in main
 print("0.05.65 UI regression checks: PASS")
 '''
 write("tools/test_ui_battery_question_and_rank_0_05_65.py",test)
+
+# Update maintained cross-version guards that assert current build metadata.
+for rel in [
+    "tools/test_performance_data_schema_0_05_52.py",
+    "tools/test_xiaomi_doogee_catalog_0_05_53.py",
+    "tools/test_comparison_performance_measurements_0_05_62.py",
+    "tools/test_oppo_find_x10_measurements_and_amazon_0_05_63.py",
+]:
+    t = read(rel)
+    if 'versionName = "0.05.64"' not in t or "versionCode = 206" not in t:
+        raise SystemExit(f"Unexpected version guard in {rel}")
+    t = t.replace('versionName = "0.05.64"', 'versionName = "0.05.65"')
+    t = t.replace("versionCode = 206", "versionCode = 207")
+    write(rel, t)
 
 note="""# SmartphoneAdvisor 0.05.65 — UI corrections and battery-runtime research
 
