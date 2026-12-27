@@ -227,3 +227,22 @@
   - These third-party tests do not identify exact Japan RAM/storage SKU consistently. Keep evidence model-level unless the exact tested variant is documented.
 - Next battery implementation should add a separate battery_runtime_measurement table with modelId, nullable deviceVariantId, scenario, runtime minutes, test-suite identity/version, brightness/network/workload, firmware/region, tested-SKU note, source URL and checkedAt. UI must show measured hours and protocol/source; only compare identical test protocols/conditions. Do not convert mAh into runtime or extrapolate short tests.
 - Real-device test is now active again because user supplied 0.05.64 device results; next build should be supplied for the user only after CI validation. User remains responsible for physical operation feedback, not code edits.
+
+
+## 2026-12-28: 0.05.65 CI completion and verified catalog coverage baseline
+
+- Corrected the previous in-progress note: GitHub Actions run #238 (ID `52174307145`), head commit `216d6b2e885bafa55bc3c59542f91049062553e1`, completed successfully.
+- Verified from the uploaded run artifacts:
+  - Python regression: 79/79 PASS.
+  - JVM unit tests: 75/75 PASS (7 test classes; zero failures/errors/skips).
+  - Android instrumented tests: 17/17 PASS; zero failures/skips.
+  - APK artifact upload succeeded; validated 0.05.65 source archive was generated and committed.
+  - Build metadata: versionName 0.05.65 / versionCode 207; main and debug app labels both `【スマ選】スマホ選び診断`.
+- Source archive extracted from the run's test-reports artifact and audited directly. Actual 0.05.65 counts: 210 models / 341 variants / 648 sales listings / 335 price options; 160 variants have at least one price option; 50 variants have null RAM; 27 variants have no sales listing. Release years: 2026:67, 2025:68, 2024:64, 2023:7, 2022:3, 2021:1.
+- Updated 201 CatalogExpansion records have populated templates: physical 21, display 18, camera 11, battery 59, connectivity 14, software 13. These are source-template counts, not field-level runtime coverage.
+- Compute facts are seeded for six exact variants across REDMAGIC 12 Pro (12/256, 16/512, 16/1TB), OPPO Find X10 (12/256, 12/512), OPPO Find X10 Pro Max (12/512), plus one legacy Dimensity 7050 seed.
+- 38 explicit measured-performance rows exist in SeedData: REDMAGIC 12 Pro 16GB+512GB: 16; OPPO Find X10 12GB+512GB: 22. These do not cover the rest of the catalog.
+- Static source search found no application-layer reads of performance-measurement DAO methods outside DAO/tests; stored evidence is not yet proven to appear in the comparison UI. Add a tested UI/data-flow connection.
+- Battery runtime research is still not imported into a protocol-aware dedicated table or user-facing hours display.
+- New audit: `docs/TECHNICAL_SPEC_COVERAGE_AUDIT_0.05.65.md` (commit `400d33a11b2901691841c1aab9b1cd386910b4df`). It records the exact counts, evidence boundaries and priorities.
+- Current position: 0.05.65 build and automated tests verified; technical catalog completeness remains insufficient. Next work is variant-level coverage inventory, official Japanese specification backfill, AVAILABLE sales-price reconciliation, and measured-data UI integration. Do not label the catalog complete based on CI success.
