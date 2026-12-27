@@ -85,3 +85,58 @@ OPPO Japan's release and product pages confirm Dimensity 9600M, 12GB RAM, 256GB/
 - Some templates are model-level and repeated across variants; exact SKU-specific distinctions may still be missing.
 - Review results from India, China, North America and Japan must retain region/firmware context and must not be pooled without a justified common protocol.
 - Build and automated tests passed; physical-device retest is not included in this audit.
+
+
+## 8. Variant-row coverage and current-sale price gaps
+
+A second static join was performed between all 341 `phones.json` variants and the model-level `CatalogExpansion` templates / exact `PhoneSeed` entries. A row is counted when a populated template or explicit seed exists for its model or exact variant; this does **not** guarantee every field inside that template is populated, nor that the value differs correctly by RAM/storage SKU.
+
+| Data category | Variant rows with a template/seed | Total variants |
+|---|---:|---:|
+| Physical dimensions / weight | 49 | 341 |
+| Display | 44 | 341 |
+| Camera | 30 | 341 |
+| Battery / charging | 88 | 341 |
+| Connectivity | 29 | 341 |
+| OS / software | 29 | 341 |
+| Compute specifications | 7 | 341 |
+| Source-backed measured performance | 2 | 341 |
+
+The two measured-performance variants are REDMAGIC 12 Pro 16GB+512GB and OPPO Find X10 12GB+512GB. The seven compute rows comprise six variants across REDMAGIC 12 Pro / OPPO Find X10 / OPPO Find X10 Pro Max plus one legacy Dimensity 7050 variant. These figures expose why the app can show many unknown values even though the catalog contains 341 variants.
+
+### Current-sale price gaps
+
+The generated catalog has 648 sales listings, of which 551 are marked AVAILABLE. Of those AVAILABLE listings, 268 have no price option. Across all statuses, 318 listings have no price option.
+
+AVAILABLE listings without a price option by brand:
+- Apple 61
+- Samsung 46
+- Google 37
+- SHARP 26
+- Xiaomi 26
+- OPPO 15
+- FCNT 15
+- Sony 12
+- nubia 8
+- Nothing 8
+- KYOCERA 4
+- ZTE 4
+- DOOGEE 2
+- Brain AI Japan 1
+- 京セラ 1
+- P-UP World 1
+- Motorola 1
+
+AVAILABLE listings without a price option by channel:
+- SoftBank 95
+- DOCOMO 41
+- Rakuten Mobile 29
+- au 26
+- SIM-free 21
+- mineo 20
+- UQ mobile 15
+- Y!mobile 14
+- IIJmio 6
+- Other 1
+
+These are exact missing-price registrations in the current source, not proof that the seller has no public price. The next pass must verify each exact model, storage, channel and normal full-device price. Keep any unavailable or ambiguous listing unresolved rather than importing a different capacity or discounted price.
