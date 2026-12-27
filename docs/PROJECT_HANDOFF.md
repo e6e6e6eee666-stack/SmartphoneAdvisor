@@ -198,3 +198,32 @@
 - Additional 2026-12-27 cross-check: K-tai Watch explicitly confirms Japan OPPO Find X10 Pro Max is not Osaifu-Keitai/FeliCa compatible (12GB+512GB Japan review unit). Earlier UNKNOWN was too conservative; 0.05.60 generator and Room assertion corrected to NOT_SUPPORTED in `5e280d5a91e34dca900d73e20e37e226549b5442`. Source: https://k-tai.watch.impress.co.jp/docs/review/2165313.html.
 - Further OPPO Pro Max multitasking reviews added to the technical audit: ChinaMobileMag tested a China-import 16GB+512GB unit and noted many apps/simultaneous use without slowdowns, but background retention may require power-management adjustments; Beebom reports longer app retention but no count or fixed workload. These remain qualitative and region/variant-separated. Audit commit `6d2201a324d2e166026b4b8889fa1a28a72758e9`.
 - Runs #206–#208 are overlapping validation runs triggered by successive workflow/docs commits. The final relevant run must be checked against the latest main SHA; older runs may be stale and must not be used to claim current source validation.
+
+## 2026-12-28: user device feedback and 0.05.65 in progress
+- User installed/tested 0.05.64 and reports substantial improvement: 2- or 3-device comparison now works, comparison values are easier to read, and the new result flow is much better.
+- New user requests:
+  1. Comparison ranking tint: best = blue, middle = neutral/current appearance, worst = red. Apply only where metric direction is meaningful; do not treat higher as always better.
+  2. Launcher/app name must be 「【スマ選】スマホ選び診断」 only. Do not display stale build numbering such as 0.05.48検証版 in app labels; retain version only as internal build metadata.
+  3. Remove the charging-environment question (frequent charging / unable to charge outside / mobile battery use). These are not battery endurance preferences. Battery assessment should communicate measured hours for meaningful use cases such as continuous gaming and video.
+- Verified 0.05.64 source archive from Run #232 selected-source artifact: the nested base source was 0.05.63; CI generated and committed the 0.05.64 source archive. The generated 0.05.64 source was independently confirmed in Run #236 report artifact: versionCode 206, versionName 0.05.64.
+- 0.05.65 patch committed to GitHub:
+  - Patch: patches/apply_0_05_65_ui_battery_runtime.py
+  - Workflow applies it when SOURCE_VERSION == 0.05.64 and packages a validated 0.05.65 archive after all tests pass.
+  - versionCode 207 / versionName 0.05.65.
+  - Main and debug app labels unified to 【スマ選】スマホ選び診断.
+  - Charging-environment screen removed from questionnaire path; legacy saved answer ignored by recommendation scoring.
+  - Comparison tint added for directional numeric metrics only. Lower-is-better metrics include weight, latency, temperature and power; higher-is-better metrics include battery capacity, charging wattage, update years, RAM/storage and measured performance. Unknown/unmeasured and ambiguous metrics remain neutral; equal values share rank.
+- CI correction history:
+  - Run #234 failed because the patch guard expected 0.05.63 instead of the actual 0.05.64 source.
+  - Run #235/#236 reached patch execution but exposed a comparison renderer anchor mismatch (0.05.64 had already changed to equal-width columns) and stale tests pinned to version 0.05.64.
+  - Run #237 applied patch but Python regression was 74/79. Five failures: four maintained version guards still expected 0.05.64/versionCode 206; the new UI test expected the pre-0.05.64 cell-renderer call. These were corrected in the patch.
+  - Run #238 (GitHub Actions run ID 52174307145) has successfully completed source extraction, 0.05.65 patch preparation and Python regression suite; the build/JVM step was still in progress at last check. Do not mark 0.05.65 validated until APK build, JVM tests, emulator tests and artifacts are verified.
+- Battery runtime research gathered, but not yet added to app data/UI:
+  - PhoneArena Galaxy S26: 15h48 browsing / 8h54 video / 10h06 gaming / 6h37 composite; 4,300mAh. https://www.phonearena.com/reviews/samsung-galaxy-s26-review_id7907
+  - PhoneArena REDMAGIC 12 Pro: 23h34 browsing / 14h48 video / 13h31 gaming / 10h08 composite; 8,400mAh. https://www.phonearena.com/reviews/redmagic-12-pro-review-the-new-king-of-gaming-phones_id8083
+  - PhoneArena's common battery protocol uses 200 nits, Wi-Fi, 100% battery health; browsing scripted, video playlist streaming, gaming 3D GPU workload. https://www.phonearena.com/phones/benchmarks/battery
+  - Expert Reviews Pixel 11: 25h25 looping video, different protocol, not directly comparable with PhoneArena results. https://www.expertreviews.co.uk/technology/phones/google-pixel-11-review
+  - GSMArena Pixel 11 Active Use Score 15h40 is a composite index, not continuous gaming time. https://www.gsmarena.com/our_google_pixel_11_battery_life_and_charging_tests_are_ready-news-74513.php
+  - These third-party tests do not identify exact Japan RAM/storage SKU consistently. Keep evidence model-level unless the exact tested variant is documented.
+- Next battery implementation should add a separate battery_runtime_measurement table with modelId, nullable deviceVariantId, scenario, runtime minutes, test-suite identity/version, brightness/network/workload, firmware/region, tested-SKU note, source URL and checkedAt. UI must show measured hours and protocol/source; only compare identical test protocols/conditions. Do not convert mAh into runtime or extrapolate short tests.
+- Real-device test is now active again because user supplied 0.05.64 device results; next build should be supplied for the user only after CI validation. User remains responsible for physical operation feedback, not code edits.
