@@ -33,19 +33,31 @@ s=once(s,'batteryChargePreference = batteryCharge,','batteryChargePreference = n
 s=s.replace('battery = value("battery"); batteryCharge = value("battery_charge")','battery = value("battery"); batteryCharge = null')
 s=s.replace('battery = values["battery"]?.takeIf { it.isNotBlank() }\n                batteryCharge = values["battery_charge"]?.takeIf { it.isNotBlank() }','battery = values["battery"]?.takeIf { it.isNotBlank() }\n                batteryCharge = null')
 s=s.replace('"battery" to "バッテリー", "battery_charge" to "充電", "size_preference" to "サイズ・重量",','"battery" to "バッテリー重視度", "size_preference" to "サイズ・重量",')
-s=once(s,'import androidx.compose.foundation.layout.*\n','import androidx.compose.foundation.layout.*\nimport androidx.compose.foundation.background\n','background import')
 s=once(s,'import androidx.compose.ui.Modifier\n','import androidx.compose.ui.Modifier\nimport androidx.compose.ui.graphics.Color\n','color import')
-old='''                            values.forEach { value ->
-                                Text(value, modifier = Modifier.width(170.dp), style = MaterialTheme.typography.bodyMedium)
-                            }'''
-new='''                            values.forEachIndexed { index, value ->
-                                val rankBackground = comparisonCellBackground(label, values, index)
-                                val cellModifier = Modifier.width(170.dp).then(
-                                    if (rankBackground != null) Modifier.background(rankBackground, MaterialTheme.shapes.small).padding(8.dp)
-                                    else Modifier
-                                )
-                                Text(value, modifier = cellModifier, style = MaterialTheme.typography.bodyMedium)
-                            }'''
+old='''                                orderedItems.forEachIndexed { index, phone ->
+                                    if (index > 0) Spacer(Modifier.width(1.dp).height(44.dp).background(MaterialTheme.colorScheme.outlineVariant))
+                                    Text(
+                                        row.second(phone),
+                                        modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        textAlign = TextAlign.Center
+                                    )
+                                }'''
+new='''                                val cellValues = orderedItems.map { row.second(it) }
+                                orderedItems.forEachIndexed { index, phone ->
+                                    if (index > 0) Spacer(Modifier.width(1.dp).height(44.dp).background(MaterialTheme.colorScheme.outlineVariant))
+                                    val rankBackground = comparisonCellBackground(row.first, cellValues, index)
+                                    val cellModifier = Modifier.weight(1f).then(
+                                        if (rankBackground != null) Modifier.background(rankBackground, MaterialTheme.shapes.small).padding(horizontal = 4.dp, vertical = 4.dp)
+                                        else Modifier.padding(horizontal = 4.dp)
+                                    )
+                                    Text(
+                                        row.second(phone),
+                                        modifier = cellModifier,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        textAlign = TextAlign.Center
+                                    )
+                                }'''
 s=once(s,old,new,'comparison cell renderer')
 helper='''
 private fun comparisonCellBackground(label: String, values: List<String>, index: Int): Color? {
