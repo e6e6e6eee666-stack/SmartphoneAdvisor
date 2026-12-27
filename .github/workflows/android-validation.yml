@@ -1399,6 +1399,27 @@ jobs:
             echo ""
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # 6.001. Apply user feedback for launcher label, battery questionnaire and comparison ranking (0.05.65)
+      - name: Prepare 0.05.65 UI and battery runtime improvements
+        if: env.SOURCE_VERSION == '0.05.64'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 patches/apply_0_05_65_ui_battery_runtime.py "$ANDROID_PROJECT_DIR"
+          grep -q 'versionName = "0.05.65"' "$ANDROID_PROJECT_DIR/app/build.gradle.kts"
+          echo "APP_VERSION=0.05.65" >> "$GITHUB_ENV"
+          echo "SOURCE_VERSION=0.05.65" >> "$GITHUB_ENV"
+          echo "GENERATED_065_SOURCE=true" >> "$GITHUB_ENV"
+          {
+            echo "## Prepared SmartphoneAdvisor 0.05.65"
+            echo ""
+            echo "- Unified the app label in normal and debug builds."
+            echo "- Removed the charging-environment question and ignored its legacy answer."
+            echo "- Added best/worst color ranking for objective directional comparison metrics."
+            echo "- Added battery-runtime research and a safe model-level/variant-level schema plan."
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+
       # --------------------------------------------------
       # 6. Python regression tests
       # --------------------------------------------------
@@ -1846,6 +1867,44 @@ jobs:
             echo "## Validated 0.05.64 source archive prepared"
             echo ""
             echo "- File: SmartphoneAdvisor_0.05.64_source.zip"
+            echo "- SHA-256: `$ZIP_SHA256`"
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # --------------------------------------------------
+      # 10.498. Package validated 0.05.65 source
+      # --------------------------------------------------
+      - name: Package validated 0.05.65 source ZIP
+        if: success() && env.GENERATED_065_SOURCE == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          PACKAGE="$GITHUB_WORKSPACE/SmartphoneAdvisor_0.05.65_source.zip"
+          python3 - <<'PY'
+          import os, zipfile
+          from pathlib import Path
+          root = Path(os.environ["ANDROID_PROJECT_DIR"])
+          package = Path(os.environ["GITHUB_WORKSPACE"]) / "SmartphoneAdvisor_0.05.65_source.zip"
+          with zipfile.ZipFile(package, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+              for path in sorted(root.rglob("*")):
+                  if not path.is_file():
+                      continue
+                  rel = path.relative_to(root)
+                  if any(part in {".git", ".gradle", "build", "__pycache__"} for part in rel.parts) or path.suffix == ".pyc":
+                      continue
+                  archive.write(path, rel.as_posix())
+          with zipfile.ZipFile(package) as archive:
+              bad = archive.testzip()
+              if bad:
+                  raise SystemExit(f"ZIP integrity failure: {bad}")
+          PY
+          ZIP_SHA256="$(sha256sum "$PACKAGE" | awk '{print $1}')"
+          echo "SOURCE_ZIP=$PACKAGE" >> "$GITHUB_ENV"
+          echo "SOURCE_ZIP_SHA256=$ZIP_SHA256" >> "$GITHUB_ENV"
+          {
+            echo "## Validated 0.05.65 source archive prepared"
+            echo ""
+            echo "- File: SmartphoneAdvisor_0.05.65_source.zip"
             echo "- SHA-256: `$ZIP_SHA256`"
             echo ""
           } >> "$GITHUB_STEP_SUMMARY"
