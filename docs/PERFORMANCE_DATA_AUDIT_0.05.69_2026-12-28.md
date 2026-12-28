@@ -61,3 +61,11 @@ OPPO Find X10はちびめがねレビューを出典とし、AnTuTu、Geekbench�
 - 並行してPixel 11/Galaxy S26レビューのVariant特定可否を追加調査。特定できない場合は未割当研究資料として保持。
 - PerformanceMeasurementはレビュー単位でデータセットを追加し、比較画面の同条件判定と実測値の表示を回帰テスト。
 - 実機テストはユーザーの保留方針を維持し、再開指示まで行わない。
+
+
+## 物理RAM容量欠損50件のメーカー別内訳
+- Apple: 42 variants / 13 models（iPhone 16系、16e、17系、17e、Air、Duo、18 Pro系を含む）
+- Samsung: 7 variants / 4 models（Galaxy S24、Z Fold6、Z Flip6、A55 5G）
+- Xiaomi: 1 variant / 1 model（Xiaomi 14）
+
+この内訳から、Appleは公式仕様でRAM容量を公表していないモデルが多く、Android端末と同じ方法では埋められない可能性が高い。分解調査・信頼できる実測記事など第三者一次資料に近い証拠を探し、容量別に確認できる場合のみ登録する。Apple公式がRAM容量を開示していないことを、根拠のない推定値で埋めてはならない。Samsung/Xiaomiも日本販売Variant・容量とRAMの対応を公式資料で確認してから修正する。
