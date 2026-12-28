@@ -295,3 +295,19 @@
 - Verified app-side connection: `MainActivity.kt` loads `getPerformanceMeasurementsForDevices(comparisonIds)` and renders measurement keys/rows. Thus the existing 37 records are not just dead seed data; they are read for comparison. Coverage remains very sparse.
 - Additional candidate evidence found in a 2026-12-07 Pixel 11 / Galaxy S26 hands-on comparison: AnTuTu 11, 3DMark 20-loop, Genshin ~15 min and post-play surface temperature. Exact review-unit RAM/storage variant is not explicit, so no DB row has been created. Source: https://chibimegane.jp/pixel11-galaxy-s26-iphone17/
 - Next priority: resolve the 50 physical-RAM gaps; update stale `phones.json.generatedFrom`; expand verified compute facts with per-field provenance; identify exact test-unit variants before importing more benchmark/game results.
+
+
+## 2026-12-29: 0.05.70 Japan-market physical RAM evidence backfill (CI pending)
+
+- Base source: actual 0.05.69 GitHub Actions source artifact (artifact ID 18039142354), independently extracted and edited.
+- Version prepared: 0.05.70 / versionCode 212.
+- Backfilled 46 of the 50 previously-null physical RAM variant records across 17 models: Apple iPhone 16/16e/17/17e/Air/17 Pro/17 Pro Max/18 Pro/18 Pro Max; Samsung Galaxy S24/Z Fold6/Z Flip6/A55 5G; Xiaomi 14.
+- Four iPhone Duo storage variants remain null because the reviewed Xcode-based source did not identify the device RAM amount. Do not infer 12GB solely from the shared A20 Pro.
+- Evidence references and model/capacity mapping: docs/RAM_EVIDENCE_AUDIT_0.05.70_2026-12-29.md. Apple RAM sources use Xcode-derived device identifiers; Samsung/Xiaomi use Japan official specification pages/PDF/FAQ.
+- One duplicate iPhone 17 256GB variant key was found when RAM was backfilled. The duplicate had no sales/price rows; it was merged without deleting any sales or price data. Variant count is now 340.
+- Bundled catalog counts: 210 models / 340 variants / 648 sales listings / 335 price options / 120 audit findings.
+- phones.json generatedFrom was corrected from stale 0.05.58 to 0.05.70 / 2026-12-29.
+- phones.json SHA-256: 967039ad17af2b69f40a959c4f041e8d814b5c0ea853c87431448fc426ab4f4b.
+- Local verification: Python regression suite 79/79 PASS in eight batches; catalog integrity audit 0 errors / 0 warnings; price-gap CSV/summary and IIJmio audit hashes reconciled. These are local static/Python checks only.
+- GitHub Actions validation is pending: Gradle/APK build, JVM tests, Android API 35 emulator tests, artifact upload and validated ZIP commit must all complete before 0.05.70 is called verified. No physical-device test was run; physical-device testing remains paused.
+- Patch is applied by the main-branch workflow only when its selected base is 0.05.69; it then creates and commits 0.05.70 after all CI stages succeed.
