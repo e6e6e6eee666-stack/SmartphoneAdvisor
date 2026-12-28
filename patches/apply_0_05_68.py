@@ -34,7 +34,7 @@ rep(Path("app/src/main/java/jp/smartphoneadvisor/app/data/PhoneDao.kt"),"""    v
     val computeCoolingSystem: String? = null,
     val computeCheckedAt: Long? = null
 )""")
-rep(Path("app/src/main/java/jp/smartphoneadvisor/app/domain/RecommendationEngine.kt"),"""        if(r.mustHaveFeatures.isNotEmpty()){""","""        c.computeSocName?.takeIf { it.isNotBlank() }?.let { add("搭載SoC：" + it + "（機種バリエーションに紐づく確認済み情報）") }
+rep(Path("app/src/main/java/jp/smartphoneadvisor/app/domain/RecommendationEngine.kt"),"""        if (r.intendedUseYears != null && c.updateSupportYears != null && c.updateSupportYears >= r.intendedUseYears) {""","""        c.computeSocName?.takeIf { it.isNotBlank() }?.let { add("搭載SoC：" + it + "（機種バリエーションに紐づく確認済み情報）") }
         if (r.primaryUse == PrimaryUse.GAMING) {
             c.computeCpuCoreConfiguration?.takeIf { it.isNotBlank() }?.let { add("CPU構成：" + it) }
             c.computeCpuMaxClockMhz?.let { add("CPU最大クロック：" + String.format("%.2f", it / 1000.0) + "GHz") }
@@ -43,7 +43,7 @@ rep(Path("app/src/main/java/jp/smartphoneadvisor/app/domain/RecommendationEngine
             c.computeStorageType?.takeIf { it.isNotBlank() }?.let { add("ストレージ規格：" + it) }
             c.computeCoolingSystem?.takeIf { it.isNotBlank() }?.let { add("冷却機構：" + it) }
         }
-        if(r.mustHaveFeatures.isNotEmpty()){""")
+        if (r.intendedUseYears != null && c.updateSupportYears != null && c.updateSupportYears >= r.intendedUseYears) {""")
 rep(Path("app/src/main/java/jp/smartphoneadvisor/app/domain/RecommendationEngine.kt"),"""            PrimaryUse.GAMING -> if (r.gameType != null && r.gameType != "よく分からない" && (c.gamingLevel == null || c.gamingLevel == AttributeLevel.UNKNOWN)) add("選択したゲーム用途に関する性能データが未確認です")""","""            PrimaryUse.GAMING -> {
                 if (r.gameType != null && r.gameType != "よく分からない" && (c.gamingLevel == null || c.gamingLevel == AttributeLevel.UNKNOWN)) add("選択したゲーム用途に関する性能データが未確認です")
                 if (c.computeSocName.isNullOrBlank() || c.computeGpuName.isNullOrBlank()) add("SoCまたはGPUの詳細が未確認のため、処理性能の比較には追加確認が必要です")
