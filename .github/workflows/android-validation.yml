@@ -1426,7 +1426,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 patches/apply_0_05_66_catalog_accuracy_v2.py "$ANDROID_PROJECT_DIR"
+          python3 patches/apply_0_05_66_catalog_accuracy_v3.py "$ANDROID_PROJECT_DIR"
           grep -q 'versionName = "0.05.66"' "$ANDROID_PROJECT_DIR/app/build.gradle.kts"
           echo "APP_VERSION=0.05.66" >> "$GITHUB_ENV"
           echo "SOURCE_VERSION=0.05.66" >> "$GITHUB_ENV"
