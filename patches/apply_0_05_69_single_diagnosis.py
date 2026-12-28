@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 from pathlib import Path
+import re
 import sys
 R=Path(sys.argv[1])
 def rep(path, old, new):
@@ -9,7 +10,13 @@ def rep(path, old, new):
 def replace_between(path, start_anchor, end_anchor, new):
     p=R/path; s=p.read_text(encoding='utf-8')
     if s.count(start_anchor)!=1: raise SystemExit(f'{path}: start anchor count {s.count(start_anchor)}')
-    start=s.index(start_anchor); end=s.index(end_anchor,start)
+    start=s.index(start_anchor)
+    if end_anchor == "REGEX_MUST_HAVE_FEATURES":
+        match=re.search(r"\\n\\s*if\\s*\\(\\s*r\\.mustHaveFeatures\\.isNotEmpty\\(\\)\\s*\\)\\s*\\{",s[start:])
+        if not match: raise SystemExit(f'{path}: mustHaveFeatures block not found')
+        end=start+match.start()
+    else:
+        end=s.index(end_anchor,start)
     p.write_text(s[:start]+new+s[end:],encoding='utf-8')
 
 rep(Path('app/src/main/java/jp/smartphoneadvisor/app/domain/SinglePhoneDiagnosticEngine.kt'),
@@ -30,7 +37,7 @@ rep(Path('app/src/main/java/jp/smartphoneadvisor/app/domain/SinglePhoneDiagnosti
 
 replace_between(Path('app/src/main/java/jp/smartphoneadvisor/app/domain/RecommendationEngine.kt'),
 '''        c.computeSocName?.takeIf { it.isNotBlank() }''',
-'''        if(r.mustHaveFeatures.isNotEmpty()){''',
+"REGEX_MUST_HAVE_FEATURES",
 '''        c.computeSocName?.takeIf { it.isNotBlank() }?.let { add("搭載SoC：" + it + "（機種バリエーションに紐づく確認済み情報）") }
         if (r.primaryUse == PrimaryUse.GAMING) {
             val computeDetails = buildList {
