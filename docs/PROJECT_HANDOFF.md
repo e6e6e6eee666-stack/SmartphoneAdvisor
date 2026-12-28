@@ -370,3 +370,20 @@
 3. 耐久データ構造、Room migration、SeedData、詳細/比較UI、回帰テストを設計・実装。
 4. 0.05.70 RAMパッチは破損Base64の原因を直し、パッチ原本の再生成とデコード/展開テストを先に行う。
 5. 全機種データ網羅までは実機テスト保留。
+
+## 2026-12-29 全領域データ収集方針の更新
+- ユーザー指示: 防水・防塵に限定せず、スマートフォン全体のデータを収集する。耐久性は全領域の一項目として扱う。
+- 新規基準書: `docs/FULL_CATALOG_DATA_COLLECTION_PLAN_2026-12-29.md`
+  - commit: `001a87aef40212cd554dbe601cb55e55a80b253a`
+  - 収集範囲: 機種/型番/国内販売、通常価格、SoC/CPU/GPU、物理RAM/仮想RAM/ストレージ、画面、電池/充電、カメラ、通信/日本機能、ゲーム実測、日常アプリ保持、熱/電力、OSサポート、耐久性、音/操作。
+  - 全データに出典URL・確認日・地域/型番/容量/キャリア・確度を記録。実測値はテスト条件も必須。推定値で穴埋めしない。
+  - P0（基本仕様・価格・通信等）を全対象機種で優先し、P1（ゲーム/熱/アプリ保持等）の実測を条件付きで整備。
+- 2026-12-29に確認した追加ソース例:
+  - AQUOS sense11公式仕様PDF: https://corporate.jp.sharp/system/files/2026-11/261117-b.pdf
+  - motorola signature国内発売/更新保証情報: https://prtimes.jp/main/html/rd/p/000000047.000132917.html
+  - Xperia 1 VIII連続ベンチマーク実測: https://kunkoku.jp/xperia1m8-14.html
+  - Galaxy S26 3DMark/温度/FPS実測: https://gigazine.net/news/20260330-samsung-galaxy-s26-benchmark/
+- 最新版確認の注意: 0.05.69はActions run #272でCI成功したソース。0.05.70はrun #278（ID 52327427093、commit 800f3e8010be12a1be275ffff4b203810ec95f03）がbase64 decode errorで失敗。0.05.70を検証済み・現行正常版として扱わない。
+- GitHub mainのルートには版付きソースZIPが0.05.69まで存在。app/src/main/assets/phones.jsonはmain直下ソースではなくZIP内にあるため、GitHub上の同パス404はファイル消失を意味しない。
+- 以降の優先工程: 0.05.69全対象モデルの全領域カバレッジ監査 → P0仕様の出典付き補完 → P1実測の条件別収集 → スキーマ/Room/seed/UI/診断ロジックへの反映 → 回帰検証。実機テストはユーザー指示どおり保留。
+- データ収集完了と呼ぶ条件は新規基準書の「完了条件」を満たすこと。件数だけで完了扱いしない。
