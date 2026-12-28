@@ -1,6 +1,6 @@
 # SmartphoneAdvisor — Project Handoff
 
-最終更新: 2026-12-22 (JST)
+最終更新: 2026-12-28 (JST)
 
 ## 運用方針
 - ユーザーにZIPを毎回添付させない。GitHubを継続開発の基点とし、作業側がソース取得・更新・データ収集・修正・テスト・記録を行う。
@@ -255,3 +255,32 @@
 - Actual limitation: only two exact variants currently have measurement rows (REDMAGIC 12 Pro 16GB/512GB and OPPO Find X10 12GB/512GB); other selected variants therefore show `未測定` for those tests.
 - Separate confirmed gap: `compute_specs` is persisted but not joined by `getComparisonItems` or `getDeviceDetail`; `getComputeSpecs` has no app-layer caller. SoC/CPU/GPU/RAM-type/storage-type data is not yet visible in detail/comparison UI.
 - Method correction: inspect both DAO declarations and their call sites in MainActivity/composables before making any claim about whether data is wired to the UI.
+
+
+## 2026-12-28: 0.05.69 verified and next data-coverage work
+
+### Current verified source and CI
+- GitHub main current source ZIP: `SmartphoneAdvisor_0.05.69_source.zip`.
+- Source ZIP file is present in the main branch tree. GitHub Actions run #272 / ID `52267723012`, commit `207a8d18ac178ee517687c8b83e35aa8d3611aaa`, completed `success` on 2026-12-28.
+- Job `android-validation` completed success. Python regression suite, APK build/JVM tests, Android instrumented tests, source ZIP packaging/commit, APK upload, and report upload all succeeded. Emulator tests are not physical-device tests.
+- Artifacts: APK `18039466592` (SHA-256 digest `75628502c9ce4fd71ab87b289d8b9827b6554db854ffa18979f52485dff71ff7`); source `18039142354` (SHA-256 digest `7ece9544d3568d63085fd5f1affbe5db4dfff1fb1e1a92f9df1960e30bbbc8aa`); test reports `18038204752`. Artifacts had not expired at verification time.
+- Version: 0.05.69 / versionCode 211.
+- 0.05.69 connects exact-variant compute facts to quick one-phone diagnosis. Gaming reasons can display CPU configuration/clock, GPU, physical RAM type, storage type and cooling; missing SoC/GPU facts create a caution and do not reject an otherwise eligible phone.
+- Runtime assertions cover Pixel 11 512GB candidate projection (Tensor G6 / Zoned UFS) and nubia Z80 Ultra 512GB (LPDDR5X / cooling detail).
+- Physical-device tests remain paused as requested.
+
+### Scope and data-coverage caveats
+- The latest technical coverage audit currently stored in docs is explicitly based on 0.05.59, not 0.05.69. Its 210 models / 341 variants and its CatalogExpansion field counts must not be represented as a newly re-counted 0.05.69 inventory.
+- 0.05.59 audit found that the performance-measurement table existed but had no populated `PerformanceMeasurementEntity` initializers and was not consumed by comparison UI. This remains an unresolved import/integration task until the latest source is inspected.
+- Existing measured review evidence recorded in the 2026-12-27 audit (OPPO Find X10, Find X10 Pro Max, REDMAGIC 12 Pro) is research evidence only and has not been imported into the app database.
+- Important documentation discrepancy: the generated `WORK_LOG_0.05.69.md` claims detailed three-phone gaming reasons were grouped into one concise reason. The actual 0.05.69 patch `patches/apply_0_05_69_single_diagnosis.py` only edits `SinglePhoneDiagnosticEngine.kt`, its unit tests, Android runtime test assertions, Gradle version fields and work log; it does not edit `RecommendationEngine.kt`. Treat the detailed-engine grouping claim as NOT IMPLEMENTED and correct it in the next source revision.
+- The 0.05.69 verified facts are a small subset of the catalog. Do not claim full compute-spec collection or complete review-data coverage.
+
+### Next engineering sequence
+1. Retrieve and inspect the actual 0.05.69 source archive, recalculate exact model/variant/compute/performance-measurement coverage, and correct the stale 0.05.59 audit baseline.
+2. Correct the 0.05.69 work-log discrepancy in the next source version; do not silently treat the detailed 3-phone grouping as implemented.
+3. Define/import source-backed `PerformanceMeasurementEntity` records from the existing research evidence, retaining exact variant, region, firmware/OS, benchmark/game version, settings, duration, environment, source URL and checked date. Do not average separate reviews or regions.
+4. Connect measurement rows to comparison UI with condition-aware comparability; unlike facts without matching conditions, show separately rather than rank them.
+5. Expand official technical specifications variant-by-variant, keeping physical RAM separate from virtual RAM and confirmed values separate from estimates.
+6. Add controlled app-launch, app-retention, touch-latency and sustained-thermal measurements only when a source reports sufficient conditions; otherwise mark the evidence gap.
+7. Keep physical-device testing paused until the user explicitly resumes it.
