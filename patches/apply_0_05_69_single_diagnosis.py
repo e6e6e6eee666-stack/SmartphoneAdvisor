@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 from pathlib import Path
-import re
 import sys
 R=Path(sys.argv[1])
 def rep(path, old, new):
@@ -12,9 +11,8 @@ def replace_between(path, start_anchor, end_anchor, new):
     if s.count(start_anchor)!=1: raise SystemExit(f'{path}: start anchor count {s.count(start_anchor)}')
     start=s.index(start_anchor)
     if end_anchor == "REGEX_MUST_HAVE_FEATURES":
-        match=re.search(r"\n\s*if\s*\(\s*r\.mustHaveFeatures\.isNotEmpty\(\)\s*\)\s*\{",s[start:])
-        if not match: raise SystemExit(f'{path}: mustHaveFeatures block not found')
-        end=start+match.start()
+        pos=s.index("mustHaveFeatures",start)
+        end=s.rfind("\n",0,pos)+1
     else:
         end=s.index(end_anchor,start)
     p.write_text(s[:start]+new+s[end:],encoding='utf-8')
