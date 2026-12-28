@@ -1463,6 +1463,27 @@ jobs:
             echo ""
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # 6.004. Wire exact-variant compute facts into diagnostic results (0.05.68)
+      - name: Prepare 0.05.68 compute facts in diagnostic results
+        if: env.SOURCE_VERSION == '0.05.67'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 patches/apply_0_05_68.py "$ANDROID_PROJECT_DIR"
+          grep -q 'versionName = "0.05.68"' "$ANDROID_PROJECT_DIR/app/build.gradle.kts"
+          echo "APP_VERSION=0.05.68" >> "$GITHUB_ENV"
+          echo "SOURCE_VERSION=0.05.68" >> "$GITHUB_ENV"
+          echo "GENERATED_068_SOURCE=true" >> "$GITHUB_ENV"
+          {
+            echo "## Prepared SmartphoneAdvisor 0.05.68"
+            echo ""
+            echo "- Pass exact-variant SoC/CPU/GPU/RAM/storage/cooling facts into diagnosis explanations."
+            echo "- Missing SoC/GPU facts are shown as unverified, not as poor performance."
+            echo "- Merge compute facts without erasing existing verified fields."
+            echo "- Add diagnostic and merge regression tests."
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+
       # --------------------------------------------------
       # 6. Python regression tests
       # --------------------------------------------------
@@ -2029,6 +2050,44 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       # --------------------------------------------------
+      # 10.4996. Package validated 0.05.68 source
+      # --------------------------------------------------
+      - name: Package validated 0.05.68 source ZIP
+        if: success() && env.GENERATED_068_SOURCE == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          PACKAGE="$GITHUB_WORKSPACE/SmartphoneAdvisor_0.05.68_source.zip"
+          python3 - <<'PY'
+          import os, zipfile
+          from pathlib import Path
+          root = Path(os.environ["ANDROID_PROJECT_DIR"])
+          package = Path(os.environ["GITHUB_WORKSPACE"]) / "SmartphoneAdvisor_0.05.68_source.zip"
+          with zipfile.ZipFile(package, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+              for path in sorted(root.rglob("*")):
+                  if not path.is_file():
+                      continue
+                  rel = path.relative_to(root)
+                  if any(part in {".git", ".gradle", "build", "__pycache__"} for part in rel.parts) or path.suffix == ".pyc":
+                      continue
+                  archive.write(path, rel.as_posix())
+          with zipfile.ZipFile(package) as archive:
+              bad = archive.testzip()
+              if bad:
+                  raise SystemExit(f"ZIP integrity failure: {bad}")
+          PY
+          ZIP_SHA256="$(sha256sum "$PACKAGE" | awk '{print $1}')"
+          echo "SOURCE_ZIP=$PACKAGE" >> "$GITHUB_ENV"
+          echo "SOURCE_ZIP_SHA256=$ZIP_SHA256" >> "$GITHUB_ENV"
+          {
+            echo "## Validated 0.05.68 source archive prepared"
+            echo ""
+            echo "- File: SmartphoneAdvisor_0.05.68_source.zip"
+            echo "- SHA-256: $ZIP_SHA256"
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # --------------------------------------------------
       # 10.5. Persist the validated versioned source archive
       # --------------------------------------------------
       - name: Commit validated source ZIP
@@ -2114,6 +2173,18 @@ jobs:
           path: ${{ env.SOURCE_ZIP }}
           if-no-files-found: error
           retention-days: 14
+
+      # --------------------------------------------------
+      # 10.75. Upload validated 0.05.68 source ZIP
+      # --------------------------------------------------
+      - name: Upload validated 0.05.68 source ZIP
+        if: success() && env.GENERATED_068_SOURCE == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: SmartphoneAdvisor-source-0.05.68
+          path: ${{ env.SOURCE_ZIP }}
+          if-no-files-found: error
+          retention-days: 30
 
       # --------------------------------------------------
       # 11. Upload APK
