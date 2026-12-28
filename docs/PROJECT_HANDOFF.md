@@ -351,3 +351,22 @@
 2. 0.05.70 RAMパッチを再生成し、エンコードの完全性テストを追加してCIを再実行。
 3. 耐久データの型/出典/条件を定義し、DB・SeedData・UI・回帰テストへ段階的に反映。
 4. 実機テストは全機種データの網羅後まで保留。
+
+## 2026-12-29 追加進捗：0.05.69耐久カタログ欠損監査
+- CI成功基準の0.05.69 source artifact（run #272 / artifact 18039142354）をGitHubから取得し、内包source ZIPを展開して監査。
+- phones.json: 210モデル / 341バリアント。releaseYear 2024～2026は199モデル（2026:67、2025:68、2024:64）。
+- phones.json自体にはIP等級、MIL項目、独自落下、水中撮影、洗浄/除菌などの耐久詳細フィールドが存在しない。
+- PhoneModels.ktには waterproof の単一SupportStatusのみ。IP等級や試験条件・出典は保持できない。
+- CatalogExpansion.ktは200 Record。phones.jsonとのモデル名完全一致は199。waterproof状態はSUPPORTED 78、明示UNKNOWN 2、引数省略によるデフォルトUNKNOWN 120。UNKNOWN合計122/200。SUPPORTEDは具体的IP等級の証拠ではない。
+- 詳細監査：docs/DURABILITY_CATALOG_GAP_AUDIT_0.05.69_2026-12-29.md。
+- 追加の公式情報：docs/DURABILITY_OFFICIAL_SOURCES_ADDENDUM_2026-12-29.md。Pixel 11、Galaxy S26/Z Fold8系、Xperia 1 VIII、Xiaomi 17 Ultra、REDMAGIC 11 Pro、Motorola Signatureを確認。
+- Galaxy Z Fold/FlipのIP48はSシリーズIP68と同一の防塵性能ではない。REDMAGIC 11 ProはIPX8＋独自防塵設計でIP6X表記なし。Xiaomi 17 UltraのIP68ラボ条件は淡水6m/30分だが、水中撮影保証とは異なる。
+- 耐久詳細のアプリ収録率は0/210モデル（phones.jsonに専用フィールドなし）。既存waterproof単一フラグだけでは比較要件を満たさない。
+- 0.05.69 source ZIPは最後のCI成功基準であり、現在のmainにある0.05.70準備内容を含むものではない。0.05.70は引き続き未検証。
+
+### 次工程（継続）
+1. 2024～2026年199モデルのIP等級をメーカー公式一次情報で全件照合し、型番差を監査。
+2. MIL規格項目・独自落下・水中撮影・洗浄/除菌・端子キャップ・経年劣化を別項目で調査。
+3. 耐久データ構造、Room migration、SeedData、詳細/比較UI、回帰テストを設計・実装。
+4. 0.05.70 RAMパッチは破損Base64の原因を直し、パッチ原本の再生成とデコード/展開テストを先に行う。
+5. 全機種データ網羅までは実機テスト保留。
