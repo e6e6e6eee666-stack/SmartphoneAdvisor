@@ -12,7 +12,7 @@ def replace_between(path, start_anchor, end_anchor, new):
     if s.count(start_anchor)!=1: raise SystemExit(f'{path}: start anchor count {s.count(start_anchor)}')
     start=s.index(start_anchor)
     if end_anchor == "REGEX_MUST_HAVE_FEATURES":
-        match=re.search(r"\\n\\s*if\\s*\\(\\s*r\\.mustHaveFeatures\\.isNotEmpty\\(\\)\\s*\\)\\s*\\{",s[start:])
+        match=re.search(r"\n\s*if\s*\(\s*r\.mustHaveFeatures\.isNotEmpty\(\)\s*\)\s*\{",s[start:])
         if not match: raise SystemExit(f'{path}: mustHaveFeatures block not found')
         end=start+match.start()
     else:
