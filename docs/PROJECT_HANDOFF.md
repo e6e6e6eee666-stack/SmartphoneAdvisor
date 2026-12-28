@@ -284,3 +284,14 @@
 5. Expand official technical specifications variant-by-variant, keeping physical RAM separate from virtual RAM and confirmed values separate from estimates.
 6. Add controlled app-launch, app-retention, touch-latency and sustained-thermal measurements only when a source reports sufficient conditions; otherwise mark the evidence gap.
 7. Keep physical-device testing paused until the user explicitly resumes it.
+
+
+### 2026-12-28 source-artifact audit result (0.05.69)
+- Downloaded and inspected the actual source artifact from run `52267723012`, not only repository notes.
+- Added detailed audit: `docs/PERFORMANCE_DATA_AUDIT_0.05.69_2026-12-28.md`.
+- Recounted bundled `phones.json`: 210 models / 341 variants; 50 variants have `ramGb=null`. Its `generatedFrom` still says 0.05.58, so treat these as bundled-asset counts, not a guarantee of the complete runtime DB.
+- `seedVerifiedComputeSpecs` has 11 exact variant facts (Pixel 11×2, Galaxy S26×2, arrows Alpha2×2, Xperia 1 VIII×4, nubia Z80 Ultra×1): 11/341 = 3.2% simple variant coverage. Many fields within these rows remain null.
+- `SeedData.kt` has 37 `PerformanceMeasurementEntity` records: REDMAGIC 12 Pro 16GB/512GB 16 rows, OPPO Find X10 12GB/512GB 21 rows. Only 2 exact variants have performance measurement records (2/341 = 0.6%). Measurements are variant-specific; do not spread them to other memory/storage variants.
+- Verified app-side connection: `MainActivity.kt` loads `getPerformanceMeasurementsForDevices(comparisonIds)` and renders measurement keys/rows. Thus the existing 37 records are not just dead seed data; they are read for comparison. Coverage remains very sparse.
+- Additional candidate evidence found in a 2026-12-07 Pixel 11 / Galaxy S26 hands-on comparison: AnTuTu 11, 3DMark 20-loop, Genshin ~15 min and post-play surface temperature. Exact review-unit RAM/storage variant is not explicit, so no DB row has been created. Source: https://chibimegane.jp/pixel11-galaxy-s26-iphone17/
+- Next priority: resolve the 50 physical-RAM gaps; update stale `phones.json.generatedFrom`; expand verified compute facts with per-field provenance; identify exact test-unit variants before importing more benchmark/game results.
