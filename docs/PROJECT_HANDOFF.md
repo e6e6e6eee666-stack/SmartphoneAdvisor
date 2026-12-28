@@ -311,3 +311,19 @@
 - Local verification: Python regression suite 79/79 PASS in eight batches; catalog integrity audit 0 errors / 0 warnings; price-gap CSV/summary and IIJmio audit hashes reconciled. These are local static/Python checks only.
 - GitHub Actions validation is pending: Gradle/APK build, JVM tests, Android API 35 emulator tests, artifact upload and validated ZIP commit must all complete before 0.05.70 is called verified. No physical-device test was run; physical-device testing remains paused.
 - Patch is applied by the main-branch workflow only when its selected base is 0.05.69; it then creates and commits 0.05.70 after all CI stages succeed.
+
+
+## 2026-12-29: durability / water / dust / drop-resistance data scope added
+- User requested detailed water/dust protection and distinctive durability capabilities, explicitly including arrows Alpha2 underwater photography and drop-height claims, plus equivalent features across other models.
+- Added research/data requirements document: `docs/DURABILITY_WATER_DUST_SPEC_2026-12-29.md` (commit `4fe776eba957ac3ad1a2f339d345b62dc2583a10`).
+- This is a new data-coverage requirement, not yet an app implementation. It defines field-level provenance and separates IPX/IP ratings, test conditions, underwater photography, manufacturer drop tests, MIL-STD test items, cleaning/disinfection, glass protection, connector seals, aging and warranty limitations.
+- Official FCNT verification for arrows Alpha2:
+  - IPX6 / IPX8 / IPX9 water resistance and IP6X dust resistance.
+  - Underwater photography is a separate FCNT-tested capability: freshwater only, normal temperature, within 1m depth and 30 minutes as a usage guide; avoid seawater, pools and dirty rivers. Camera-button operation underwater is explicitly described.
+  - 1.8m concrete drop test relates to screen-break resistance, not a guarantee of zero damage or full device function.
+  - MIL-STD-810H 23 test items; foam hand-soap washing and alcohol disinfection are listed; slot cap must be properly closed; FCNT recommends paid parts replacement every two years to maintain water/dust resistance.
+  - Important distinction: the generic IPX8 test description and underwater camera feature are not the same thing. Do not infer underwater photography from IPX8.
+- Other initial official-source candidate: arrows We3 has IPX6/8/9, IP6X, MIL-STD-810H 23 items and a 1.5m concrete drop test; its exact tested conditions must be retained. Kyocera TORQUE G07 official page publishes detailed MIL-STD-810H 21-item test conditions; confirm domestic model/sales-period eligibility before adding to the target catalogue.
+- Primary sources are linked in the new durability document. Third-party tests and user anecdotes must be separated from manufacturer claims.
+- Implementation status: requirements/audit document only. No DB migration, catalogue backfill or UI implementation has yet been made for this feature.
+- CI correction discovered while checking current project state: 0.05.70 workflow run #278 (ID `52327427093`, commit `800f3e8010be12a1be275ffff4b203810ec95f03`) completed with failure before Python/JVM/Android build. The RAM-backfill preparation step failed with `base64: error: invalid input`; later test/build/artifact steps were skipped. 0.05.70 must not be described as validated or released. Fix the compressed patch/base64 payload before retrying.
