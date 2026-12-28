@@ -6,17 +6,6 @@ def rep(path, old, new):
     p=R/path; s=p.read_text(encoding='utf-8'); n=s.count(old)
     if n!=1: raise SystemExit(f'{path}: expected one anchor, got {n}: {old[:80]!r}')
     p.write_text(s.replace(old,new,1),encoding='utf-8')
-def replace_between(path, start_anchor, end_anchor, new):
-    p=R/path; s=p.read_text(encoding='utf-8')
-    if s.count(start_anchor)!=1: raise SystemExit(f'{path}: start anchor count {s.count(start_anchor)}')
-    start=s.index(start_anchor)
-    if end_anchor == "REGEX_MUST_HAVE_FEATURES":
-        pos=s.index("mustHaveFeatures",start)
-        end=s.rfind("\n",0,pos)+1
-    else:
-        end=s.index(end_anchor,start)
-    p.write_text(s[:start]+new+s[end:],encoding='utf-8')
-
 rep(Path('app/src/main/java/jp/smartphoneadvisor/app/domain/SinglePhoneDiagnosticEngine.kt'),
 '''        if (r.mustHaveOsaifuKeitai) reasons += "おサイフケータイ対応を必須条件にしました"''',
 '''        c.computeSocName?.takeIf { it.isNotBlank() }?.let { reasons += "搭載SoC：$it（機種バリエーションに紐づく確認済み情報）" }
@@ -32,23 +21,6 @@ rep(Path('app/src/main/java/jp/smartphoneadvisor/app/domain/SinglePhoneDiagnosti
             }
         }
         if (r.mustHaveOsaifuKeitai) reasons += "おサイフケータイ対応を必須条件にしました"''')
-
-replace_between(Path('app/src/main/java/jp/smartphoneadvisor/app/domain/RecommendationEngine.kt'),
-'''        c.computeSocName?.takeIf { it.isNotBlank() }''',
-"REGEX_MUST_HAVE_FEATURES",
-'''        c.computeSocName?.takeIf { it.isNotBlank() }?.let { add("搭載SoC：" + it + "（機種バリエーションに紐づく確認済み情報）") }
-        if (r.primaryUse == PrimaryUse.GAMING) {
-            val computeDetails = buildList {
-                c.computeCpuCoreConfiguration?.takeIf { it.isNotBlank() }?.let { add("CPU構成：" + it) }
-                c.computeCpuMaxClockMhz?.let { add("CPU最大クロック：" + String.format("%.2f", it / 1000.0) + "GHz") }
-                c.computeGpuName?.takeIf { it.isNotBlank() }?.let { add("GPU：" + it) }
-                c.computeRamType?.takeIf { it.isNotBlank() }?.let { add("物理RAM規格：" + it) }
-                c.computeStorageType?.takeIf { it.isNotBlank() }?.let { add("ストレージ規格：" + it) }
-                c.computeCoolingSystem?.takeIf { it.isNotBlank() }?.let { add("冷却機構：" + it) }
-            }.joinToString(" / ")
-            if (computeDetails.isNotBlank()) add("ゲーム向け処理性能の構成：" + computeDetails)
-        }
-''')
 
 rep(Path('app/src/test/java/jp/smartphoneadvisor/app/domain/SinglePhoneDiagnosticEngineTest.kt'),
 '''    @Test
