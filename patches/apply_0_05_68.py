@@ -134,6 +134,10 @@ class ComputeSpecsMergeTest {
     }
 }
 """,encoding="utf-8")
+rep(Path("tools/test_performance_data_schema_0_05_52.py"),"""assert 'versionCode = 209' in gradle and 'versionName = "0.05.67"' in gradle""","""# Historical schema test: version is validated by the current-version guard, not pinned here.""")
+rep(Path("tools/test_xiaomi_doogee_catalog_0_05_53.py"),"""assert 'versionCode = 209' in build and 'versionName = "0.05.67"' in build""","""# Historical catalog regression: intentionally independent of the current app version.""")
+rep(Path("tools/test_comparison_performance_measurements_0_05_62.py"),"""assert 'versionName = "0.05.67"' in gradle and "versionCode = 209" in gradle""","""# Historical comparison regression: intentionally independent of the current app version.""")
+rep(Path("tools/test_oppo_find_x10_measurements_and_amazon_0_05_63.py"),"""assert 'versionName = "0.05.67"' in gradle and "versionCode = 209" in gradle""","""# Historical OPPO regression: intentionally independent of the current app version.""")
 rep(Path("app/build.gradle.kts"),"versionCode = 209","versionCode = 210")
 rep(Path("app/build.gradle.kts"),'versionName = "0.05.67"','versionName = "0.05.68"')
 (R/"WORK_LOG_0.05.68.md").write_text("""# SmartphoneAdvisor 0.05.68
