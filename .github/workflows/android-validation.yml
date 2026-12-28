@@ -1448,7 +1448,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 patches/apply_0_05_67_compute_specs_ui_v3.py "$ANDROID_PROJECT_DIR"
+          python3 patches/apply_0_05_67_compute_specs_ui_v4.py "$ANDROID_PROJECT_DIR"
           grep -q 'versionName = "0.05.67"' "$ANDROID_PROJECT_DIR/app/build.gradle.kts"
           echo "APP_VERSION=0.05.67" >> "$GITHUB_ENV"
           echo "SOURCE_VERSION=0.05.67" >> "$GITHUB_ENV"
