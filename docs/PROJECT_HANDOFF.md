@@ -327,3 +327,27 @@
 - Primary sources are linked in the new durability document. Third-party tests and user anecdotes must be separated from manufacturer claims.
 - Implementation status: requirements/audit document only. No DB migration, catalogue backfill or UI implementation has yet been made for this feature.
 - CI correction discovered while checking current project state: 0.05.70 workflow run #278 (ID `52327427093`, commit `800f3e8010be12a1be275ffff4b203810ec95f03`) completed with failure before Python/JVM/Android build. The RAM-backfill preparation step failed with `base64: error: invalid input`; later test/build/artifact steps were skipped. 0.05.70 must not be described as validated or released. Fix the compressed patch/base64 payload before retrying.
+
+
+## 2026-12-29 追記：耐久データ調査・0.05.70 CI障害
+
+### 耐久・防水防塵
+- 仕様定義：docs/DURABILITY_WATER_DUST_SPEC_2026-12-29.md。
+- 公式根拠を確認した機種別監査：docs/DURABILITY_EVIDENCE_AUDIT_2026-12-29.md。
+- FCNT arrows Alpha2：IP6X、IPX6/8/9、水中撮影（淡水・常温・水深1m以内・30分以内）、1.8mコンクリート落下（画面破損耐性の試験）、MIL-STD-810H 23項目。IPX8の一般試験条件（水深1.5m/約30分）と水中撮影の使用目安を分離。
+- 京セラ TORQUE G07：IP6X、IPX5/8/9、MIL-STD-810H 21項目＋独自16項目＝37項目。水深約5m/約60分のIPX8試験、海水・泥水・落下×防水・2.2m落下等の独自試験条件を一次情報で確認。
+- nubia S2 Lite：IP6X、IPX5/8/9、MIL-STD-810H準拠を日本向け公式発表で確認。個別Method/Procedure・項目数は未確認。
+- 上記は3機種の調査途中結果であり、全カタログ収集やアプリ実装の完了を意味しない。
+
+### 0.05.70 CI障害の再確認
+- Run #278 / 52327427093（commit 800f3e8010be12a1be275ffff4b203810ec95f03）はRAM backfill準備工程で失敗。
+- workflow実行ログで base64: error: invalid input と gzip: stdin: invalid compressed data を再確認。Python回帰・Gradle/JVM・Android emulatorは未実行。
+- 対象ファイル patches/apply_0_05_70_ram_backfill.py.gz.b64 は取得内容の長さが6,703文字で、末尾パディングと整合しないBase64形式。現行パッチはそのまま再実行しない。
+- 0.05.70は未検証。0.05.69を最後のCI成功基準として保持。修復にはパッチ原本の再生成/再エンコードと、デコード→gzip展開→Python構文検査を先行させる。
+- Run #278: https://github.com/e6e6e6eee666-stack/SmartphoneAdvisor/actions/runs/52327427093
+
+### 次工程
+1. 耐久データの全カタログ欠損監査とメーカー別一次情報照合を継続。
+2. 0.05.70 RAMパッチを再生成し、エンコードの完全性テストを追加してCIを再実行。
+3. 耐久データの型/出典/条件を定義し、DB・SeedData・UI・回帰テストへ段階的に反映。
+4. 実機テストは全機種データの網羅後まで保留。
