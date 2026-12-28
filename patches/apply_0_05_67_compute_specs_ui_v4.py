@@ -231,7 +231,7 @@ addition = '''            val pixelVariantCursor = database.openHelper.readableD
 '''
 method = rep(method, anchor, addition + anchor, "DAO compute mapping runtime assertions")
 runtime = runtime[:method_start] + method + runtime[method_end:]
-runtime = runtime.replace("            assertNotNull(detail)\\n", "            assertTrue(detail != null)\\n")
+runtime = runtime.replace("assertNotNull(detail)", "assertTrue(detail != null)")
 runtime_path.write_text(runtime, encoding="utf-8")
 
 (root / "WORK_LOG_0.05.67.md").write_text(
