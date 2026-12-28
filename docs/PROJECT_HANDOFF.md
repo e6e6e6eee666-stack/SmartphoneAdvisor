@@ -246,3 +246,12 @@
 - Battery runtime research is still not imported into a protocol-aware dedicated table or user-facing hours display.
 - New audit: `docs/TECHNICAL_SPEC_COVERAGE_AUDIT_0.05.65.md` (commit `400d33a11b2901691841c1aab9b1cd386910b4df`). It records the exact counts, evidence boundaries and priorities.
 - Current position: 0.05.65 build and automated tests verified; technical catalog completeness remains insufficient. Next work is variant-level coverage inventory, official Japanese specification backfill, AVAILABLE sales-price reconciliation, and measured-data UI integration. Do not label the catalog complete based on CI success.
+
+
+### Audit correction — performance-measurement UI integration (2026-12-28)
+
+- The 0.05.65 coverage audit initially stated that performance-measurement DAO data was not connected to the app layer. That statement was incorrect and has been corrected in `docs/TECHNICAL_SPEC_COVERAGE_AUDIT_0.05.65.md`.
+- Verified implementation: `MainActivity.kt` loads `getPerformanceMeasurementsForDevices(comparisonIds)` when the comparison screen is active. The comparison composable constructs metric rows aligned by test type/name/version/score type/unit/normalized conditions. This integration already exists.
+- Actual limitation: only two exact variants currently have measurement rows (REDMAGIC 12 Pro 16GB/512GB and OPPO Find X10 12GB/512GB); other selected variants therefore show `未測定` for those tests.
+- Separate confirmed gap: `compute_specs` is persisted but not joined by `getComparisonItems` or `getDeviceDetail`; `getComputeSpecs` has no app-layer caller. SoC/CPU/GPU/RAM-type/storage-type data is not yet visible in detail/comparison UI.
+- Method correction: inspect both DAO declarations and their call sites in MainActivity/composables before making any claim about whether data is wired to the UI.
