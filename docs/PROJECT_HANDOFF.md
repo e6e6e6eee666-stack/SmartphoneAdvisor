@@ -399,3 +399,17 @@
 - 注意: これらの仕様台帳は根拠整理であり、まだphones.json/Room/UIへ投入していない。型番・販売地域・容量構成を照合してからスキーマ設計と実装を行う。
 - 次工程: 199対象モデルの型番/容量/販売経路を確定し、P0公式仕様を全件収集。並行してP1実測レビュー台帳（AnTuTu/Geekbench/3DMark/FPS/温度/消費電力/タッチ/アプリ保持）を作る。物理実機テストは保留。
 - 0.05.70のbase64 decode失敗は未修正・未検証のまま。0.05.69を最後のCI成功版として扱う。
+
+
+## 全領域公式仕様収集・第2バッチ（2026-12-29追記）
+- 第2バッチ台帳: `docs/OFFICIAL_SPEC_CAPTURE_BATCH_02_2026-12-29.md`（commit cbf6ebc21c8406a95eef1f554e8bd0e92cc5b4db）。
+- 対象: REDMAGIC 12 Pro日本版、OPPO Reno16 5G、motorola edge 70 fusion、arrows Alpha2（au Flex Style）、AQUOS R11、Xiaomi 18 Pro。
+- REDMAGIC 12 Pro: 日本版発表2026-12-11、先行予約12/18～12/25、正式販売開始12/25。通常価格（割引前）179,800円/199,800円/234,800円、構成12+256/16+512/16+1TB。11 Proとは別モデルとして扱う。公式仕様ページでSnapdragon 8 Elite Extreme Gen 6、AquaCore 3.0、8,400mAh、185Hz/瞬時タッチ5000Hz、IP68/IP69、eSIM非対応等を記録。
+- OPPO Reno16 5G: 国内発売2026-08-17から順次。Snapdragon 7 Gen 4、12/256GB、6,700mAh、80W SUPERVOOC、IPX8/IPX9/IPX9K/IP6X等を記録。価格/チャネル別仕様は別途照合。
+- motorola edge 70 fusion: 公式ストア表示79,800円（税込）、Snapdragon 7s Gen 3、12/256GB、6.78型144Hz、7,000mAh/68W、IP68/IP69、MIL-STD-810H、おサイフケータイ等を記録。
+- arrows Alpha2: FCNT公式でau Flex Style発売2026-08-27、8/256と12/512、Dimensity 8350 Extreme、最大2TB microSD、5,370mAh、IP6X/IPX6/8/9、MIL23項目、淡水水中撮影、1.8m画面落下試験等を記録。仮想RAMは物理RAMと分離。
+- AQUOS R11: Snapdragon 8s Gen 4、12GB LPDDR5X、256/512GB UFS4.1、5,100mAh/36W、Wi-Fi7、Bluetooth6.0、OS最大3回/セキュリティ5年等を記録。画面/カメラは未確認。
+- Xiaomi 18 Pro: Xiaomi Japan公式仕様ページでSnapdragon 8 Elite Gen 6、12/256・512GB、6.4型LTPO 120Hz、背面2.7型、6,000mAh/90W、2億画素メイン+2億画素望遠等を記録。ただし日本語仕様ページの存在だけでは国内発売/販売済みと断定しない。
+- 第1バッチ台帳: `docs/OFFICIAL_SPEC_CAPTURE_BATCH_01_2026-12-29.md`。初回6機種（Pixel 11、Galaxy S26、Xperia 1 VIII、REDMAGIC 11 Pro、motorola signature、AQUOS sense11）。
+- 第1・第2バッチは仕様の一部を一次情報から収集したもので、対象機種の全項目収集完了やJSON/Room/UI反映を意味しない。
+- 次工程: 199対象モデルの国内型番/容量/販路監査を継続し、公式仕様の未取得項目を埋める。実測レビュー台帳も別途作成。特にREDMAGIC 12 Pro等ゲーム端末はFPS/持続性能/温度/電力/タッチ応答を同条件で比較する。
