@@ -413,3 +413,15 @@
 - 第1バッチ台帳: `docs/OFFICIAL_SPEC_CAPTURE_BATCH_01_2026-12-29.md`。初回6機種（Pixel 11、Galaxy S26、Xperia 1 VIII、REDMAGIC 11 Pro、motorola signature、AQUOS sense11）。
 - 第1・第2バッチは仕様の一部を一次情報から収集したもので、対象機種の全項目収集完了やJSON/Room/UI反映を意味しない。
 - 次工程: 199対象モデルの国内型番/容量/販路監査を継続し、公式仕様の未取得項目を埋める。実測レビュー台帳も別途作成。特にREDMAGIC 12 Pro等ゲーム端末はFPS/持続性能/温度/電力/タッチ応答を同条件で比較する。
+
+
+## 全領域公式仕様収集・第3バッチ（2026-12-29追記）
+- 第3バッチ台帳: `docs/OFFICIAL_SPEC_CAPTURE_BATCH_03_2026-12-29.md`（commit `cfac8c1809bd4d1bc4f2f38227b9274e08a6231b`）。作成後にGitHubから再取得し、保存を確認。
+- 対象: Xiaomi 18 Pro Max、Sony Xperia 10 VIII、Samsung Galaxy A57 5G、nubia Z80 Ultra、DOOGEE S200。
+- 国内販売確認: Xiaomi 18 Pro Max（2026-11-27発売、12+256GB 239,800円 / 12+512GB 259,800円）、Xperia 10 VIII（2026年9月中旬以降発売予定として国内発表、SIMフリー/docomo/au/SoftBank購入導線）、Galaxy A57 5G（SIMフリー2026-04-23発売、公式ページ表示8+128GB 79,800円）。
+- nubia Z80 Ultra: 日本公式ストアで16+512GB 139,800円表示。ただし調査時点で在庫なし。価格と在庫状態を別管理する。
+- DOOGEE S200: DOOGEEグローバル公式ページと日本の楽天「doogee ストア」販売ページを確認。ただし国内向けSKU/技適/保証主体/国内対応バンドの一次根拠が不足し、国内正規販売モデルとしての確定は保留。グローバル公式ページ内でもAndroid 16/Android 14、拡張RAM36GB/20GBの記載矛盾があり、値を確定登録しない。
+- 第3バッチは一部仕様・販路確認にとどまり、全項目収集完了ではない。phones.json/Room/SeedData/UI/診断ロジックへの実装も未実施。
+- 公式根拠URLは第3バッチ台帳内に機種ごとに記録。主要一次情報: Xiaomi Japan仕様/販売ページと国内発表資料、Sony公式発表/仕様、Samsung Japan発売資料/購入ページ、nubia日本公式ストア、DOOGEE公式グローバルストア。DOOGEE楽天ページは販売者情報の参考に限定。
+- 次工程: DOOGEE日本向け技適/保証/販路確認、Galaxy A57とXperia 10 VIIIの未取得仕様、nubia Z80 Ultraの国内通信/FeliCa/更新保証、Xiaomi 18 Pro MaxのSoC/通信/カメラ詳細を埋める。続けて199対象モデルのP0基本仕様とP1実測値を機種別に照合する。
+- 0.05.70 RAMパッチのBase64破損は未修正・未検証。0.05.69を最後のCI成功版として維持。実機テストは全機種データ網羅まで保留。
