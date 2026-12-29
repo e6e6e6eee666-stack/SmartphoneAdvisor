@@ -387,3 +387,15 @@
 - GitHub mainのルートには版付きソースZIPが0.05.69まで存在。app/src/main/assets/phones.jsonはmain直下ソースではなくZIP内にあるため、GitHub上の同パス404はファイル消失を意味しない。
 - 以降の優先工程: 0.05.69全対象モデルの全領域カバレッジ監査 → P0仕様の出典付き補完 → P1実測の条件別収集 → スキーマ/Room/seed/UI/診断ロジックへの反映 → 回帰検証。実機テストはユーザー指示どおり保留。
 - データ収集完了と呼ぶ条件は新規基準書の「完了条件」を満たすこと。件数だけで完了扱いしない。
+
+
+## 全領域データ収集の進捗（2026-12-29追記）
+- ユーザー方針: 防水・防塵に限定せず、全領域（基本性能、画面、電池、カメラ、通信、日本機能、ゲーム実測、日常動作、熱/電力、OS更新、耐久、音響/操作）を収集する。
+- 0.05.69成功artifact（run #272、artifact ID 18039142354）を再取得し、内包source ZIPの `phones.json` を直接解析。
+- 実測カバレッジ: 210モデル / 341 variants / 648 sales listings / 335 price options / 120 auditFindings。対象2024～2026は199モデル。
+- 341 variantsのうちstorageGb 341件、ramGb 291件。販売情報は341 variantsすべてにsales配列あり。詳細SoC/CPU/GPU/画面/電池/カメラ/通信/ベンチマーク/FPS/温度/OS保証等の専用フィールドはphones.jsonに存在しない。
+- 全領域カバレッジ監査: `docs/FULL_CATALOG_COVERAGE_AUDIT_0.05.69_2026-12-29.md`（commit 759ea3d0c4dd4cf75302f8a55a4c15c2bbde1597）。
+- 公式仕様初回収集台帳: `docs/OFFICIAL_SPEC_CAPTURE_BATCH_01_2026-12-29.md`（commit bb60e83d10539e55085dd1b583904438a3909e03）。対象: Pixel 11、Galaxy S26、Xperia 1 VIII、REDMAGIC 11 Pro、motorola signature、AQUOS sense11。記載項目のみ公式ページで確認した段階。各機種の完全収集ではない。
+- 注意: これらの仕様台帳は根拠整理であり、まだphones.json/Room/UIへ投入していない。型番・販売地域・容量構成を照合してからスキーマ設計と実装を行う。
+- 次工程: 199対象モデルの型番/容量/販売経路を確定し、P0公式仕様を全件収集。並行してP1実測レビュー台帳（AnTuTu/Geekbench/3DMark/FPS/温度/消費電力/タッチ/アプリ保持）を作る。物理実機テストは保留。
+- 0.05.70のbase64 decode失敗は未修正・未検証のまま。0.05.69を最後のCI成功版として扱う。
