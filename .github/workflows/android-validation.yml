@@ -1511,7 +1511,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          base64 -d patches/apply_0_05_70_ram_backfill.py.gz.b64 | gzip -d > patches/apply_0_05_70_ram_backfill.py
+          python3 tools/repair_0_05_70_ram_patch_encoding.py
           python3 patches/apply_0_05_70_ram_backfill.py "$ANDROID_PROJECT_DIR"
           grep -q 'versionName = "0.05.70"' "$ANDROID_PROJECT_DIR/app/build.gradle.kts"
           echo "APP_VERSION=0.05.70" >> "$GITHUB_ENV"
