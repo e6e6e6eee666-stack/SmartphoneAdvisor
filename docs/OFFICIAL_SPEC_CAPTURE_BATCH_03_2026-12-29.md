@@ -74,3 +74,51 @@
 - 国内マーケットプレイス流通は確認できたが、国内正規仕様/技適/保証が未確定: DOOGEE S200。
 - 5機種とも完全な仕様収集完了ではない。確認できたフィールドのみを記録し、未確認項目は追加調査対象とする。
 - この台帳は根拠整理のみ。phones.json、Room、SeedData、UI、診断ロジックへの実装は未実施。
+
+
+## 2026-12-31 公式ページ再照合・追加確認（第3バッチ補足）
+### Xiaomi 18 Pro Max（日本公式仕様ページ再確認）
+- SoC: Snapdragon 8 Elite Extreme Gen 6、2nm、2×Prime最大5GHz + 6×Performance、Adreno GPU。
+- カメラ: 2億画素メイン Light Fusion 960L 1/1.28型 F1.67 OIS、2億画素望遠 Samsung HP5 1/1.56型 F2.4 OIS、5000万画素超広角 OV51D 1/2.87型 F2.4、前面5000万画素 OV51D AF F2.2。
+- 電池/充電: 7050mAh typ、100W HyperChargeワイヤレス対応。公式ページにQC/PD互換規格記載あり。最大有線W数は今回確認したページ抜粋では未確定。
+- 国内SIM構成候補: nanoSIM+nanoSIM / nanoSIM+eSIM / eSIM+eSIM。ただしSIM構成の提供状況は地域差注記あり。日本版SKUでの全組合せを別途確認。
+- おサイフケータイ対応。IP68試験条件は水深6mまでの静止真水・最大30分・水と本体の温度差5℃以下。保証対象・実使用保証ではない旨も明記。
+- 公式仕様ページ: https://www.mi.com/jp/product/xiaomi-18-pro-max/specs/
+- 重要: 前回台帳の「SoC正式型番・カメラ詳細・IP条件未確認」は本追補により一部解消。通信バンド、OS更新保証、国内SKU別SIM構成、実測は引き続き未確認。
+
+### Xperia 10 VIII（日本公式仕様/通信ページ再確認）
+- 仕様ページ: 6.1型OLED FHD+ 60/120Hz、72×153×8.3mm、168g、5000mAh、8GB物理RAM+最大6GB仮想RAM、128GB、microSDXC最大2TB、Snapdragon 6 Gen 3。
+- カメラ: 超広角16mm 約13MP有効/約12MP記録 F2.4・1/3型、広角24mm 約50MP有効/約12MP記録 F1.9・1/1.56型、48mm光学2倍相当 約12MP F1.9、前面約8MP F2.0。
+- 国内SIMフリー通信仕様ページ: nanoSIM+eSIM、DSDS/DSDV。5G n1/n3/n28/n77/n78/n79、LTE B1/B3/B4/B5/B8/B12/B18/B19/B21/B28/B38/B39/B41/B42。au Starlink Direct対応注記あり。
+- 更新保証: 最大4回OSアップデート、最長6年間セキュリティ。ただし購入時期による残存回数/期間差の注意あり。
+- 公式仕様: https://exclusive-origin.sony.jp/xperia/products/xperia10m8/spec.html
+- 国内SIMフリー通信仕様: https://exclusive-origin.sony.jp/xperia/spec/simfree.html
+- 国内発表: https://www.sony.co.jp/news-release/202608/26-028/
+- 重要: バンド・SIM構成はSIMフリー仕様ページに基づく。キャリア版にそのまま転用しない。
+
+### Galaxy A57 5G（日本公式ページ再確認）
+- 国内SIMフリー型番: SM-A576QDBASJP（オーサムネイビー128GB製品ページ）。
+- 国内発売: 2026-04-23。Samsungオンラインショップ価格79,800円（税込、2026-04-23時点）。他販売店価格は異なる旨の注記あり。
+- 公式製品ページ: 約6.7型、約6.9mm、5000mAh、IP68、最大6回OSアップデート/6年間セキュリティアップデート、LPDDR5X、大型ベイパーチャンバー。
+- 公式製品ページのプロセッサは「オクタコア」とだけ記載され、SoC型番・クロック・GPUは今回取得できた日本向けページ抜粋では確定しない。海外版SoC情報を流用しない。
+- 公式販売: https://www.samsung.com/jp/smartphones/galaxy-a/galaxy-a57-5g-awesome-navy-128gb-sm-a576qdbasjp/
+- 国内発表/価格: https://news.samsung.com/jp/galaxy-a57-onsale
+- 重要: 79,800円は確認日付きのSamsungオンラインショップ価格であり、全販路共通価格ではない。
+
+### nubia Z80 Ultra（日本公式販売・仕様再確認）
+- 日本公式販売ページ: 16GB+512GB、139,800円（税込）、調査時点在庫なし、12か月メーカー保証、国内モデルのみ国内アフターサービス対象と明記。
+- 日本公式ページ記載: Snapdragon 8 Elite Gen 5、LPDDR5X、UFS4.1、6.85型OLED 2688×1216/144Hz、7200mAh、最大80W有線/無線、50MPメイン+50MP超広角+64MP望遠、IP68/IP69、nanoSIM×2、Wi-Fi 7相当(802.11be)、BT6.0、USB-C 3.2 Gen1。
+- 公式詳細ページの通信バンドはNR n41/n77/n78/n1/n3/n5/n8/n28/n2/n12/n7/n40/n66/n38/n20/n26/n71/n80/n81/n83AB/n84/n89と記載。日本国内キャリア利用可否は各社周波数・VoLTE等との照合が別途必要。
+- 国内公式ストア商品: https://jp.nubia.com/products/nubia-z80-ultra
+- 詳細仕様: https://jp.nubia.com/pages/nubia-z80-ultra
+- 重要: NFC/eSE記載だけではFeliCa/おサイフケータイ対応と判定しない。国内版おサイフケータイは未確認。商品ページの16GB+512GBと詳細ページのグローバル複数容量を混同しない。
+
+### DOOGEE S200（同一商品ページ内の仕様矛盾を再確認）
+- DOOGEE Outdoorの販売ページ上部ではAndroid 16、48GB total RAM（12GB物理+36GB extended）と表示する一方、同一ページ内のProduct SpecificationsではAndroid 14、32GB total RAM（12GB+最大20GB extended）と表示。
+- 別のDOOGEE公式商品ページではAndroid 16構成、12GB physical + 最大36GB storage-backed extended RAM、256GB storageと記載。
+- したがって「S200」という商品名だけではRAM拡張量/出荷OSを一意に確定できない。販売SKU、製造ロット、販売時期、ファームウェア、ページ更新履歴を特定できるまで確定値として登録しない。
+- 物理RAMは12GBと公式ページ内に明記されるが、SKU単位の一次資料を確保するまでは国内カタログへの採用保留。
+- 公式ページ: https://outdoor.doogee.com/collections/s-series/products/s200-rugged-phone
+- 別公式ページ: https://outdoor.doogee.com/products/s200-rugged-phone
+- 国内正規販売・技適・国内保証・国内バンド適合は未確認のまま。
+
