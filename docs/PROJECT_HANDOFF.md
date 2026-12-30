@@ -439,3 +439,18 @@
 - これらの再照合は台帳更新のみ。phones.json/Room/SeedData/UI/診断ロジックには未反映。全対象機種のデータ収集完了ではない。
 - 現在の基準版は引き続き0.05.69（最後のCI成功）。0.05.70のBase64破損・CI失敗は未修正/未検証。実機テストはデータ網羅まで保留。
 - 次工程: 199対象モデルの国内型番/容量/販路同定を続け、P0全項目の公式根拠を収集。並行してメーカー公式同士の矛盾、通信バンド/FeliCa/更新保証、価格の販路別状態を精査。次にP1実測データを条件別に収集し、構造化データと回帰テストへ進める。
+
+
+## 2026-12-31 全領域公式仕様収集・第4バッチ
+- 第4バッチ台帳: `docs/OFFICIAL_SPEC_CAPTURE_BATCH_04_2026-12-31.md`（commit `2bd8e8adb945764268b1a2ca662aea8e73a30afb`）。作成後GitHubから再取得し、保存を確認。
+- 対象: OPPO Find X10 Pro Max、OPPO Find X9、arrows Alpha2 F-51G（ドコモ）、arrows Alpha（2025 au +1 collection）、motorola edge 60、motorola razr 60、motorola razr 60 ultra。
+- OPPO Find X10 Pro Max: OPPO Japan公式で2026-12-17より順次販売、Dimensity 9600 Pro、12/512GB、6.8型144Hz、8000mAh、80W有線/50W無線、トリプル2億画素カメラ、IPX8/IPX9/IP6Xを確認。通常価格/国内バンド/更新保証等は未確認。
+- OPPO Find X9: 2025-12-23より順次販売、Dimensity 9500、16/512GB、7025mAh、80W/50W、6.6型120Hz、IPX8/IPX9/IP6X、おサイフケータイ対応を公式発表で確認。キャリア取扱いごとの仕様差あり。
+- arrows Alpha2 F-51G: FCNT公式ドコモ型番別ページでF-51G、Android16、Dimensity 8350 Extreme、12/512・8/256GB、5370mAh、6.4型1200×2670/144Hz、USB3.1/DP1.4、SIM/バンドを確認。au Flex Style版と分離。
+- arrows Alpha（2025）: FCNT公式発表で2025-12-12 au +1 collection販売、Android15、Dimensity8350 Extreme、12/512GB、5000mAh、IPX6/8/9/IP6X/MIL-STD-810Hを確認。Alpha2とは別モデル。
+- motorola edge 60: 日本公式ストアでDimensity7400、8/128GB、5200mAh、6.7型2712×1220/120Hz、国内バンド、FeliCa、およびIP68試験条件（1.5m/30分）とIP6X条件（75μm以下/8時間）を確認。表示価格48,800円には期間限定セール注記があり通常価格としては不採用。
+- motorola razr 60: 日本公式でDimensity7400X、6.9型120Hz/外側3.6型90Hz、12/512GB、4500mAh、IP48を確認。IP6Xと混同しない。
+- motorola razr 60 ultra: Snapdragon8 Elite、7.0型165Hz/外側4.0型165Hz、16/512GB、4700mAh、IP48を確認。
+- 第4バッチは公式ページで確認できた範囲の記録であり、未確認項目は各台帳に明記。JSON/Room/Seed/UI/診断ロジック未反映。全199対象モデルの収集完了ではない。
+- 次工程: OPPO/キャリア別SKU価格とバンド、FeliCa/更新保証、motorola各SKUの正式型番/価格/通信/更新保証、折りたたみ耐久実測を追加調査。引き続き他メーカー/全モデルのP0を収集し、出典台帳を拡張。
+- 0.05.70 CI障害は未修正。最後のCI成功版0.05.69を維持。実機テスト保留。
