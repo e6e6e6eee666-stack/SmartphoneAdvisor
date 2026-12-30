@@ -35,7 +35,7 @@ for position in range(len(encoded) + 1):
             source = gzip.decompress(compressed)
             text = source.decode("utf-8")
             ast.parse(text, filename=str(OUTPUT))
-        except (ValueError, UnicodeDecodeError, SyntaxError, EOFError, OSError):
+        except Exception:
             continue
         required = ("phones.json", "0.05.70")
         if not all(marker in text for marker in required):
