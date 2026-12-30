@@ -454,3 +454,14 @@
 - 第4バッチは公式ページで確認できた範囲の記録であり、未確認項目は各台帳に明記。JSON/Room/Seed/UI/診断ロジック未反映。全199対象モデルの収集完了ではない。
 - 次工程: OPPO/キャリア別SKU価格とバンド、FeliCa/更新保証、motorola各SKUの正式型番/価格/通信/更新保証、折りたたみ耐久実測を追加調査。引き続き他メーカー/全モデルのP0を収集し、出典台帳を拡張。
 - 0.05.70 CI障害は未修正。最後のCI成功版0.05.69を維持。実機テスト保留。
+
+## 2026-12-31: 第4バッチ既存レコード監査・第5バッチ公式仕様収集
+- run #278（ID 52327427093）の実ログ・ジョブ手順を確認。0.05.69を選択後、0.05.70準備ステップの `base64 -d ... | gzip -d` で `base64: error: invalid input` / `gzip: stdin: invalid compressed data--format violated`。Python回帰・Gradle・JVM・Androidエミュレーターは未実行。0.05.70未検証、0.05.69が最後のCI成功版。
+- run #278の選択元artifact 18064295505をダウンロードし、run #272成功artifact 18039142354と内包ソースZIPのSHA-256が同一（`7404672974679200df9580dffd5c514b8e18235ee703fd42cb0d4fb7eac909c2`）と確認。0.05.69 phones.json SHA-256 `d82f08c4b6887c336b528528f4cdf9d1d381407d0eab0d27a6489478bd6177c7`。210モデル/341バリエーション/648販売リスティング/335価格オプション/120監査所見。
+- 第4バッチ7モデル（motorola signature、REDMAGIC 12 Pro、AQUOS sense11、OPPO Find X10 Pro Max、OPPO Find X9、arrows Alpha2、arrows Alpha）は、0.05.69に全機種登録済み。新規重複登録は不要。合計12バリエーション/26販売リスティング/19価格オプション。差分監査: `docs/CATALOG_EXISTING_RECORDS_AUDIT_BATCH_04_2026-12-31.md`（commit `b6575b5d9898a0475bf04a6932ddee729e8c04fe`）。
+- 重大なデータ不整合: 2025 arrows Alphaのカタログに12GB/256GBがあり、F-51F販売リスティングが紐付いているが、FCNT公式F-51Fおよびau +1 collection発表は12GB/512GBのみ。256GBは裏付けなし。削除せず保留し、販売/価格履歴を保持して512GBへ正しく移す必要がある。またau +1 collection販売情報がカタログに見当たらない。一次資料: https://www.fcnt.com/news/28135/ ; https://www.fcnt.com/spec/f-51f-dcm/ ; https://www.fcnt.com/news/29614/。
+- 第5バッチ公式仕様台帳を追加: `docs/OFFICIAL_SPEC_CAPTURE_BATCH_05_2026-12-31.md`（commit `3a4a37776a2fa3377f8b647c7148e8879c709124`）。motorola signatureのSnapdragon 8 Gen 5/12+256GB/6.8型165Hz/5200mAh/90W/IP68/IP69/Wi-Fi7/Bluetooth6/USB3.2/FeliCa/7年間OS・セキュリティ更新等、AQUOS sense11のAndroid17/Snapdragon 7s Gen3/Pro IGZO OLED/240Hz表示方式の注記/5000mAh/IPX5/8/9/IP6X/6年セキュリティ更新等を公式ページで採取。
+- データ表示注意: AQUOS sense11の240Hzは全アプリでネイティブ240fpsを保証する意味ではない。通常Hzとゲーム時の状態変化を分離。Motorolaの165Hz/360Hzタッチ/6200nitは最大/ピーク値。更新保証は公式表現を保存し、OSメジャー更新回数へ推定変換しない。
+- OPPO Find X9は16/512GBの国内公式仕様が確認できるが、カタログに価格オプションが0件。arrows Alpha（2025）も価格0件。arrows Alpha2は512GB側の価格不足がある。既存リスティングへ通常価格を追加する前に各販売元公式の通常一括価格を確認。
+- 今回は監査台帳と公式仕様台帳のみを追加。phones.json/Room/SeedData/UIの仕様値修正は未実施。実機テストは引き続き保留。
+- 次工程: (1) arrows Alpha 256GB/F-51F紐付けの販売根拠を再確認し安全に訂正、(2) 2025 Alpha au +1 collectionとOPPO Find X9/Alpha2の通常価格・型番を照合、(3) 0.05.70の元Pythonスクリプトを正本としてgzip/base64を再生成しdecode/gzip -t/compile/regressionを通してからCI再実行、(4) 既存全モデルの公式仕様・SKU・性能測定カバレッジを継続監査。
