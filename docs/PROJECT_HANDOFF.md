@@ -482,3 +482,12 @@
 - run #278が使用した選択元artifact（artifact ID 18064295505）をダウンロードし、内包する0.05.69ソースZIPを展開して実ファイルを確認。対象は `app/src/main/assets/phones.json`、210モデル。物理RAM未入力は50バリアント（Apple iPhone 18 Pro/Pro Max、iPhone 16系、iPhone 17系、iPhone Air/17e/Duo、Samsung Galaxy S24/Z Fold6/Z Flip6/A55 5G、Xiaomi 14等）。
 - この時点ではカタログ・アプリソースを変更していない。0.05.70 RAMパッチの元スクリプトまたは完全な再生成根拠を回収し、対象Variant ID・RAM根拠・販売/価格行保持を照合してから修復する。Base64の長さ合わせだけでCIを再実行しない。
 - 進行方針：追加監査資料を増やすことより、既存 `phones.json` の実データを根拠付きで埋め、アプリの読込・比較項目まで接続する作業を優先する。
+
+
+## 2026-12-31 0.05.70復旧処理の追加（CI未実行）
+- 0.05.70用Base64ペイロードは6,703文字で、末尾に `==` があるにもかかわらず長さが4の倍数ではない。1文字欠落の可能性が高いが、復元文字を推測で固定してはいない。
+- GitHub mainに決定的な復元ヘルパー `tools/repair_0_05_70_ram_patch_encoding.py` を追加。Base64文字を1文字だけ全位置・全候補で挿入し、Base64検証・gzip CRC/展開・UTF-8・Python AST構文・必須マーカーをすべて通過する候補がちょうど1件の場合のみ元スクリプトを書き出す。0件/複数件なら停止し、パッチを実行しない。
+- Android workflowの0.05.70準備工程を、直接の `base64 -d | gzip -d` から上記ヘルパー実行に置換。ヘルパーのzlib等の展開例外を候補除外として扱うよう修正済み。
+- 関連コミット: helper追加 `c747fc2c37c777007bacc0b9e13478e093cd7c9b`、workflow変更 `a92374c5181a31df5c8044b58da1fd87157a0e11`、例外処理修正 `6a16f8794287d9db85e83547731451063bda02d9`。
+- GitHub connector経由のContents APIコミット後、該当pushイベントのworkflow runは取得できていない。GitHub Actions上でヘルパーが実行された事実、復元候補が一意であること、0.05.70のPython/JVM/Gradle/Android emulator検証はすべて未確認。したがって0.05.70は依然未検証で、カタログ反映完了とは扱わない。
+- 次工程: workflow_dispatchまたはGitHub Actions上の実行を成立させ、ヘルパーの候補件数・復元スクリプトのSHA・46件の変更差分を確認。続いてPython回帰、JVM、Android emulator、APK/source artifactまで確認する。
