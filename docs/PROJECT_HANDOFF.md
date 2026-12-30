@@ -474,3 +474,11 @@
 - OPPO Find X9は16/512GBの国内公式仕様が確認できるが、カタログに価格オプションが0件。arrows Alpha（2025）も価格0件。arrows Alpha2は512GB側の価格不足がある。既存リスティングへ通常価格を追加する前に各販売元公式の通常一括価格を確認。
 - 今回は監査台帳と公式仕様台帳のみを追加。phones.json/Room/SeedData/UIの仕様値修正は未実施。実機テストは引き続き保留。
 - 次工程: (1) arrows Alpha 256GB/F-51F紐付けの販売根拠を再確認し安全に訂正、(2) 2025 Alpha au +1 collectionとOPPO Find X9/Alpha2の通常価格・型番を照合、(3) 0.05.70の元Pythonスクリプトを正本としてgzip/base64を再生成しdecode/gzip -t/compile/regressionを通してからCI再実行、(4) 既存全モデルの公式仕様・SKU・性能測定カバレッジを継続監査。
+
+
+## 2026-12-31 追加確認（0.05.70再開前の実ソース照合）
+- run #278（52327427093）の失敗ジョブログを再取得。失敗箇所は「Prepare 0.05.70 physical RAM evidence backfill」のみで、実際のエラーは `base64: error: invalid input` に続く `gzip: stdin: invalid compressed data--format violated`。Python回帰・JVM・Android emulator/buildは未実行のまま。
+- mainブランチの `patches/apply_0_05_70_ram_backfill.py.gz.b64` を再取得。内容はBase64許容文字のみだが、末尾改行を除く長さが6,703文字（4の倍数ではない）で、末尾は `==`。現状ファイルは不完全なエンコードとして扱い、文字を推測補完して実行しない。
+- run #278が使用した選択元artifact（artifact ID 18064295505）をダウンロードし、内包する0.05.69ソースZIPを展開して実ファイルを確認。対象は `app/src/main/assets/phones.json`、210モデル。物理RAM未入力は50バリアント（Apple iPhone 18 Pro/Pro Max、iPhone 16系、iPhone 17系、iPhone Air/17e/Duo、Samsung Galaxy S24/Z Fold6/Z Flip6/A55 5G、Xiaomi 14等）。
+- この時点ではカタログ・アプリソースを変更していない。0.05.70 RAMパッチの元スクリプトまたは完全な再生成根拠を回収し、対象Variant ID・RAM根拠・販売/価格行保持を照合してから修復する。Base64の長さ合わせだけでCIを再実行しない。
+- 進行方針：追加監査資料を増やすことより、既存 `phones.json` の実データを根拠付きで埋め、アプリの読込・比較項目まで接続する作業を優先する。
