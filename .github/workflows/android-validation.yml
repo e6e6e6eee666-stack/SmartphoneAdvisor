@@ -1527,6 +1527,28 @@ jobs:
             echo ""
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # 6.007. Correct Japan SKU links and verified normal prices (0.05.71)
+      - name: Prepare 0.05.71 Japan catalog SKU and price corrections
+        if: env.SOURCE_VERSION == '0.05.70' && env.GENERATED_070_SOURCE == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 patches/apply_0_05_71_catalog_sku_corrections.py "$ANDROID_PROJECT_DIR"
+          grep -q 'versionName = "0.05.71"' "$ANDROID_PROJECT_DIR/app/build.gradle.kts"
+          grep -q 'versionCode = 213' "$ANDROID_PROJECT_DIR/app/build.gradle.kts"
+          echo "APP_VERSION=0.05.71" >> "$GITHUB_ENV"
+          echo "SOURCE_VERSION=0.05.71" >> "$GITHUB_ENV"
+          echo "GENERATED_071_SOURCE=true" >> "$GITHUB_ENV"
+          {
+            echo "## Prepared SmartphoneAdvisor 0.05.71"
+            echo ""
+            echo "- Move DOCOMO arrows Alpha F-51F from the unsupported 12GB/256GB variant to the official 12GB/512GB variant."
+            echo "- Register DOCOMO official normal price 89,540 JPY."
+            echo "- Add OPPO Find X9 official SIM-free 16GB/512GB listing and normal price 159,800 JPY."
+            echo "- Keep au +1 collection price unregistered until campaign and normal price can be separated."
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+
       # --------------------------------------------------
       # 6. Python regression tests
       # --------------------------------------------------
@@ -2207,6 +2229,44 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       # --------------------------------------------------
+      # 10.4999. Package validated 0.05.71 source
+      # --------------------------------------------------
+      - name: Package validated 0.05.71 source ZIP
+        if: success() && env.GENERATED_071_SOURCE == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          PACKAGE="$GITHUB_WORKSPACE/SmartphoneAdvisor_0.05.71_source.zip"
+          python3 - <<'PY'
+          import os, zipfile
+          from pathlib import Path
+          root = Path(os.environ["ANDROID_PROJECT_DIR"])
+          package = Path(os.environ["GITHUB_WORKSPACE"]) / "SmartphoneAdvisor_0.05.71_source.zip"
+          with zipfile.ZipFile(package, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+              for path in sorted(root.rglob("*")):
+                  if not path.is_file():
+                      continue
+                  rel = path.relative_to(root)
+                  if any(part in {".git", ".gradle", "build", "__pycache__"} for part in rel.parts) or path.suffix == ".pyc":
+                      continue
+                  archive.write(path, rel.as_posix())
+          with zipfile.ZipFile(package) as archive:
+              bad = archive.testzip()
+              if bad:
+                  raise SystemExit(f"ZIP integrity failure: {bad}")
+          PY
+          ZIP_SHA256="$(sha256sum "$PACKAGE" | awk '{print $1}')"
+          echo "SOURCE_ZIP=$PACKAGE" >> "$GITHUB_ENV"
+          echo "SOURCE_ZIP_SHA256=$ZIP_SHA256" >> "$GITHUB_ENV"
+          {
+            echo "## Validated 0.05.71 source archive prepared"
+            echo ""
+            echo "- File: SmartphoneAdvisor_0.05.71_source.zip"
+            echo "- SHA-256: `$ZIP_SHA256`"
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # --------------------------------------------------
       # 10.5. Persist the validated versioned source archive
       # --------------------------------------------------
       - name: Commit validated source ZIP
@@ -2325,6 +2385,18 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: SmartphoneAdvisor-source-0.05.70
+          path: ${{ env.SOURCE_ZIP }}
+          if-no-files-found: error
+          retention-days: 30
+
+      # --------------------------------------------------
+      # 10.78. Upload validated 0.05.71 source ZIP
+      # --------------------------------------------------
+      - name: Upload validated 0.05.71 source ZIP
+        if: success() && env.GENERATED_071_SOURCE == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: SmartphoneAdvisor-source-0.05.71
           path: ${{ env.SOURCE_ZIP }}
           if-no-files-found: error
           retention-days: 30
