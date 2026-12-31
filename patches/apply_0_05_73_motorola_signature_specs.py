@@ -63,6 +63,7 @@ def main() -> None:
                 "https://www.motorola.co.jp/products/signature/specs/", 1798729200000L))'''
     s = replace_once(s, old_record, new_record, "motorola signature record")
     anchor = '''                record.software?.let { p -> db.phoneDao().insertSoftwareSpecs(listOf(SoftwareSpecsEntity(0, variantId, p.os, p.years, p.security, p.source))); db.phoneDao().backfillSoftwareSpecs(variantId, p.os, p.years, p.security, p.source) }
+                    ?: db.phoneDao().insertSoftwareSpecs(listOf(SoftwareSpecsEntity(deviceVariantId = variantId)))
 
                 db.phoneDao().backfillRecommendationAttributes('''
     replacement = '''                record.software?.let { p -> db.phoneDao().insertSoftwareSpecs(listOf(SoftwareSpecsEntity(0, variantId, p.os, p.years, p.security, p.source))); db.phoneDao().backfillSoftwareSpecs(variantId, p.os, p.years, p.security, p.source) }
