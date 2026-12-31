@@ -5,6 +5,11 @@ on:
   push:
     branches: [main, master]
 
+# Keep Android validations serialized so source-archive commits cannot race.
+concurrency:
+  group: android-validation-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
