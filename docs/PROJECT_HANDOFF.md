@@ -585,3 +585,13 @@
 - 初回run #360 (ID 53048324576) はphones.json更新後の価格欠損監査SHA不一致でPython 77/79となった。価格欠損CSV/集計/フォローアップ監査を再生成する処理を0.05.73 patchに追加し、run #361で79/79 PASS。これは検出済み不整合の修正であり、価格や販売件数を変更したものではない。
 - repo側patch scriptの正規表現エスケープを追加修正したcommit aff22493eaad73335bc5aac54641e20208f9a5f6があり、関連run #362はこの時点でpending。0.05.73の正式検証根拠はrun #361とその正本artifact。#362が開始/完了した場合は最新mainとの整合だけ追加確認する。
 - 0.05.72が正式基準版から、0.05.73が新たな正式検証済み版へ更新。次工程はGalaxy S26+の日本向け全詳細仕様の補完を優先し、その後Galaxy S26 Ultra、Xperia 1 VIII、nubia Z80 Ultra、arrows Alpha2を続ける。実機テストは引き続き保留。
+
+## 2027-01-01 0.05.74正式検証完了
+- GitHub Actions Run #375 (ID 53049940415 / tested commit c233b88864b2601724eff708c53d26f24d254d8b) completed/success。Python regression 79/79 PASS、JVM unit tests 81/81 PASS、Android instrumented tests 18/18 PASS、APK build PASS、0.05.74 source ZIP package/commit/upload PASS、APK upload PASS、test report upload PASS。
+- 0.05.74正本artifact: SmartphoneAdvisor-source-0.05.74 (artifact ID 18365521471)。外側artifact ZIP SHA-256: 5995b388c154299693cd78d2e966715c4b2858c798c79bc1ec7af04efebbe611。内包正本 SmartphoneAdvisor_0.05.74_source.zip SHA-256: a0e6a31e70797489364a40f5c36219be48e22592b55ee234e97feb5675974c20。内包ZIP 1,036 entries、CRC検査正常。
+- Debug APK artifact ID 18365117538。app-debug.apk SHA-256: 8eaa2d42cf521791eccc4e5d1c2244217888983157a9c426127b8961a19f0d03（32,501,813 bytes）。
+- 実ソース照合: versionCode=216 / versionName=0.05.74。phones.json generatedFrom=SmartphoneAdvisor 0.05.74; 2027-01-01。counts: 210 phoneModels / 339 variants / 649 salesListings / 337 priceOptions / 122 auditFindings。AUDIT_PRICE_GAP_COMPLETION内のphones.json SHA-256が正本JSONと一致。
+- Galaxy S26+ 日本向け12GB/256GB・12GB/512GBをCatalogExpansionへ登録。158.4×75.8×7.3mm/190g、6.7型3120×1440 Dynamic AMOLED 2X/最大120Hz、背面50+12+10MP/前面12MP、4,900mAh/45W/Qi2、5G/nanoSIM+eSIM/Wi-Fi 7/Bluetooth 6.0、Android16発売時/Android17マニュアル掲載、7世代OS/7年セキュリティ、Snapdragon 8 Elite Gen 5 for Galaxy/最大4.74GHz/新Vapor chamber（Samsung公称S25比熱性能約29%改善）を登録。
+- 未登録のまま維持: GPU型番、RAM/ストレージ規格、SoC製造プロセス、Qi2最大W数、実測FPS/実使用バッテリー時間、画面縦横実寸mm。UWB/NFC詳細/対応バンド/USB詳細/輝度2,600nits/IP68個別条件は根拠資料に記録したが現行DBスキーマに専用列がないため誤った項目へ混入させない。
+- 初回0.05.74 run #373はGalaxy S26+ Record終端のカンマ不足でKotlinビルド失敗。修正後のrun #375でPython 79件、JVM 81件、Android instrumented 18件が全件成功。回帰テストにRecordの末尾カンマ検証を追加。
+- 0.05.74が現時点の正式検証済み最新版。次工程はGalaxy S26 Ultraの複数望遠カメラを正しく表現できるようCameraSpecsEntity/画面表示のデータモデルを調査し、必要ならRoom migrationと比較UIを含む変更を設計。その後Xperia 1 VIII、nubia Z80 Ultra、arrows Alpha2等の未登録詳細仕様を補完。実機テストは引き続き保留。
