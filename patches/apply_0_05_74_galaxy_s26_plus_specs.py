@@ -45,7 +45,7 @@ def main() -> None:
             connectivity = ConnectivityTemplate(SupportStatus.SUPPORTED, 2, SupportStatus.SUPPORTED, "Wi-Fi 7 (802.11a/b/g/n/ac/ax/be; 2.4/5/6GHz)", "Bluetooth 6.0", "https://www.samsung.com/jp/business/smartphones/galaxy-s/galaxy-s26-plus-white-512gb-sm-s947qzwesjp/"),
             software = SoftwareTemplate("Android 16 at launch; Android 17 manual dated 2026-10-16", 7, "2033-02-28", "https://www.samsung.com/jp/business/smartphones/galaxy-s/galaxy-s26-plus-white-512gb-sm-s947qzwesjp/"),
             compute = ComputeTemplate("Snapdragon 8 Elite Gen 5 for Galaxy", null, "Octa-core; 4.74GHz + 3.6GHz", 4740, null, null, null,
-                "Vapor chamber (Samsung states improved performance vs Galaxy S25)",
+                "New vapor chamber; Samsung claims approximately 29% better thermal performance vs Galaxy S25",
                 "https://www.samsung.com/jp/business/smartphones/galaxy-s/galaxy-s26-plus-white-512gb-sm-s947qzwesjp/", 1798729200000L))'''
     s = replace_once(s, old_record, new_record, "Galaxy S26+ record")
     catalog.write_text(s, encoding="utf-8")
