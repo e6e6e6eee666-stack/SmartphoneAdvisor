@@ -513,3 +513,12 @@
 - 0.05.71のcommit群: patch 249d168926ddbce45938c2e9e4b0528473551ff5、test 1ffd975e878bdc2bedf875db29ad8004495f722c、evidence doc f7373a938ba52286a84557266c1aa0c3d4c99dc8、workflow 5f8f055eee380819b662b55fdcef26850d2a99e7。
 - 現時点で0.05.71はCI未検証。Run #316 (ID 53044998642) は0.05.71 workflowを含むcommit 5f8f055...でqueued/in progress。Run #312もまだ実行中。#313-315はファイル単位commitに伴う中間runで、0.05.71 workflow変更を含まない。
 - 次: Run #312最終結果確認。Run #316で0.05.71 patch step・Python regression・Android build/JVM/emulatorを検証。0.05.71 source ZIPを成功CI後に取得して実内容/ハッシュを再確認。実機テストは保留。
+
+
+## 2027-01-01 検証結果更新：0.05.70 PASS、0.05.71 監査再生成修正
+- Run #312 (ID 53044775432 / commit 72fa26386b3dafda2833e1b7bb7600228e740d10) は、0.05.70 RAM補完step PASS、Python regression PASS、APK build/JVM unit tests PASS、Android instrumented tests PASS。総合Runは最後の「Commit validated source ZIP」でHTTP 409 Conflictとなりfailure。並行CIが同一main branchへsource ZIPをcommitした競合が原因。0.05.70のテスト自体は成功しているが、validated ZIPのmain保存は未完了。source archive SHA-256: dbb1f0287ed3a876d28ac1f13def98fb89d7f3ffa27eaa8aec6bede06df69074。
+- 0.05.71最初の実行Run #318 (ID 53045067320 / commit a830e27939ecc7fbb8c4527ac7ac062eda4b3f84) は79テスト中75 PASS/4 FAIL。失敗はデータ変更に伴う既存監査の同期不足: 価格未登録CSV、モデルvariant数期待値、歴史的variant保存補正、価格欠損監査SHA/件数。新規0.05.71 SKUテスト自体はPASS。
+- 対応: 0.05.71 patchでF-51F 12/256→12/512移管を歴史的variant補正へ反映、duplicate variant guardを339へ更新、auditFindingsに公式容量補正記録を追加（合計121）、phones.json書込み後にCATALOG_PRICE_GAP_AUDIT CSV/MDを再生成し、audit_price_gap_followup_0_04_96.pyでIIJmio generic URL inventoryが参照する価格欠損集計も再生成する。修正patch commit a9649a28a829dd67b0834114702e9ac95613529f。
+- 0.05.71 expected counts: 210 models / 339 variants / 649 sales listings / 337 price options / 121 audit findings.
+- 0.05.70 source ZIP commitのHTTP 409を受け、workflowのvalidated source ZIP commitを5回までSHA再取得・再試行するよう変更。commit 8f32178af349d9b50e8c13e8371aa9e52da09109。
+- 最新の統合検証はRun #322 (ID 53045428630 / commit a9649a28a829dd67b0834114702e9ac95613529f) queued/in progress時点。retry変更を含むRun #323以降で最終確認する。0.05.71はまだPython/Android/Room/エミュレーター検証未完了。実機テストは保留。
