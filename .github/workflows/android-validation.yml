@@ -1529,7 +1529,7 @@ jobs:
 
       # 6.007. Correct Japan SKU links and verified normal prices (0.05.71)
       - name: Prepare 0.05.71 Japan catalog SKU and price corrections
-        if: env.SOURCE_VERSION == '0.05.70' && env.GENERATED_070_SOURCE == 'true'
+        if: env.SOURCE_VERSION == '0.05.70' && env.GENERATED_071_SOURCE != 'true'
         shell: bash
         run: |
           set -euo pipefail
