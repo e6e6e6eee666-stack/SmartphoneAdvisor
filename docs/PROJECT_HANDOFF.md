@@ -548,3 +548,10 @@
 - 0.05.72では10旧URLの全該当販売行を公式新URLへ変更し、価格/容量/販売状態は変更しない。monitor JSONにsourceArchive.fileName / sha256 / appVersion / catalogGeneratedFromを追加。catalogVersionは引き続きgeneratedFrom値。
 - 0.05.72 expected counts: 210 / 339 / 649 / 337 / 122 (models / variants / sales / price options / audit findings)。
 - 次: 0.05.72のCIでpatch実行・Python回帰・Android build/JVM/instrumented tests・source ZIP SHAを確認。次回catalog monitor実行でsourceArchive metadataを確認。実機テストは引き続き保留。
+
+
+## 2027-01-01 0.05.72 CI進捗
+- 0.05.72 Run #348 (ID 53046637570 / commit 4261f9432ce0d009a965ed2231e5ec0f3e11e716): patch step 29 SUCCESS、Python回帰step 30 SUCCESS。0.05.72 URL修正・共有DOCOMOリンク分類・監視provenanceを含む状態でPython suiteを通過。
+- Run #341の初回0.05.72検証では3件FAIL（共有DOCOMO URL分類、現行iPhone 18 Pro 2TB DOCOMO URL、UTF-8 bytes fixture）。Run #346では最初の2件が解消し、残ったUTF-8 fixtureだけがFAIL。bytes literalをUTF-8 encodeへ修正した最新Run #348ではPython suite PASS。
+- Run #348確認時点で「Build APK and run JVM unit tests」step 32がin_progress。Android build/JVM/instrumented test、0.05.72 source ZIP作成/commit/uploadはまだ未確認。Run全体を成功扱いしない。
+- 0.05.72の最終source archiveは未生成。Run #348の完了を確認し、必要なら後続の直列化されたRun #349以降でsource ZIP保存と最終検証を確認する。
