@@ -595,3 +595,9 @@
 - 未登録のまま維持: GPU型番、RAM/ストレージ規格、SoC製造プロセス、Qi2最大W数、実測FPS/実使用バッテリー時間、画面縦横実寸mm。UWB/NFC詳細/対応バンド/USB詳細/輝度2,600nits/IP68個別条件は根拠資料に記録したが現行DBスキーマに専用列がないため誤った項目へ混入させない。
 - 初回0.05.74 run #373はGalaxy S26+ Record終端のカンマ不足でKotlinビルド失敗。修正後のrun #375でPython 79件、JVM 81件、Android instrumented 18件が全件成功。回帰テストにRecordの末尾カンマ検証を追加。
 - 0.05.74が現時点の正式検証済み最新版。次工程はGalaxy S26 Ultraの複数望遠カメラを正しく表現できるようCameraSpecsEntity/画面表示のデータモデルを調査し、必要ならRoom migrationと比較UIを含む変更を設計。その後Xperia 1 VIII、nubia Z80 Ultra、arrows Alpha2等の未登録詳細仕様を補完。実機テストは引き続き保留。
+
+## 2027-01-01 次工程準備: カメラレンズ構造の制約確認
+- 0.05.74ソースのRoom DBはversion 16。CameraSpecsEntityはrearMainMp / rearUltraWideMp / rearTelephotoMp / frontMpの固定列で、望遠レンズは1本しか表現できない。CatalogExpansion.CameraTemplateもtele 1列のみ。
+- PhoneDaoのPhoneDetailRow/ComparisonRow投影、MainActivityの詳細画面・比較表示もrearTelephotoMp 1列のみ。現状のままGalaxy S26 Ultraを登録すると2本ある望遠（3倍/5倍）の片方が欠落し、誤った単一値へまとめる危険がある。
+- 次工程ではCameraSpecsEntityに単純な第2望遠列を足すだけでよいか、複数レンズを正規化するCameraLensEntityテーブルが必要かを検討。S26 Ultraの2望遠だけでなく、将来のマクロ/深度/ペリスコープ/可変光学ズーム等も考慮し、Room migration 16→17、DAO/Room DTO、詳細画面、比較表、CatalogExpansion import/backfill、migration/runtime testsを一体で設計する。実装前に既存の単眼/超広角/望遠データを壊さない回帰条件を定義する。
+- 既存構造監査数（CatalogExpansion単体の明示ブロック）: 200 Records中、physical 22 / display 19 / camera 13 / battery 60 / connectivity 15 / software 13。SeedData等の別登録を含むRoom最終カバレッジとは別の指標であり、全体充足率として扱わない。
