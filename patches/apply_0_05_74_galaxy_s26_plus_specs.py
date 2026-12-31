@@ -46,7 +46,7 @@ def main() -> None:
             software = SoftwareTemplate("Android 16 at launch; Android 17 manual dated 2026-10-16", 7, "2033-02-28", "https://www.samsung.com/jp/business/smartphones/galaxy-s/galaxy-s26-plus-white-512gb-sm-s947qzwesjp/"),
             compute = ComputeTemplate("Snapdragon 8 Elite Gen 5 for Galaxy", null, "Octa-core; 4.74GHz + 3.6GHz", 4740, null, null, null,
                 "New vapor chamber; Samsung claims approximately 29% better thermal performance vs Galaxy S25",
-                "https://www.samsung.com/jp/business/smartphones/galaxy-s/galaxy-s26-plus-white-512gb-sm-s947qzwesjp/", 1798729200000L))'''
+                "https://www.samsung.com/jp/business/smartphones/galaxy-s/galaxy-s26-plus-white-512gb-sm-s947qzwesjp/", 1798729200000L)),'''
     s = replace_once(s, old_record, new_record, "Galaxy S26+ record")
     catalog.write_text(s, encoding="utf-8")
 
