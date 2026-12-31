@@ -12,7 +12,8 @@ assert 'versionName = "0.05.73"' in gradle
 assert "SmartphoneAdvisor 0.05.73; 2027-01-01" in phones
 
 start = catalog.index('Record("Motorola", "signature", "motorola signature"')
-end = catalog.index(')),', start) + 3
+next_record = catalog.find('\\n        Record(', start + 1)
+end = next_record if next_record >= 0 else len(catalog)
 record = catalog[start:end]
 for token in (
     'PhysicalTemplate(162.1, 76.4, 6.99, 186.0',
