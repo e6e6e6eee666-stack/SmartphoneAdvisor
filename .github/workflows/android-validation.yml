@@ -2216,7 +2216,7 @@ jobs:
       # 10.4998. Package validated 0.05.70 source
       # --------------------------------------------------
       - name: Package validated 0.05.70 source ZIP
-        if: success() && env.GENERATED_070_SOURCE == 'true' && env.GENERATED_071_SOURCE != 'true' && env.GENERATED_071_SOURCE != 'true'
+        if: success() && env.GENERATED_070_SOURCE == 'true' && env.GENERATED_071_SOURCE != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -2254,7 +2254,7 @@ jobs:
       # 10.4999. Package validated 0.05.71 source
       # --------------------------------------------------
       - name: Package validated 0.05.71 source ZIP
-        if: success() && env.GENERATED_071_SOURCE == 'true' && env.GENERATED_072_SOURCE != 'true' && env.GENERATED_072_SOURCE != 'true'
+        if: success() && env.GENERATED_071_SOURCE == 'true' && env.GENERATED_072_SOURCE != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -2457,7 +2457,7 @@ jobs:
       # 10.77. Upload validated 0.05.70 source ZIP
       # --------------------------------------------------
       - name: Upload validated 0.05.70 source ZIP
-        if: success() && env.GENERATED_070_SOURCE == 'true'
+        if: success() && env.GENERATED_070_SOURCE == 'true' && env.GENERATED_071_SOURCE != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: SmartphoneAdvisor-source-0.05.70
@@ -2469,7 +2469,7 @@ jobs:
       # 10.78. Upload validated 0.05.71 source ZIP
       # --------------------------------------------------
       - name: Upload validated 0.05.71 source ZIP
-        if: success() && env.GENERATED_071_SOURCE == 'true'
+        if: success() && env.GENERATED_071_SOURCE == 'true' && env.GENERATED_072_SOURCE != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: SmartphoneAdvisor-source-0.05.71
