@@ -25,24 +25,12 @@
 - 通常価格として82,500円を登録しない。通常価格の確定と現行販売状態は保留。
 - 根拠: https://www.fcnt.com/news/29614/ 、https://onlineshop.au.com/disp/CSfLastGoodsPage_001.jsp?GOODS_NO=14356
 
-## 404となっていた公式販売URLの修正
-監視Run #21でHTTP 404となった10種類のURLについて、公式サイト上の現行製品ページを確認し、該当する全販売行のURLのみ修正。価格・容量・販売状態は変更していない。
-
-- au Galaxy S26 Ultra: https://www.au.com/mobile/product/smartphone/galaxy_s26_ultra/
-- au らくらくスマートフォン Lite: https://www.au.com/mobile/product/smartphone/rakusuma_lite/
-- au Xperia 1 VIII: https://www.au.com/mobile/product/smartphone/xperia_1_viii/
-- ドコモ iPhone Air: https://www.docomo.ne.jp/iphone/air/
-- ドコモ iPhone 17: https://www.docomo.ne.jp/iphone/17/
-- ドコモ iPhone 17e: https://www.docomo.ne.jp/iphone/17e/
-- ドコモ iPhone 17 Pro / Pro Max: https://www.docomo.ne.jp/iphone/17-pro/
-- ドコモ iPhone 18 Pro / Pro Max: https://www.docomo.ne.jp/iphone/18-pro/
-
 ## 0.05.71の期待カタログ集計
 - phoneModels: 210
 - variants: 339
 - salesListings: 649
 - priceOptions: 337
-- auditFindings: 122
+- auditFindings: 121
 
 ## 検証
 - パッチは0.05.70 / versionCode 212を前提とし、モデルID・容量・販売行・重複・既存価格を検査してから変更する。
