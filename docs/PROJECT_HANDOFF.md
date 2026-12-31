@@ -565,3 +565,13 @@
 - 0.05.72は正式なCI成功版。run #348でテストしたcommitと、その後GitHub Actions botがZIPを追加したmain先頭commitを区別する。source ZIPはrun #348で生成・検証したもの。
 - Catalog monitor provenance機能は0.05.72 source内に含まれるが、修正後の定期monitorが実際に走りsourceArchive.fileName/SHA/appVersion/catalogGeneratedFromをレポートへ出力した実績はまだ未確認。次回予定実行後にartifactを確認する。
 - 実機テストは引き続きユーザー指示により保留。次工程はcatalog monitorの入力provenance実績確認、続いて既存210機種の未確認仕様・性能測定・国内SKU/通常価格の根拠付き補完。未確認項目をゼロと誤認せず、UNKNOWN相当の状態を明示し、未確認値を診断・比較に混入させない。
+
+## 2027-01-01 仕様カバレッジ構造監査と0.05.73候補
+- 0.05.72正本ZIPのCatalogExpansion.ktを静的集計。実Recordは200モデル。CatalogExpansion.Record内で詳細ブロックが明示登録されている数はphysical 22/200、display 19/200、camera 13/200、battery 60/200、connectivity 15/200、software 13/200。これはCatalogExpansion単体の明示値カバレッジであり、SeedData等の別登録を含むRoom全体の最終カバレッジではない。SeedData側に既存の個別仕様/測定値があるため単純加算しない。
+- phones.jsonは機種/容量/販路/通常価格中心の別レイヤー（210機種/339 variants/649 sales/337 priceOptions）。詳細仕様はCatalogExpansionとSeedDataからRoomへ投入する構造。phones.jsonの件数を詳細仕様の充足率と混同しない。
+- 0.05.72時点のCatalogExpansionではmotorola signatureは12GB/256GBとおサイフ/防水/ワイヤレス/5,200mAh/90Wのみで、寸法・画面・カメラ・通信・OS更新・SoCの詳細が欠けていた。日本公式仕様を追加確認し、0.05.73で以下を補完する候補を作成。
+- Motorola Japan公式詳細仕様（https://www.motorola.co.jp/products/signature/specs/）で162.1×76.4×6.99mm/186g、6.8型Extreme AMOLED/2780×1264/最大165Hz、背面50MP×3/前面50MP、5,200mAh/90W/15W Qi、Wi-Fi 7/Bluetooth 6/デュアルSIM nanoSIM+eSIM、Android 16/最大7年間更新、IP68/IP69/MIL-STD-810Hを確認。SoC Snapdragon 8 Gen 5、3nm、最大3.8GHz、銅メッシュ+液体金属+6,002mm²ベイパーチャンバーもMotorola公式に記載。
+- 0.05.73 patch patches/apply_0_05_73_motorola_signature_specs.py、regression tools/test_catalog_expansion_motorola_signature_0_05_73.py、証跡 docs/MOTOROLA_SIGNATURE_OFFICIAL_SPEC_CAPTURE_0.05.73_2027-01-01.md を追加。CatalogExpansion.RecordへComputeTemplateを追加し、ComputeSpecsEntity未登録時だけ挿入する実装。既存ComputeSpecsを上書きしない。
+- 0.05.73 workflow patchは versionCode 215 / versionName 0.05.73を設定し、Python回帰・APK/JVM・Android emulator・source ZIP作成/commit/uploadへ流す構成を追加。0.05.72の後継package/uploadは0.05.73生成時にスキップする。
+- 0.05.73は現時点で候補/未検証。CI run #355 (ID 53048062093) は前の直列CI待ちでpending。regressionのRecord抽出境界に誤りを発見し、run #355起動後にtestを修正commit 8347cee1f4c3e5cbad5f94d81b2e2127a36d2200。run #355が旧testを拾う場合は失敗し得るため、後続の最新HEAD runで修正版を検証する。
+- 次工程: #351/#355以降の直列run結果確認。0.05.73のテスト失敗があればログから修正。CI成功後にZIP内のバージョン/件数/Roomマッピング/ComputeSpecs重複防止を実物照合。続けてGalaxy S26+/Ultra、Xperia 1 VIII、nubia Z80 Ultra、arrows Alpha2等の欠損詳細仕様を公式一次資料で順次補完する。実機テストは引き続き保留。
