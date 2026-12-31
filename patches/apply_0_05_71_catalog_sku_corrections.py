@@ -61,6 +61,14 @@ docomo_sale["priceOptions"] = [docomo_price]
 a512.setdefault("sales", []).append(docomo_sale)
 a256["sales"].remove(docomo_sale)
 arrows["variants"].remove(a256)
+catalog.setdefault("auditFindings", []).append({
+    "model": "arrows Alpha",
+    "year": "2025",
+    "storageGb": 256,
+    "ramGb": 12,
+    "action": "CORRECTED_VARIANT_TO_OFFICIAL_CAPACITY",
+    "evidence": "Removed the unsupported Japan 12GB/256GB variant and migrated DOCOMO F-51F sales to 12GB/512GB. FCNT F-51F official specification and DOCOMO product page both identify 12GB RAM / 512GB ROM. https://www.fcnt.com/spec/f-51f-dcm/ ; https://www.docomo.ne.jp/product/f51f/"
+})
 
 # OPPO Find X9: add the distinct SIM-free official-store sales channel.
 oppo = model("OPPO:OPPO Find X9:2025")
@@ -86,6 +94,60 @@ else:
     })
 
 catalog["generatedFrom"] = "SmartphoneAdvisor 0.05.71; 2027-01-01"
+
+# Reconcile historical regression guards and dated catalog-derived audit snapshots.
+duplicate_test = root / "tools/test_duplicate_model_identity_0_04_73.py"
+duplicate_text = duplicate_test.read_text(encoding="utf-8")
+if "!=340" not in duplicate_text:
+    raise SystemExit("Expected the 0.05.70 variant-count guard in duplicate identity test")
+duplicate_text = duplicate_text.replace("!=340", "!=339", 1)
+duplicate_text = duplicate_text.replace("expected 340 variants after duplicate merge", "expected 339 variants after 0.05.71 verified SKU correction")
+duplicate_text = duplicate_text.replace("341 variants", "339 variants")
+duplicate_test.write_text(duplicate_text, encoding="utf-8")
+
+historical_test = root / "tools/test_historical_catalog_preservation_0_05_46.py"
+historical_text = historical_test.read_text(encoding="utf-8")
+needle = "VARIANT_FIX={\n"
+addition = "VARIANT_FIX={\n ('fcnt|arrows alpha|2025|android',12,256):('fcnt|arrows alpha|2025|android',12,512), # F-51F official SKU is 12GB/512GB; historical sales move to the verified capacity.\n"
+if historical_text.count(needle) != 1:
+    raise SystemExit("Historical variant correction map anchor is not unique")
+historical_text = historical_text.replace(needle, addition, 1)
+historical_test.write_text(historical_text, encoding="utf-8")
+
+# Rebuild the exact CSV consumed by the historical price-gap reconciliation test.
+import csv, hashlib, re, subprocess
+catalog_raw = catalog_path.read_bytes()
+gap_rows = []
+for phone in catalog["phones"]:
+    for v in phone.get("variants", []):
+        for sale in v.get("sales", []):
+            if sale.get("priceOptions"):
+                continue
+            gap_rows.append({
+                "releaseYear": phone.get("releaseYear", ""),
+                "manufacturer": phone.get("manufacturer", ""),
+                "model": phone.get("model", ""),
+                "storageGb": v.get("storageGb", ""),
+                "channel": sale.get("channel", ""),
+                "retailer": sale.get("retailer", ""),
+                "availability": sale.get("availability", ""),
+                "salesUrl": sale.get("url", ""),
+            })
+gap_csv = root / "CATALOG_PRICE_GAP_AUDIT_2026-12-10.csv"
+gap_fields = ["releaseYear", "manufacturer", "model", "storageGb", "channel", "retailer", "availability", "salesUrl"]
+with gap_csv.open("w", encoding="utf-8-sig", newline="") as stream:
+    writer = csv.DictWriter(stream, fieldnames=gap_fields)
+    writer.writeheader()
+    writer.writerows(gap_rows)
+summary_path = root / "AUDIT_PRICE_GAP_COMPLETION_2026-12-10.md"
+summary = summary_path.read_text(encoding="utf-8")
+digest = hashlib.sha256(catalog_raw).hexdigest()
+summary = re.sub(r"(?m)^- 2026年モデル：\d+件$", f"- 2026年モデル：{sum(1 for row in gap_rows if str(row['releaseYear']) == '2026')}件", summary)
+summary = re.sub(r"(?m)^- 全年：\d+件$", f"- 全年：{len(gap_rows)}件", summary)
+summary = re.sub(r"(?m)^- phones.json SHA-256：`[0-9a-f]+`$", f"- phones.json SHA-256：`{digest}`", summary)
+summary_path.write_text(summary, encoding="utf-8")
+subprocess.run(["python3", "tools/audit_price_gap_followup_0_04_96.py"], cwd=root, check=True)
+
 catalog["counts"] = {
     "phoneModels": len(phones),
     "variants": sum(len(p.get("variants", [])) for p in phones),
