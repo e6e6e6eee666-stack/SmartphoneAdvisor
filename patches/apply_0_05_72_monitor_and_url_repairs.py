@@ -195,6 +195,27 @@ monitor_path.write_text(monitor_text, encoding="utf-8")
 # Add a focused regression for source ZIP/app version/catalog provenance.
 monitor_test = root / "tools/test_catalog_auto_monitor_0_05_45.py"
 monitor_test_text = monitor_test.read_text(encoding="utf-8")
+# Keep the shared official DOCOMO pages classified by the app's safe-link labeler.
+main_activity = root / "app/src/main/java/jp/smartphoneadvisor/app/MainActivity.kt"
+kotlin = main_activity.read_text(encoding="utf-8")
+au_branch = '        "www.au.com" -> path == "/iphone/product/iphone-18-pro"'
+docomo_branch = '        "www.docomo.ne.jp" -> path == "/iphone/17-pro" || path == "/iphone/18-pro"'
+if docomo_branch not in kotlin:
+    if kotlin.count(au_branch) != 1:
+        raise SystemExit("DOCOMO shared-link classifier insertion anchor is not unique")
+    kotlin = kotlin.replace(au_branch, docomo_branch + "\\n" + au_branch, 1)
+    main_activity.write_text(kotlin, encoding="utf-8")
+
+# Preserve historical CSV URLs while validating the corrected current JSON URL.
+historical_sales_test = root / "tools/test_historical_sales_regressions_0_04_75.py"
+historical_text = historical_sales_test.read_text(encoding="utf-8")
+old_assert = "    assert any(s.get('channel') == channel and s.get('retailer') == retailer and s.get('url') == url for s in variant.get('sales', [])), f'current JSON missing iPhone 18 Pro 2TB {channel}'"
+new_assert = "    current_url = 'https://www.docomo.ne.jp/iphone/18-pro/' if channel == 'DOCOMO' else url\\n    assert any(s.get('channel') == channel and s.get('retailer') == retailer and s.get('url') == current_url for s in variant.get('sales', [])), f'current JSON missing iPhone 18 Pro 2TB {channel}'"
+if historical_text.count(old_assert) != 1:
+    raise SystemExit("Historical iPhone 18 Pro current URL assertion anchor is not unique")
+historical_text = historical_text.replace(old_assert, new_assert, 1)
+historical_sales_test.write_text(historical_text, encoding="utf-8")
+
 monitor_method = '''
     def test_report_records_source_archive_identity(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -205,7 +226,7 @@ monitor_method = '''
                     "sales": [{"channel": "DOCOMO", "url": "https://www.docomo.ne.jp/p/"}]}]
             }]}), encoding="utf-8")
             def fake_fetch(url, timeout=12):
-                return 200, b"<html><body>99,800円</body></html>", "text/html"
+                return 200, "<html><body>99,800円</body></html>".encode("utf-8"), "text/html"
             report = monitor.run_monitor(
                 catalog, tmp / "state.json", tmp / "report.json", limit=1,
                 fetcher=fake_fetch, source_zip="SmartphoneAdvisor_0.05.72_source.zip",
