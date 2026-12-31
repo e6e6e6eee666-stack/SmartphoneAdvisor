@@ -156,7 +156,7 @@ replacements = [
         '"catalogVersion": catalog.get("generatedFrom", "UNKNOWN"),',
         '"catalogVersion": catalog.get("generatedFrom", "UNKNOWN"),\n'
         '        "sourceArchive": {\n'
-        '            "fileName": source_zip, "sha256": source_zip_sha256,\n'
+        '            "fileName": Path(source_zip).name if source_zip else None, "sha256": source_zip_sha256,\n'
         '            "appVersion": app_version,\n'
         '            "catalogGeneratedFrom": catalog.get("generatedFrom", "UNKNOWN"),\n'
         '        },'
@@ -164,7 +164,7 @@ replacements = [
     (
         'f"- 実行日時: {now}", f"- 公式URL総数: {len(sources)}",',
         'f"- 実行日時: {now}",\n'
-        '        f"- ソースZIP: {source_zip or \'UNKNOWN\'}",\n'
+        '        f"- ソースZIP: {Path(source_zip).name if source_zip else \'UNKNOWN\'}",\n'
         '        f"- ソースZIP SHA-256: {source_zip_sha256 or \'UNKNOWN\'}",\n'
         '        f"- アプリversionName: {app_version or \'UNKNOWN\'}",\n'
         '        f"- カタログgeneratedFrom: {catalog.get(\'generatedFrom\', \'UNKNOWN\')}",\n'
