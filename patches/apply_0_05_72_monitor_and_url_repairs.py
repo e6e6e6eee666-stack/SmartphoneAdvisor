@@ -203,14 +203,14 @@ docomo_branch = '        "www.docomo.ne.jp" -> path == "/iphone/17-pro" || path 
 if docomo_branch not in kotlin:
     if kotlin.count(au_branch) != 1:
         raise SystemExit("DOCOMO shared-link classifier insertion anchor is not unique")
-    kotlin = kotlin.replace(au_branch, docomo_branch + "\\n" + au_branch, 1)
+    kotlin = kotlin.replace(au_branch, docomo_branch + "\n" + au_branch, 1)
     main_activity.write_text(kotlin, encoding="utf-8")
 
 # Preserve historical CSV URLs while validating the corrected current JSON URL.
 historical_sales_test = root / "tools/test_historical_sales_regressions_0_04_75.py"
 historical_text = historical_sales_test.read_text(encoding="utf-8")
 old_assert = "    assert any(s.get('channel') == channel and s.get('retailer') == retailer and s.get('url') == url for s in variant.get('sales', [])), f'current JSON missing iPhone 18 Pro 2TB {channel}'"
-new_assert = "    current_url = 'https://www.docomo.ne.jp/iphone/18-pro/' if channel == 'DOCOMO' else url\\n    assert any(s.get('channel') == channel and s.get('retailer') == retailer and s.get('url') == current_url for s in variant.get('sales', [])), f'current JSON missing iPhone 18 Pro 2TB {channel}'"
+new_assert = "    assert any(s.get('channel') == channel and s.get('retailer') == retailer and s.get('url') == ('https://www.docomo.ne.jp/iphone/18-pro/' if channel == 'DOCOMO' else url) for s in variant.get('sales', [])), f'current JSON missing iPhone 18 Pro 2TB {channel}'"
 if historical_text.count(old_assert) != 1:
     raise SystemExit("Historical iPhone 18 Pro current URL assertion anchor is not unique")
 historical_text = historical_text.replace(old_assert, new_assert, 1)
