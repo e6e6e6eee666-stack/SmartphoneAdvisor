@@ -99,6 +99,19 @@ if 'versionCode = 213' not in gradle or 'versionName = "0.05.71"' not in gradle:
 
 catalog_path.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 gradle_path.write_text(gradle, encoding="utf-8")
+
+# The regression runner executes inside the extracted source tree, not the repository checkout.
+repo_root = Path(__file__).resolve().parents[1]
+test_source = repo_root / "tools/test_catalog_sku_corrections_0_05_71.py"
+doc_source = repo_root / "docs/CATALOG_SKU_PRICE_CORRECTIONS_0.05.71_2027-01-01.md"
+if not test_source.is_file() or not doc_source.is_file():
+    raise SystemExit("0.05.71 regression test or evidence document is missing from repository")
+project_tools = root / "tools"
+project_docs = root / "docs"
+project_tools.mkdir(parents=True, exist_ok=True)
+project_docs.mkdir(parents=True, exist_ok=True)
+(project_tools / test_source.name).write_bytes(test_source.read_bytes())
+(project_docs / doc_source.name).write_bytes(doc_source.read_bytes())
 print("0.05.71 catalog SKU corrections applied")
 print(json.dumps(catalog["counts"], ensure_ascii=False, sort_keys=True))
 print("Moved DOCOMO F-51F to 12GB/512GB and removed unsupported 12GB/256GB variant")
