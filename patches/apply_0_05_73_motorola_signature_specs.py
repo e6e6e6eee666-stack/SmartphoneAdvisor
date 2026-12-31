@@ -67,6 +67,7 @@ def main() -> None:
 
                 db.phoneDao().backfillRecommendationAttributes('''
     replacement = '''                record.software?.let { p -> db.phoneDao().insertSoftwareSpecs(listOf(SoftwareSpecsEntity(0, variantId, p.os, p.years, p.security, p.source))); db.phoneDao().backfillSoftwareSpecs(variantId, p.os, p.years, p.security, p.source) }
+                    ?: db.phoneDao().insertSoftwareSpecs(listOf(SoftwareSpecsEntity(deviceVariantId = variantId)))
                 record.compute?.let { p ->
                     if (db.phoneDao().getComputeSpecs(variantId) == null) {
                         db.phoneDao().insertComputeSpecs(listOf(ComputeSpecsEntity(
