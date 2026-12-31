@@ -1549,6 +1549,28 @@ jobs:
             echo ""
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # 6.008. Repair official sales URLs and monitor provenance (0.05.72)
+      - name: Prepare 0.05.72 official URL and monitor provenance corrections
+        if: env.SOURCE_VERSION == '0.05.71' && env.GENERATED_072_SOURCE != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile patches/apply_0_05_72_monitor_and_url_repairs.py
+          python3 patches/apply_0_05_72_monitor_and_url_repairs.py "$ANDROID_PROJECT_DIR"
+          grep -q 'versionName = "0.05.72"' "$ANDROID_PROJECT_DIR/app/build.gradle.kts"
+          grep -q 'versionCode = 214' "$ANDROID_PROJECT_DIR/app/build.gradle.kts"
+          echo "APP_VERSION=0.05.72" >> "$GITHUB_ENV"
+          echo "SOURCE_VERSION=0.05.72" >> "$GITHUB_ENV"
+          echo "GENERATED_072_SOURCE=true" >> "$GITHUB_ENV"
+          {
+            echo "## Prepared SmartphoneAdvisor 0.05.72"
+            echo ""
+            echo "- Repair ten broken official AU/DOCOMO sales URLs without changing prices or availability."
+            echo "- Record selected source ZIP filename/SHA-256, app versionName and catalog generatedFrom in monitor reports."
+            echo "- Regenerate catalog-derived price-gap CSV/summary after URL updates."
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+
       # --------------------------------------------------
       # 6. Python regression tests
       # --------------------------------------------------
@@ -2194,7 +2216,7 @@ jobs:
       # 10.4998. Package validated 0.05.70 source
       # --------------------------------------------------
       - name: Package validated 0.05.70 source ZIP
-        if: success() && env.GENERATED_070_SOURCE == 'true'
+        if: success() && env.GENERATED_070_SOURCE == 'true' && env.GENERATED_071_SOURCE != 'true' && env.GENERATED_071_SOURCE != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -2232,7 +2254,7 @@ jobs:
       # 10.4999. Package validated 0.05.71 source
       # --------------------------------------------------
       - name: Package validated 0.05.71 source ZIP
-        if: success() && env.GENERATED_071_SOURCE == 'true'
+        if: success() && env.GENERATED_071_SOURCE == 'true' && env.GENERATED_072_SOURCE != 'true' && env.GENERATED_072_SOURCE != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -2262,6 +2284,44 @@ jobs:
             echo "## Validated 0.05.71 source archive prepared"
             echo ""
             echo "- File: SmartphoneAdvisor_0.05.71_source.zip"
+            echo "- SHA-256: `$ZIP_SHA256`"
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # --------------------------------------------------
+      # 10.5000. Package validated 0.05.72 source
+      # --------------------------------------------------
+      - name: Package validated 0.05.72 source ZIP
+        if: success() && env.GENERATED_072_SOURCE == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          PACKAGE="$GITHUB_WORKSPACE/SmartphoneAdvisor_0.05.72_source.zip"
+          python3 - <<'PY'
+          import os, zipfile
+          from pathlib import Path
+          root = Path(os.environ["ANDROID_PROJECT_DIR"])
+          package = Path(os.environ["GITHUB_WORKSPACE"]) / "SmartphoneAdvisor_0.05.72_source.zip"
+          with zipfile.ZipFile(package, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+              for path in sorted(root.rglob("*")):
+                  if not path.is_file():
+                      continue
+                  rel = path.relative_to(root)
+                  if any(part in {".git", ".gradle", "build", "__pycache__"} for part in rel.parts) or path.suffix == ".pyc":
+                      continue
+                  archive.write(path, rel.as_posix())
+          with zipfile.ZipFile(package) as archive:
+              bad = archive.testzip()
+              if bad:
+                  raise SystemExit(f"ZIP integrity failure: {bad}")
+          PY
+          ZIP_SHA256="$(sha256sum "$PACKAGE" | awk '{print $1}')"
+          echo "SOURCE_ZIP=$PACKAGE" >> "$GITHUB_ENV"
+          echo "SOURCE_ZIP_SHA256=$ZIP_SHA256" >> "$GITHUB_ENV"
+          {
+            echo "## Validated 0.05.72 source archive prepared"
+            echo ""
+            echo "- File: SmartphoneAdvisor_0.05.72_source.zip"
             echo "- SHA-256: `$ZIP_SHA256`"
             echo ""
           } >> "$GITHUB_STEP_SUMMARY"
@@ -2413,6 +2473,18 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: SmartphoneAdvisor-source-0.05.71
+          path: ${{ env.SOURCE_ZIP }}
+          if-no-files-found: error
+          retention-days: 30
+
+      # --------------------------------------------------
+      # 10.79. Upload validated 0.05.72 source ZIP
+      # --------------------------------------------------
+      - name: Upload validated 0.05.72 source ZIP
+        if: success() && env.GENERATED_072_SOURCE == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: SmartphoneAdvisor-source-0.05.72
           path: ${{ env.SOURCE_ZIP }}
           if-no-files-found: error
           retention-days: 30
