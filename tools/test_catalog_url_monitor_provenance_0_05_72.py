@@ -42,7 +42,7 @@ with tempfile.TemporaryDirectory() as tmp:
             "sales": [{"channel": "DOCOMO", "url": "https://www.docomo.ne.jp/p/"}]}]
     }]}), encoding="utf-8")
     def fetch(url, timeout=12):
-        return 200, b"<html><body>99,800円</body></html>", "text/html"
+        return 200, "<html><body>99,800円</body></html>".encode("utf-8"), "text/html"
     report = monitor.run_monitor(
         fixture, tmp / "state.json", tmp / "report.json", limit=1, fetcher=fetch,
         source_zip="SmartphoneAdvisor_0.05.72_source.zip",
