@@ -13,7 +13,7 @@ assert catalog["counts"] == {
     "variants": 339,
     "salesListings": 649,
     "priceOptions": 337,
-    "auditFindings": 120,
+    "auditFindings": 121,
 }
 
 arrows = [p for p in catalog["phones"] if p["id"] == "FCNT:arrows Alpha:2025"]
