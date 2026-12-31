@@ -48,7 +48,7 @@ def main() -> None:
     )
     old_record = '''        Record("Motorola", "signature", "motorola signature", "ANDROID", 2026, listOf(Variant(256, 12)),
             osaifu = SupportStatus.SUPPORTED, waterproof = SupportStatus.SUPPORTED, wireless = SupportStatus.SUPPORTED,
-            batterySpecs = BatteryTemplate(5200, 90, SupportStatus.SUPPORTED, null, "モトローラ公式"))'''
+            batterySpecs = BatteryTemplate(5200, 90, SupportStatus.SUPPORTED, null, "モトローラ公式（Qi 15W対応）"))'''
     new_record = '''        Record("Motorola", "signature", "motorola signature", "ANDROID", 2026, listOf(Variant(256, 12)),
             osaifu = SupportStatus.SUPPORTED, waterproof = SupportStatus.SUPPORTED, wireless = SupportStatus.SUPPORTED,
             fingerprint = SupportStatus.SUPPORTED,
