@@ -491,3 +491,13 @@
 - 関連コミット: helper追加 `c747fc2c37c777007bacc0b9e13478e093cd7c9b`、workflow変更 `a92374c5181a31df5c8044b58da1fd87157a0e11`、例外処理修正 `6a16f8794287d9db85e83547731451063bda02d9`。
 - GitHub connector経由のContents APIコミット後、該当pushイベントのworkflow runは取得できていない。GitHub Actions上でヘルパーが実行された事実、復元候補が一意であること、0.05.70のPython/JVM/Gradle/Android emulator検証はすべて未確認。したがって0.05.70は依然未検証で、カタログ反映完了とは扱わない。
 - 次工程: workflow_dispatchまたはGitHub Actions上の実行を成立させ、ヘルパーの候補件数・復元スクリプトのSHA・46件の変更差分を確認。続いてPython回帰、JVM、Android emulator、APK/source artifactまで確認する。
+
+
+## 2027-01-01 再開：監視結果レビューと国内SKU/価格照合
+- 最新main commit確認時点: 286cefb15b0d89f7c842563c392c6a49a85291eb。Android Run #308 (ID 52811165429) は0.05.70 RAMパッチ復元候補が3件となり停止。Python/JVM/Gradle/Android emulatorは未実施。0.05.69を最後のCI成功基準として維持。
+- Catalog monitor Run #21 (ID 52856849366) は成功。artifact 18284103104の実レポート: 公式URL311件中40件確認、29件がページhash変更候補、10件取得エラー、phones.json変更なし。29件はページ内容差分であり、仕様/価格変更の確定ではない。404は10 URL。レポートcatalogVersionが0.05.58と記載される一方、同じcommitのAndroid run #308は0.05.69 ZIPを選択しており、監視入力のバージョン/ハッシュ追跡に不整合疑い。入力ZIP名・SHA・generatedFromをレポートへ記録する必要。
+- 0.05.69 phones.json実データを展開監査。arrows Alpha (2025) FCNT:arrows Alpha:2025 は12GB/256GB variantにDOCOMO F-51F販売行が誤紐付け。FCNT公式F-51F仕様・発売発表は12GB/512GBのみ。512GB variantへの販売行移管が必要。au +1 collectionは2025-12-12発売/KDDI/12+512GBを公式確認。5,000円税抜の割引は期間限定キャンペーンなので通常価格に使わない。JSON変更は未実施。
+- OPPO Find X9 16GB/512GB: 0.05.69にAU/Y_MOBILE販売行はあるがpriceOptions 0件。OPPO Japan公式SIMフリー販売ページの通常表示価格159,800円（税込）を確認。10,000円OFFクーポンは除外。SIMフリー価格をキャリア販売行に誤帰属させない。カタログ反映未実施。
+- arrows Alpha2 F-51G/M10: FCNT公式で8GB/256GBと12GB/512GBの両方を確認。既存variant構成と一致。IIJmio 12/512の118,800円は既存登録済みのため重複追加しない。DOCOMO 12/512価格は未確認。
+- 詳細台帳: docs/CATALOG_MONITOR_AND_SKU_REVIEW_2027-01-01.md。
+- 次: arrows Alpha F-51F販売行の安全な移管と256GB variant根拠確認、au +1 collection分類/通常価格調査、Find X9 SIMフリー販売行の登録要否判定、404 URL置換監査、監視レポート入力source SHA追跡改善。実機テスト保留。0.05.70は復元候補が3件のため未検証。
