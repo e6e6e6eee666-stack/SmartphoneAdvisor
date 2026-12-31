@@ -49,7 +49,7 @@ if len(encoded) % 4 != 3:
 if not encoded.endswith("=="):
     raise SystemExit("Unexpected Base64 padding; refusing heuristic repair")
 
-matches = []
+matches_by_source_sha = {}
 for position in range(len(encoded) + 1):
     prefix = encoded[:position]
     suffix = encoded[position:]
@@ -97,12 +97,16 @@ for position in range(len(encoded) + 1):
                 continue
             output_sha = hashlib.sha256(trial_phones.read_bytes()).hexdigest()
             if output_sha == EXPECTED_OUTPUT_PHONES_SHA256:
-                matches.append((position, character, source, output_sha))
+                source_sha = hashlib.sha256(source).hexdigest()
+                matches_by_source_sha.setdefault(
+                    source_sha, (position, character, source, output_sha)
+                )
 
+matches = list(matches_by_source_sha.values())
 if len(matches) != 1:
     raise SystemExit(
-        "Expected exactly one candidate reproducing the audited phones.json SHA-256; "
-        f"found {len(matches)}. No patch was written."
+        "Expected exactly one unique patch source reproducing the audited phones.json SHA-256; "
+        f"found {len(matches)} unique source contents. No patch was written."
     )
 
 position, character, source, output_sha = matches[0]
