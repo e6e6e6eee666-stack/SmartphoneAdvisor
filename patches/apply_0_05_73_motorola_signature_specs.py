@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
 """Apply the evidence-backed motorola signature specification completion for 0.05.73."""
 from __future__ import annotations
+import csv
+import hashlib
+import json
+import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -93,6 +98,40 @@ def main() -> None:
     p = phones.read_text(encoding="utf-8")
     p = replace_once(p, "SmartphoneAdvisor 0.05.72; 2027-01-01", "SmartphoneAdvisor 0.05.73; 2027-01-01", "catalog generatedFrom")
     phones.write_text(p, encoding="utf-8")
+
+    # Rebuild catalog-derived price-gap snapshots after changing phones.json metadata.
+    catalog_data = json.loads(phones.read_text(encoding="utf-8"))
+    catalog_raw = phones.read_bytes()
+    gap_rows = []
+    for phone in catalog_data["phones"]:
+        for variant in phone.get("variants", []):
+            for sale in variant.get("sales", []):
+                if sale.get("priceOptions"):
+                    continue
+                gap_rows.append({
+                    "releaseYear": phone.get("releaseYear", ""),
+                    "manufacturer": phone.get("manufacturer", ""),
+                    "model": phone.get("model", ""),
+                    "storageGb": variant.get("storageGb", ""),
+                    "channel": sale.get("channel", ""),
+                    "retailer": sale.get("retailer", ""),
+                    "availability": sale.get("availability", ""),
+                    "salesUrl": sale.get("url", ""),
+                })
+    gap_csv = project / "CATALOG_PRICE_GAP_AUDIT_2026-12-10.csv"
+    fields = ["releaseYear", "manufacturer", "model", "storageGb", "channel", "retailer", "availability", "salesUrl"]
+    with gap_csv.open("w", encoding="utf-8-sig", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(gap_rows)
+    summary_path = project / "AUDIT_PRICE_GAP_COMPLETION_2026-12-10.md"
+    summary = summary_path.read_text(encoding="utf-8")
+    digest = hashlib.sha256(catalog_raw).hexdigest()
+    summary = re.sub(r"(?m)^- 2026年モデル：\\d+件$", f"- 2026年モデル：{sum(1 for row in gap_rows if str(row['releaseYear']) == '2026')}件", summary)
+    summary = re.sub(r"(?m)^- 全年：\\d+件$", f"- 全年：{len(gap_rows)}件", summary)
+    summary = re.sub(r"(?m)^- phones.json SHA-256：`[0-9a-f]+`$", f"- phones.json SHA-256：`{digest}`", summary)
+    summary_path.write_text(summary, encoding="utf-8")
+    subprocess.run(["python3", "tools/audit_price_gap_followup_0_04_96.py"], cwd=project, check=True)
 
     for rel in (
         "tools/test_catalog_expansion_motorola_signature_0_05_73.py",
