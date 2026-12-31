@@ -283,15 +283,15 @@ new_test = '''
                 "catalogGeneratedFrom": "fixture-catalog-0.05.70",
             })
 '''
+if "def test_report_records_source_archive_identity" not in test_text:
+    test_text = test_text.replace(
+        '\n\nif __name__ == "__main__":',
+        '\n' + new_test + '\n\nif __name__ == "__main__":',
+        1
+    )
     if "def test_report_records_source_archive_identity" not in test_text:
-        test_text = test_text.replace(
-            '\n\nif __name__ == "__main__":',
-            '\n' + new_test + '\n\nif __name__ == "__main__":',
-            1
-        )
-        if "def test_report_records_source_archive_identity" not in test_text:
-            raise SystemExit("Failed to add monitor source provenance regression test")
-        monitor_test.write_text(test_text, encoding="utf-8")
+        raise SystemExit("Failed to add monitor source provenance regression test")
+    monitor_test.write_text(test_text, encoding="utf-8")
 print("0.05.71 catalog SKU corrections applied")
 print(json.dumps(catalog["counts"], ensure_ascii=False, sort_keys=True))
 print("Moved DOCOMO F-51F to 12GB/512GB and removed unsupported 12GB/256GB variant")
