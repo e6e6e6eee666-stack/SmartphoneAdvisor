@@ -2316,29 +2316,45 @@ jobs:
               with urllib.request.urlopen(req, timeout=60) as response:
                   return json.loads(response.read())
 
-          existing_sha = None
-          try:
-              existing = request(endpoint + "?ref=" + branch)
-              existing_sha = existing.get("sha")
+          import time
+          committed = False
+          for attempt in range(1, 6):
+              existing_sha = None
+              try:
+                  existing = request(endpoint + "?ref=" + branch)
+                  existing_sha = existing.get("sha")
+              except urllib.error.HTTPError as exc:
+                  if exc.code != 404:
+                      raise
+
               if existing_sha == blob_sha:
                   print(f"{target} already matches the validated archive; no commit needed.")
-                  raise SystemExit(0)
-          except urllib.error.HTTPError as exc:
-              if exc.code != 404:
-                  raise
+                  committed = True
+                  break
 
-          payload = {
-              "message": f"Add validated SmartphoneAdvisor {source_version} source archive",
-              "content": base64.b64encode(data).decode("ascii"),
-              "branch": branch,
-          }
-          if existing_sha:
-              payload["sha"] = existing_sha
+              payload = {
+                  "message": f"Add validated SmartphoneAdvisor {source_version} source archive",
+                  "content": base64.b64encode(data).decode("ascii"),
+                  "branch": branch,
+              }
+              if existing_sha:
+                  payload["sha"] = existing_sha
 
-          result = request(endpoint, method="PUT", payload=payload)
-          print(f"Committed {target}")
-          print(f"Git commit: {result['commit']['sha']}")
-          print(f"Git blob: {result['content']['sha']}")
+              try:
+                  result = request(endpoint, method="PUT", payload=payload)
+                  print(f"Committed {target}")
+                  print(f"Git commit: {result['commit']['sha']}")
+                  print(f"Git blob: {result['content']['sha']}")
+                  committed = True
+                  break
+              except urllib.error.HTTPError as exc:
+                  if exc.code != 409 or attempt == 5:
+                      raise
+                  print(f"Concurrent branch update while committing {target}; refreshing SHA and retrying ({attempt}/5).")
+                  time.sleep(2)
+
+          if not committed:
+              raise SystemExit(f"Could not commit {target} after 5 conflict-safe attempts.")
           PY
 
       # --------------------------------------------------
