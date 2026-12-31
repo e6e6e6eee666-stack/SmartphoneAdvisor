@@ -19,7 +19,8 @@ for token in (
     'SoftwareTemplate("Android 16 at launch; Android 17 manual dated 2026-10-16", 7, "2033-02-28"',
     'ComputeTemplate("Snapdragon 8 Elite Gen 5 for Galaxy", null, "Octa-core; 4.74GHz + 3.6GHz", 4740',
     'headphone = SupportStatus.NOT_SUPPORTED',
-    'wireless = SupportStatus.SUPPORTED',\n    'Samsung claims approximately 29% better thermal performance vs Galaxy S25',
+    'wireless = SupportStatus.SUPPORTED',
+    'Samsung claims approximately 29% better thermal performance vs Galaxy S25',
 ):
     assert token in record, f"Galaxy S26+ record missing: {token}"
 assert 'db.phoneDao().getComputeSpecs(variantId) == null' in catalog
