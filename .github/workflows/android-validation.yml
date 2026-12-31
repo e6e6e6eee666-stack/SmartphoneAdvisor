@@ -1598,6 +1598,28 @@ jobs:
             echo ""
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # 6.010. Add verified Galaxy S26+ Japan specifications (0.05.74)
+      - name: Prepare 0.05.74 Galaxy S26+ official specifications
+        if: env.SOURCE_VERSION == '0.05.73' && env.GENERATED_074_SOURCE != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile patches/apply_0_05_74_galaxy_s26_plus_specs.py
+          python3 patches/apply_0_05_74_galaxy_s26_plus_specs.py "$ANDROID_PROJECT_DIR"
+          grep -q 'versionName = "0.05.74"' "$ANDROID_PROJECT_DIR/app/build.gradle.kts"
+          grep -q 'versionCode = 216' "$ANDROID_PROJECT_DIR/app/build.gradle.kts"
+          echo "APP_VERSION=0.05.74" >> "$GITHUB_ENV"
+          echo "SOURCE_VERSION=0.05.74" >> "$GITHUB_ENV"
+          echo "GENERATED_074_SOURCE=true" >> "$GITHUB_ENV"
+          {
+            echo "## Prepared SmartphoneAdvisor 0.05.74"
+            echo ""
+            echo "- Complete Japan Galaxy S26+ 12GB/256GB and 12GB/512GB body, display, camera, battery, connectivity, software and SoC fields from Samsung Japan official sources."
+            echo "- Preserve unknown GPU/RAM/storage technologies and unconfirmed wireless maximum output as unfilled."
+            echo "- Regenerate price-gap audit snapshots and JSON hash metadata without changing price or sales rows."
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+
       # --------------------------------------------------
       # 6. Python regression tests
       # --------------------------------------------------
@@ -2357,7 +2379,7 @@ jobs:
       # 10.5001. Package validated 0.05.73 source
       # --------------------------------------------------
       - name: Package validated 0.05.73 source ZIP
-        if: success() && env.GENERATED_073_SOURCE == 'true'
+        if: success() && env.GENERATED_073_SOURCE == 'true' && env.GENERATED_074_SOURCE != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -2387,6 +2409,44 @@ jobs:
             echo "## Validated 0.05.73 source archive prepared"
             echo ""
             echo "- File: SmartphoneAdvisor_0.05.73_source.zip"
+            echo "- SHA-256: `$ZIP_SHA256`"
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # --------------------------------------------------
+      # 10.5002. Package validated 0.05.74 source
+      # --------------------------------------------------
+      - name: Package validated 0.05.74 source ZIP
+        if: success() && env.GENERATED_074_SOURCE == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          PACKAGE="$GITHUB_WORKSPACE/SmartphoneAdvisor_0.05.74_source.zip"
+          python3 - <<'PY'
+          import os, zipfile
+          from pathlib import Path
+          root = Path(os.environ["ANDROID_PROJECT_DIR"])
+          package = Path(os.environ["GITHUB_WORKSPACE"]) / "SmartphoneAdvisor_0.05.74_source.zip"
+          with zipfile.ZipFile(package, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+              for path in sorted(root.rglob("*")):
+                  if not path.is_file():
+                      continue
+                  rel = path.relative_to(root)
+                  if any(part in {".git", ".gradle", "build", "__pycache__"} for part in rel.parts) or path.suffix == ".pyc":
+                      continue
+                  archive.write(path, rel.as_posix())
+          with zipfile.ZipFile(package) as archive:
+              bad = archive.testzip()
+              if bad:
+                  raise SystemExit(f"ZIP integrity failure: {bad}")
+          PY
+          ZIP_SHA256="$(sha256sum "$PACKAGE" | awk '{print $1}')"
+          echo "SOURCE_ZIP=$PACKAGE" >> "$GITHUB_ENV"
+          echo "SOURCE_ZIP_SHA256=$ZIP_SHA256" >> "$GITHUB_ENV"
+          {
+            echo "## Validated 0.05.74 source archive prepared"
+            echo ""
+            echo "- File: SmartphoneAdvisor_0.05.74_source.zip"
             echo "- SHA-256: `$ZIP_SHA256`"
             echo ""
           } >> "$GITHUB_STEP_SUMMARY"
@@ -2558,10 +2618,22 @@ jobs:
       # 10.80. Upload validated 0.05.73 source ZIP
       # --------------------------------------------------
       - name: Upload validated 0.05.73 source ZIP
-        if: success() && env.GENERATED_073_SOURCE == 'true'
+        if: success() && env.GENERATED_073_SOURCE == 'true' && env.GENERATED_074_SOURCE != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: SmartphoneAdvisor-source-0.05.73
+          path: ${{ env.SOURCE_ZIP }}
+          if-no-files-found: error
+          retention-days: 30
+
+      # --------------------------------------------------
+      # 10.81. Upload validated 0.05.74 source ZIP
+      # --------------------------------------------------
+      - name: Upload validated 0.05.74 source ZIP
+        if: success() && env.GENERATED_074_SOURCE == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: SmartphoneAdvisor-source-0.05.74
           path: ${{ env.SOURCE_ZIP }}
           if-no-files-found: error
           retention-days: 30
