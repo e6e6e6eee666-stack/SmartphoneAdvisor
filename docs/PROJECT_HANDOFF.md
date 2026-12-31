@@ -536,3 +536,15 @@
 - 0.05.71の期待集計は210 models / 339 variants / 649 sales listings / 337 price options / 122 audit findingsへ更新。0.05.71回帰テストに10旧URLの消失と10新URLの存在確認を追加。価格欠損CSV/summaryはJSON書込み後に再生成する。
 - 関連commit: patch 252b3badadbeab090f2ac4566a46dd14e72564ef、regression test 23418eba237c8f3d059795a95fe706f5d415f93e、catalog evidence doc e810fd1692279a2218f2abcc1f18c02aa6297e19。
 - 最新統合CIはcommit 0.05.71全修正反映後に再実行中。Python回帰79/79 PASSはURL追加前のa9649a28版までの確認であり、URL修正・監視証跡追加後の79テストは再確認が必要。Android build/JVM/emulatorも最新commitでの最終結果は未確定。
+
+
+## 2027-01-01 正式検証済み版確定：0.05.71
+- GitHub Actions Run #322 (ID 53045428630, commit a9649a28a829dd67b0834114702e9ac95613529f) は総合success。0.05.70 RAM補完、0.05.71 SKU/価格修正、Python回帰79/79 PASS、APK build PASS、JVM unit tests PASS、Android instrumented tests PASS、source ZIP package/commit/upload PASS。
+- 検証済みsource archive: SmartphoneAdvisor_0.05.71_source.zip。内部ZIP SHA-256: 33a86e2a3e06bfd3f0b1038a02ca2994a5fa089830b5a66671aeac6b3d49a4e9。app versionCode 213 / versionName 0.05.71。phones.json generatedFrom SmartphoneAdvisor 0.05.71; 2027-01-01。集計210 models / 339 variants / 649 sales listings / 337 price options / 121 audit findings。
+- arrows Alpha F-51F 12GB/512GBへの移管、DOCOMO通常価格89,540円、OPPO Find X9 SIM_FREE公式行159,800円が検証済み。au +1 collectionは価格未登録のまま。
+- 0.05.71は正式なCI成功基準。実機テストはまだ行わない。
+- 0.05.71完成後に追加で見つかった監視Run #21の10個のHTTP 404公式URLと、監視レポートに入力ZIP identityがない問題は、0.05.71へ後付けせず次版0.05.72として分離。0.05.71 patch/test/docは成功commit a9649a28時点の内容に復元済み。
+- 0.05.72 patch: patches/apply_0_05_72_monitor_and_url_repairs.py。追加test: tools/test_catalog_url_monitor_provenance_0_05_72.py。証跡: docs/CATALOG_URL_MONITOR_REPAIRS_0.05.72_2027-01-01.md。workflowに0.05.72 apply/build/package/uploadを追加予定。新しいsource archiveはまだ未生成・未検証。
+- 0.05.72では10旧URLの全該当販売行を公式新URLへ変更し、価格/容量/販売状態は変更しない。monitor JSONにsourceArchive.fileName / sha256 / appVersion / catalogGeneratedFromを追加。catalogVersionは引き続きgeneratedFrom値。
+- 0.05.72 expected counts: 210 / 339 / 649 / 337 / 122 (models / variants / sales / price options / audit findings)。
+- 次: 0.05.72のCIでpatch実行・Python回帰・Android build/JVM/instrumented tests・source ZIP SHAを確認。次回catalog monitor実行でsourceArchive metadataを確認。実機テストは引き続き保留。
