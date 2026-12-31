@@ -175,6 +175,92 @@ project_tools.mkdir(parents=True, exist_ok=True)
 project_docs.mkdir(parents=True, exist_ok=True)
 (project_tools / test_source.name).write_bytes(test_source.read_bytes())
 (project_docs / doc_source.name).write_bytes(doc_source.read_bytes())
+
+# Distinguish app release version from catalog generatedFrom in future monitor reports.
+monitor_path = project_tools / "catalog_auto_monitor.py"
+monitor_text = monitor_path.read_text(encoding="utf-8")
+replacements = [
+    (
+        "limit: int = DEFAULT_LIMIT, timeout: int = 12, fetcher=fetch_page) -> dict:",
+        "limit: int = DEFAULT_LIMIT, timeout: int = 12, fetcher=fetch_page,\n"
+        "                source_zip: str | None = None, source_zip_sha256: str | None = None,\n"
+        "                app_version: str | None = None) -> dict:"
+    ),
+    (
+        '"catalogVersion": catalog.get("generatedFrom", "UNKNOWN"),',
+        '"catalogVersion": catalog.get("generatedFrom", "UNKNOWN"),\n'
+        '        "sourceArchive": {\n'
+        '            "fileName": source_zip, "sha256": source_zip_sha256,\n'
+        '            "appVersion": app_version,\n'
+        '            "catalogGeneratedFrom": catalog.get("generatedFrom", "UNKNOWN"),\n'
+        '        },'
+    ),
+    (
+        'f"- 実行日時: {now}", f"- 公式URL総数: {len(sources)}",',
+        'f"- 実行日時: {now}",\n'
+        '        f"- ソースZIP: {source_zip or \'UNKNOWN\'}",\n'
+        '        f"- ソースZIP SHA-256: {source_zip_sha256 or \'UNKNOWN\'}",\n'
+        '        f"- アプリversionName: {app_version or \'UNKNOWN\'}",\n'
+        '        f"- カタログgeneratedFrom: {catalog.get(\'generatedFrom\', \'UNKNOWN\')}",\n'
+        '        f"- 公式URL総数: {len(sources)}",'
+    ),
+    (
+        'parser.add_argument("--timeout", type=int, default=12)\n'
+        '    args = parser.parse_args()',
+        'parser.add_argument("--timeout", type=int, default=12)\n'
+        '    parser.add_argument("--source-zip", type=str, default=None)\n'
+        '    parser.add_argument("--source-zip-sha256", type=str, default=None)\n'
+        '    parser.add_argument("--app-version", type=str, default=None)\n'
+        '    args = parser.parse_args()'
+    ),
+    (
+        'report = run_monitor(args.catalog, args.state, args.report, args.limit, args.timeout)',
+        'report = run_monitor(args.catalog, args.state, args.report, args.limit, args.timeout,\n'
+        '                         source_zip=args.source_zip, source_zip_sha256=args.source_zip_sha256,\n'
+        '                         app_version=args.app_version)'
+    )
+]
+for before, after in replacements:
+    if monitor_text.count(before) != 1:
+        raise SystemExit(f"catalog monitor metadata patch anchor mismatch: {before[:90]!r}")
+    monitor_text = monitor_text.replace(before, after, 1)
+monitor_path.write_text(monitor_text, encoding="utf-8")
+
+monitor_test = project_tools / "test_catalog_auto_monitor_0_05_45.py"
+test_text = monitor_test.read_text(encoding="utf-8")
+new_test = '''
+    def test_report_records_source_archive_identity(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            catalog = tmp / "phones.json"
+            catalog.write_text(json.dumps({"generatedFrom": "fixture-catalog-0.05.70", "counts": {}, "phones": [{
+                "manufacturer": "Maker", "model": "Phone A", "variants": [{"storageGb": 128,
+                    "sales": [{"channel": "DOCOMO", "url": "https://www.docomo.ne.jp/p/"}]}]
+            }]}), encoding="utf-8")
+            def fake_fetch(url, timeout=12):
+                return 200, b"<html><body>99,800円</body></html>", "text/html"
+            report = monitor.run_monitor(
+                catalog, tmp / "state.json", tmp / "report.json", limit=1,
+                fetcher=fake_fetch, source_zip="SmartphoneAdvisor_0.05.70_source.zip",
+                source_zip_sha256="abc123", app_version="0.05.70"
+            )
+            self.assertEqual(report["catalogVersion"], "fixture-catalog-0.05.70")
+            self.assertEqual(report["sourceArchive"], {
+                "fileName": "SmartphoneAdvisor_0.05.70_source.zip",
+                "sha256": "abc123",
+                "appVersion": "0.05.70",
+                "catalogGeneratedFrom": "fixture-catalog-0.05.70",
+            })
+'''
+    if "def test_report_records_source_archive_identity" not in test_text:
+        test_text = test_text.replace(
+            '\n\nif __name__ == "__main__":',
+            '\n' + new_test + '\n\nif __name__ == "__main__":',
+            1
+        )
+        if "def test_report_records_source_archive_identity" not in test_text:
+            raise SystemExit("Failed to add monitor source provenance regression test")
+        monitor_test.write_text(test_text, encoding="utf-8")
 print("0.05.71 catalog SKU corrections applied")
 print(json.dumps(catalog["counts"], ensure_ascii=False, sort_keys=True))
 print("Moved DOCOMO F-51F to 12GB/512GB and removed unsupported 12GB/256GB variant")
