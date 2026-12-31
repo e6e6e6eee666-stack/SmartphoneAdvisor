@@ -28,6 +28,11 @@
 
 Markdownレポートにも同じ情報を出力。workflowは選択したZIPのSHA-256とapp versionNameを取得し、監視ツールに渡す。
 
+## 追加したアプリ側リンク分類・履歴回帰補正
+- ドコモiPhone 17 Pro/Pro Maxおよび18 Pro/Pro Maxは、それぞれ共通の公式製品ページを使うため、MainActivityの安全な外部リンク分類に `www.docomo.ne.jp` と `/iphone/17-pro`・`/iphone/18-pro` を追加。
+- 過去の販売URLスナップショットは旧URLのまま検証し、現行phones.jsonのiPhone 18 Pro DOCOMO販売行のみ新URLを許容するよう、歴史的販売回帰テストを分離して更新。
+- 監視元fixtureのHTML本文はUTF-8 bytesへ明示変換し、非ASCII bytes literalによるテスト構文エラーを防止。
+
 ## 3. 0.05.72期待カタログ集計
 - phoneModels: 210
 - variants: 339
