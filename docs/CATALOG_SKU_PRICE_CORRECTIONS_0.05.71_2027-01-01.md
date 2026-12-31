@@ -30,7 +30,7 @@
 - variants: 339
 - salesListings: 649
 - priceOptions: 337
-- auditFindings: 120
+- auditFindings: 121
 
 ## 検証
 - パッチは0.05.70 / versionCode 212を前提とし、モデルID・容量・販売行・重複・既存価格を検査してから変更する。
