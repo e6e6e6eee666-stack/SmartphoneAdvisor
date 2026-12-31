@@ -555,3 +555,13 @@
 - Run #341の初回0.05.72検証では3件FAIL（共有DOCOMO URL分類、現行iPhone 18 Pro 2TB DOCOMO URL、UTF-8 bytes fixture）。Run #346では最初の2件が解消し、残ったUTF-8 fixtureだけがFAIL。bytes literalをUTF-8 encodeへ修正した最新Run #348ではPython suite PASS。
 - Run #348確認時点で「Build APK and run JVM unit tests」step 32がin_progress。Android build/JVM/instrumented test、0.05.72 source ZIP作成/commit/uploadはまだ未確認。Run全体を成功扱いしない。
 - 0.05.72の最終source archiveは未生成。Run #348の完了を確認し、必要なら後続の直列化されたRun #349以降でsource ZIP保存と最終検証を確認する。
+
+## 2027-01-01 0.05.72正式検証完了・ソースZIP照合
+- GitHub Actions Run #348 (ID 53046637570 / tested commit 4261f9432ce0d009a965ed2231e5ec0f3e11e716) は completed/success。Python回帰79/79 PASS、APK build PASS、JVM unit tests PASS、Android instrumented tests PASS。0.05.72 source ZIP package/commit/upload PASS、APK upload PASS、test report upload PASS。
+- GitHub mainに検証済みソースZIPを登録したbot commit: bdbafe54957faa80b35ff9fba751615cc58d2ebf（2026-12-31T22:18:08Z）。branch mainの先頭で確認。
+- artifact: SmartphoneAdvisor-source-0.05.72 (ID 18363202336)。ダウンロードした外側artifact ZIP SHA-256: 410ec5894b8213fd46c603360b7393eb551c427706fb6d31c6481c66c192dc97。内包する正本 SmartphoneAdvisor_0.05.72_source.zip SHA-256: 160b0c35e52d16f3d8d7d2ffa4e1d5817ebe5690877723dc59233915aa84936c。内包ZIP CRC正常、1030 entries。
+- 実ソース照合: versionCode=214 / versionName=0.05.72。phones.json generatedFrom=SmartphoneAdvisor 0.05.72; 2027-01-01。counts: 210 phoneModels / 339 variants / 649 salesListings / 337 priceOptions / 122 auditFindings。
+- 404修正後URLの現行JSON内出現件数: au Galaxy S26 Ultra 3、au らくらくスマートフォン Lite 1、au Xperia 1 VIII 1、DOCOMO iPhone Air 3、iPhone 17 1、iPhone 17e 2、iPhone 17 Pro/Pro Max共通URL 6、iPhone 18 Pro/Pro Max共通URL 8。合計25販売行が新URLを参照。旧URL履歴は歴史的監査テスト用に保持し、現行JSONの該当販売行を更新。
+- 0.05.72は正式なCI成功版。run #348でテストしたcommitと、その後GitHub Actions botがZIPを追加したmain先頭commitを区別する。source ZIPはrun #348で生成・検証したもの。
+- Catalog monitor provenance機能は0.05.72 source内に含まれるが、修正後の定期monitorが実際に走りsourceArchive.fileName/SHA/appVersion/catalogGeneratedFromをレポートへ出力した実績はまだ未確認。次回予定実行後にartifactを確認する。
+- 実機テストは引き続きユーザー指示により保留。次工程はcatalog monitorの入力provenance実績確認、続いて既存210機種の未確認仕様・性能測定・国内SKU/通常価格の根拠付き補完。未確認項目をゼロと誤認せず、UNKNOWN相当の状態を明示し、未確認値を診断・比較に混入させない。
