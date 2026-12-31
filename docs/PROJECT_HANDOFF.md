@@ -575,3 +575,13 @@
 - 0.05.73 workflow patchは versionCode 215 / versionName 0.05.73を設定し、Python回帰・APK/JVM・Android emulator・source ZIP作成/commit/uploadへ流す構成を追加。0.05.72の後継package/uploadは0.05.73生成時にスキップする。
 - 0.05.73は現時点で候補/未検証。CI run #355 (ID 53048062093) は前の直列CI待ちでpending。regressionのRecord抽出境界に誤りを発見し、run #355起動後にtestを修正commit 8347cee1f4c3e5cbad5f94d81b2e2127a36d2200。run #355が旧testを拾う場合は失敗し得るため、後続の最新HEAD runで修正版を検証する。
 - 次工程: #351/#355以降の直列run結果確認。0.05.73のテスト失敗があればログから修正。CI成功後にZIP内のバージョン/件数/Roomマッピング/ComputeSpecs重複防止を実物照合。続けてGalaxy S26+/Ultra、Xperia 1 VIII、nubia Z80 Ultra、arrows Alpha2等の欠損詳細仕様を公式一次資料で順次補完する。実機テストは引き続き保留。
+
+## 2027-01-01 0.05.73正式検証完了
+- GitHub Actions Run #361 (ID 53048528626 / tested commit 1ab8a4f55e1fbc02f05e0c8a14a3220a5e6c152e) completed/success。Python regression 79/79 PASS、APK build PASS、JVM unit tests PASS、Android instrumented tests PASS、0.05.73 source ZIP package/commit/upload PASS、APK upload PASS。
+- 0.05.73正本artifact: SmartphoneAdvisor-source-0.05.73 (artifact ID 18364890751)。外側artifact ZIP SHA-256: 707f209a2eda10fb7e58ad7ff0b12ec26ea81ff5645c2520281e78d0660f0dbb。内包正本 SmartphoneAdvisor_0.05.73_source.zip SHA-256: 8834d7132737ac42e36aba66e771f487db2f2549b2d8a31ef92c90f9afd93b57。内包ZIP 1,033 entries、CRC検査正常。
+- 実ソース照合: versionCode=215 / versionName=0.05.73。phones.json generatedFrom=SmartphoneAdvisor 0.05.73; 2027-01-01。counts: 210 phoneModels / 339 variants / 649 salesListings / 337 priceOptions / 122 auditFindings。AUDIT_PRICE_GAP_COMPLETION内のphones.json SHA-256が正本JSONと一致。
+- motorola signature 12GB/256GBについて、本体162.1×76.4×6.99mm/186g、6.8型2780×1264 Extreme AMOLED/最大165Hz、50MP×3背面+50MP前面、5200mAh/90W/15W Qi、Wi-Fi 7/Bluetooth 6/5G/nanoSIM+eSIM、Android 16/最大7年、Snapdragon 8 Gen 5/3nm/最大3.8GHz/公式冷却構造をCatalogExpansionからRoomへ登録する内容を反映。GPU正式名、RAM/ストレージ規格、実測性能は未登録のまま。
+- ComputeSpecsEntityは既存行がない場合のみ挿入する。既存compute rowは上書きしない。Python回帰でデータ内容と登録マッピングを検証し、Android emulator testも成功。
+- 初回run #360 (ID 53048324576) はphones.json更新後の価格欠損監査SHA不一致でPython 77/79となった。価格欠損CSV/集計/フォローアップ監査を再生成する処理を0.05.73 patchに追加し、run #361で79/79 PASS。これは検出済み不整合の修正であり、価格や販売件数を変更したものではない。
+- repo側patch scriptの正規表現エスケープを追加修正したcommit aff22493eaad73335bc5aac54641e20208f9a5f6があり、関連run #362はこの時点でpending。0.05.73の正式検証根拠はrun #361とその正本artifact。#362が開始/完了した場合は最新mainとの整合だけ追加確認する。
+- 0.05.72が正式基準版から、0.05.73が新たな正式検証済み版へ更新。次工程はGalaxy S26+の日本向け全詳細仕様の補完を優先し、その後Galaxy S26 Ultra、Xperia 1 VIII、nubia Z80 Ultra、arrows Alpha2を続ける。実機テストは引き続き保留。
