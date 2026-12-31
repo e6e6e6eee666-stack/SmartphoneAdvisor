@@ -19,7 +19,7 @@
 - 変更候補29件はページ内容ハッシュの差分検出であり、製品仕様/価格が変わったことの確定ではない。
 - 監視ポリシーどおり、候補抽出のみでphones.jsonは自動変更されていない。
 - 取得エラー10件はHTTP 404。URL変更/ページ移転/削除を区別する必要があり、販売終了とは断定しない。
-- レポートの catalogVersion は SmartphoneAdvisor 0.05.58; ... と記載される一方、同一commitのAndroid検証run #308は0.05.69 source ZIPを選択している。レポート内のバージョン文字列が実際の監視入力を表しているか未確認。監視レポートに入力ZIP名・SHA-256・実データのgeneratedFromを必ず記録する改善が必要。
+- 監視ツールの catalogVersion はアプリのversionNameではなく、phones.jsonの generatedFrom をそのまま記録する仕様。したがって SmartphoneAdvisor 0.05.58 とアプリversionName 0.05.69 の差は、それ自体では不整合を示さない。問題は、監視レポートに実際の入力ZIP名・SHA-256・app versionNameが含まれず、監視対象ソースの同一性を追跡できなかったこと。0.05.71で sourceArchive メタデータを追加し、ZIP名・SHA-256・app versionName・catalog generatedFromを別々に記録する修正を追加した（次回CI/監視実行で検証）。
 
 ### 404 URL（10件）
 
