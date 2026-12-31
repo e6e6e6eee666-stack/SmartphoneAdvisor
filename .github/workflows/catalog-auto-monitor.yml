@@ -59,8 +59,13 @@ jobs:
           unzip -q "$latest" -d source
           root="$(find source -type f -path '*/app/src/main/assets/phones.json' -print -quit | xargs -r dirname | sed 's#/app/src/main/assets$##')"
           [ -n "$root" ] || { echo "::error::phones.json not found in $latest"; exit 1; }
+          zip_sha256="$(sha256sum "$latest" | awk '{print $1}')"
+          app_version="$(sed -nE 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' "$root/app/build.gradle.kts" | head -n 1)"
+          [ -n "$app_version" ] || { echo "::error::app version not found in extracted source"; exit 1; }
           echo "zip=$latest" >> "$GITHUB_OUTPUT"
           echo "root=$root" >> "$GITHUB_OUTPUT"
+          echo "sha256=$zip_sha256" >> "$GITHUB_OUTPUT"
+          echo "app_version=$app_version" >> "$GITHUB_OUTPUT"
           echo "ready=true" >> "$GITHUB_OUTPUT"
 
       - name: Waiting for initial catalog package
@@ -91,7 +96,10 @@ jobs:
             --catalog "${{ steps.source.outputs.root }}/app/src/main/assets/phones.json" \
             --state .catalog-monitor-state/state.json \
             --report reports/CATALOG_AUTO_MONITOR_REPORT.json \
-            --limit "$SCAN_LIMIT"
+            --limit "$SCAN_LIMIT" \
+            --source-zip "${{ steps.source.outputs.zip }}" \
+            --source-zip-sha256 "${{ steps.source.outputs.sha256 }}" \
+            --app-version "${{ steps.source.outputs.app_version }}"
 
       - name: Upload monitoring report and state
         if: steps.source.outputs.ready == 'true'
