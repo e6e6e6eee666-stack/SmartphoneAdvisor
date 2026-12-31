@@ -522,3 +522,9 @@
 - 0.05.71 expected counts: 210 models / 339 variants / 649 sales listings / 337 price options / 121 audit findings.
 - 0.05.70 source ZIP commitのHTTP 409を受け、workflowのvalidated source ZIP commitを5回までSHA再取得・再試行するよう変更。commit 8f32178af349d9b50e8c13e8371aa9e52da09109。
 - 最新の統合検証はRun #322 (ID 53045428630 / commit a9649a28a829dd67b0834114702e9ac95613529f) queued/in progress時点。retry変更を含むRun #323以降で最終確認する。0.05.71はまだPython/Android/Room/エミュレーター検証未完了。実機テストは保留。
+
+
+## 監視レポートのバージョン表記に関する訂正（2027-01-01）
+- 先の記録で「catalogVersion 0.05.58 とAndroid app 0.05.69の不整合疑い」としたが、これは誤解を招く表現だった。tools/catalog_auto_monitor.py の catalogVersion は app versionName ではなく phones.json の generatedFrom を参照する。したがって両者の値が異なること自体は不整合ではない。
+- 真の不足は、監視レポートが入力ZIP名・SHA-256・アプリversionNameを記録していなかったこと。0.05.71 patchで sourceArchive.fileName / sha256 / appVersion / catalogGeneratedFrom を出力するように変更し、既存の catalogVersion は互換性のため generatedFrom 値のまま維持。監視workflowも入力ZIP SHA-256とapp versionNameを取得してCLI引数に渡すよう変更。
+- 関連commit: 0.05.71 patch 733a09b553f7d67151561ff0be6067510afc1064、catalog monitor workflow 5061225b6be8f7e6bef4d3d651e8f84553d34a6c。修正後の監視workflow実行結果は未確認。
