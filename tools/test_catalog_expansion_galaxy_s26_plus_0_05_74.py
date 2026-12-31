@@ -9,6 +9,7 @@ assert "SmartphoneAdvisor 0.05.74; 2027-01-01" in phones
 start = catalog.index('Record("Samsung", "Galaxy S", "Galaxy S26+"')
 next_record = catalog.find('\n        Record(', start + 1)
 record = catalog[start:next_record if next_record >= 0 else len(catalog)]
+assert record.rstrip().endswith('),'), 'Galaxy S26+ Record must remain comma-separated in records list'
 for token in (
     'Variant(256, 12), Variant(512, 12)',
     'PhysicalTemplate(158.4, 75.8, 7.3, 190.0',
