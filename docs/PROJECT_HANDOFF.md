@@ -528,3 +528,11 @@
 - 先の記録で「catalogVersion 0.05.58 とAndroid app 0.05.69の不整合疑い」としたが、これは誤解を招く表現だった。tools/catalog_auto_monitor.py の catalogVersion は app versionName ではなく phones.json の generatedFrom を参照する。したがって両者の値が異なること自体は不整合ではない。
 - 真の不足は、監視レポートが入力ZIP名・SHA-256・アプリversionNameを記録していなかったこと。0.05.71 patchで sourceArchive.fileName / sha256 / appVersion / catalogGeneratedFrom を出力するように変更し、既存の catalogVersion は互換性のため generatedFrom 値のまま維持。監視workflowも入力ZIP SHA-256とapp versionNameを取得してCLI引数に渡すよう変更。
 - 関連commit: 0.05.71 patch 733a09b553f7d67151561ff0be6067510afc1064、catalog monitor workflow 5061225b6be8f7e6bef4d3d651e8f84553d34a6c。修正後の監視workflow実行結果は未確認。
+
+
+## 2027-01-01 追加：監視元の証跡・公式URL修正
+- catalog monitor reportのcatalogVersionがphones.json.generatedFrom由来であることを確認し、アプリversionNameとの差を不整合とした先の解釈を訂正済み。0.05.71パッチでsource ZIP filename/SHA-256/app versionName/catalog generatedFromを別々に記録する機能と回帰テストを追加。monitor workflowは最新ZIPのSHA-256とapp versionNameを抽出して引数で渡す。実際の定期監視結果はまだ未確認。
+- monitor run #21で404となった10個の公式URLをWebで現行製品ページに照合。au Galaxy S26 Ultra / らくらくスマートフォン Lite / Xperia 1 VIII、DOCOMO iPhone Air / 17 / 17e / 17 Pro / 17 Pro Max / 18 Pro / 18 Pro MaxのURLを0.05.71 patchで更新。該当する全販売行を更新し、価格・容量・在庫/販売状態は変更しない。公式URL修正記録をauditFindingsへ追加。
+- 0.05.71の期待集計は210 models / 339 variants / 649 sales listings / 337 price options / 122 audit findingsへ更新。0.05.71回帰テストに10旧URLの消失と10新URLの存在確認を追加。価格欠損CSV/summaryはJSON書込み後に再生成する。
+- 関連commit: patch 252b3badadbeab090f2ac4566a46dd14e72564ef、regression test 23418eba237c8f3d059795a95fe706f5d415f93e、catalog evidence doc e810fd1692279a2218f2abcc1f18c02aa6297e19。
+- 最新統合CIはcommit 0.05.71全修正反映後に再実行中。Python回帰79/79 PASSはURL追加前のa9649a28版までの確認であり、URL修正・監視証跡追加後の79テストは再確認が必要。Android build/JVM/emulatorも最新commitでの最終結果は未確定。
