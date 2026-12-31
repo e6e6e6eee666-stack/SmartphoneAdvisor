@@ -501,3 +501,15 @@
 - arrows Alpha2 F-51G/M10: FCNT公式で8GB/256GBと12GB/512GBの両方を確認。既存variant構成と一致。IIJmio 12/512の118,800円は既存登録済みのため重複追加しない。DOCOMO 12/512価格は未確認。
 - 詳細台帳: docs/CATALOG_MONITOR_AND_SKU_REVIEW_2027-01-01.md。
 - 次: arrows Alpha F-51F販売行の安全な移管と256GB variant根拠確認、au +1 collection分類/通常価格調査、Find X9 SIMフリー販売行の登録要否判定、404 URL置換監査、監視レポート入力source SHA追跡改善。実機テスト保留。0.05.70は復元候補が3件のため未検証。
+
+
+## 2027-01-01 追加作業：RAM復元候補の重複排除と国内SKU/価格修正0.05.71
+- RAM補完のCI Run #312 (ID 53044775432, commit 72fa26386b3dafda2833e1b7bb7600228e740d10) では、0.05.70 RAM backfill stepが成功し、Python regression suiteも成功。Android APK/JVM buildは確認時点で実行中、instrumented testは未開始。最終成功は未確定。
+- 0.05.70復元候補が3件になる問題を調査。Run #311 logsで3候補すべてが同一の監査済みphones.json SHA-256を再現していた。異なる候補内容ではなく同一ソース内容の重複だったため、復元候補を復元後ソースSHA-256で重複排除するよう変更。commit 72fa26386b3dafda2833e1b7bb7600228e740d10。Run #312でpatch preparationとPython regression suiteがPASS。実ソース出力SHAの最終検証はCI step成功記録を参照。
+- 0.05.69 artifactのphones.jsonをローカルで展開して照合。FCNT arrows Alpha (2025) のF-51F販売行は12GB/256GBに誤紐付けされており、FCNT/NTTドコモ公式仕様は12GB/512GB。ドコモオンラインショップの現金販売価格89,540円（税込、2026-12-11掲載）を公式確認。F-51Fを512GB variantへ移し、誤った256GB variantを削除する0.05.71 patchを追加。
+- OPPO Find X9 16GB/512GBについて、OPPO公式オンラインストアの通常表示価格159,800円（税込）を確認。既存AU/Y_MOBILE行へ価格を誤帰属させず、独立したSIM_FREE/OPPO公式オンラインショップ販売行とpriceOptionsを追加する0.05.71 patchを追加。
+- au +1 collectionはFCNTのKDDI取扱い/2025-12-12発売/12GB+512GBを公式確認。一方au Online Shop掲載82,500円は在庫なし表示で、FCNT発表の5,000円（税抜）キャンペーンとの切り分けが未完了。通常価格・現行販売状態を断定せず、0.05.71では販売行・価格を追加しない。
+- 0.05.71関連ファイル: patches/apply_0_05_71_catalog_sku_corrections.py; tools/test_catalog_sku_corrections_0_05_71.py; docs/CATALOG_SKU_PRICE_CORRECTIONS_0.05.71_2027-01-01.md; workflowに0.05.71適用/ZIP作成/Artifact upload stepを追加。期待集計は210 models / 339 variants / 649 sales listings / 337 price options / 120 audit findings。
+- 0.05.71のcommit群: patch 249d168926ddbce45938c2e9e4b0528473551ff5、test 1ffd975e878bdc2bedf875db29ad8004495f722c、evidence doc f7373a938ba52286a84557266c1aa0c3d4c99dc8、workflow 5f8f055eee380819b662b55fdcef26850d2a99e7。
+- 現時点で0.05.71はCI未検証。Run #316 (ID 53044998642) は0.05.71 workflowを含むcommit 5f8f055...でqueued/in progress。Run #312もまだ実行中。#313-315はファイル単位commitに伴う中間runで、0.05.71 workflow変更を含まない。
+- 次: Run #312最終結果確認。Run #316で0.05.71 patch step・Python regression・Android build/JVM/emulatorを検証。0.05.71 source ZIPを成功CI後に取得して実内容/ハッシュを再確認。実機テストは保留。
