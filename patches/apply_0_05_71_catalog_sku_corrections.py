@@ -114,6 +114,20 @@ if historical_text.count(needle) != 1:
 historical_text = historical_text.replace(needle, addition, 1)
 historical_test.write_text(historical_text, encoding="utf-8")
 
+catalog["counts"] = {
+    "phoneModels": len(phones),
+    "variants": sum(len(p.get("variants", [])) for p in phones),
+    "salesListings": sum(len(v.get("sales", [])) for p in phones for v in p.get("variants", [])),
+    "priceOptions": sum(len(s.get("priceOptions", [])) for p in phones for v in p.get("variants", []) for s in v.get("sales", [])),
+    "auditFindings": len(catalog.get("auditFindings", [])),
+}
+gradle = gradle.replace("versionCode = 212", "versionCode = 213", 1).replace('versionName = "0.05.70"', 'versionName = "0.05.71"', 1)
+if 'versionCode = 213' not in gradle or 'versionName = "0.05.71"' not in gradle:
+    raise SystemExit("Failed to advance app version metadata")
+
+catalog_path.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+gradle_path.write_text(gradle, encoding="utf-8")
+
 # Rebuild the exact CSV consumed by the historical price-gap reconciliation test.
 import csv, hashlib, re, subprocess
 catalog_raw = catalog_path.read_bytes()
@@ -148,19 +162,6 @@ summary = re.sub(r"(?m)^- phones.json SHA-256：`[0-9a-f]+`$", f"- phones.json S
 summary_path.write_text(summary, encoding="utf-8")
 subprocess.run(["python3", "tools/audit_price_gap_followup_0_04_96.py"], cwd=root, check=True)
 
-catalog["counts"] = {
-    "phoneModels": len(phones),
-    "variants": sum(len(p.get("variants", [])) for p in phones),
-    "salesListings": sum(len(v.get("sales", [])) for p in phones for v in p.get("variants", [])),
-    "priceOptions": sum(len(s.get("priceOptions", [])) for p in phones for v in p.get("variants", []) for s in v.get("sales", [])),
-    "auditFindings": len(catalog.get("auditFindings", [])),
-}
-gradle = gradle.replace("versionCode = 212", "versionCode = 213", 1).replace('versionName = "0.05.70"', 'versionName = "0.05.71"', 1)
-if 'versionCode = 213' not in gradle or 'versionName = "0.05.71"' not in gradle:
-    raise SystemExit("Failed to advance app version metadata")
-
-catalog_path.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-gradle_path.write_text(gradle, encoding="utf-8")
 
 # The regression runner executes inside the extracted source tree, not the repository checkout.
 repo_root = Path(__file__).resolve().parents[1]
