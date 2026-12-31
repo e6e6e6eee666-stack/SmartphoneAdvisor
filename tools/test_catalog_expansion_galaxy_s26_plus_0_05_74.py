@@ -7,7 +7,7 @@ assert 'versionCode = 216' in gradle
 assert 'versionName = "0.05.74"' in gradle
 assert "SmartphoneAdvisor 0.05.74; 2027-01-01" in phones
 start = catalog.index('Record("Samsung", "Galaxy S", "Galaxy S26+"')
-next_record = catalog.find('\\n        Record(', start + 1)
+next_record = catalog.find('\n        Record(', start + 1)
 record = catalog[start:next_record if next_record >= 0 else len(catalog)]
 for token in (
     'Variant(256, 12), Variant(512, 12)',
