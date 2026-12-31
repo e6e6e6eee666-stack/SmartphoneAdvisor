@@ -70,6 +70,37 @@ catalog.setdefault("auditFindings", []).append({
     "evidence": "Removed the unsupported Japan 12GB/256GB variant and migrated DOCOMO F-51F sales to 12GB/512GB. FCNT F-51F official specification and DOCOMO product page both identify 12GB RAM / 512GB ROM. https://www.fcnt.com/spec/f-51f-dcm/ ; https://www.docomo.ne.jp/product/f51f/"
 })
 
+# Repair official carrier URLs that the 2026-12-30 monitor found as HTTP 404.
+url_fixes = {
+    "https://www.au.com/mobile/product/smartphone/galaxy_s26ultra/": "https://www.au.com/mobile/product/smartphone/galaxy_s26_ultra/",
+    "https://www.au.com/mobile/product/smartphone/rakuraku_smartphone_lite/": "https://www.au.com/mobile/product/smartphone/rakusuma_lite/",
+    "https://www.au.com/mobile/product/smartphone/xperia1m8/": "https://www.au.com/mobile/product/smartphone/xperia_1_viii/",
+    "https://www.docomo.ne.jp/product/iphone-air/": "https://www.docomo.ne.jp/iphone/air/",
+    "https://www.docomo.ne.jp/product/iphone17/": "https://www.docomo.ne.jp/iphone/17/",
+    "https://www.docomo.ne.jp/product/iphone17e/": "https://www.docomo.ne.jp/iphone/17e/",
+    "https://www.docomo.ne.jp/product/iphone17pro/": "https://www.docomo.ne.jp/iphone/17-pro/",
+    "https://www.docomo.ne.jp/product/iphone17promax/": "https://www.docomo.ne.jp/iphone/17-pro/",
+    "https://www.docomo.ne.jp/product/iphone18pro/": "https://www.docomo.ne.jp/iphone/18-pro/",
+    "https://www.docomo.ne.jp/product/iphone18promax/": "https://www.docomo.ne.jp/iphone/18-pro/",
+}
+url_change_counts = {}
+for old_url, new_url in url_fixes.items():
+    matched = 0
+    for phone in phones:
+        for v in phone.get("variants", []):
+            for sale in v.get("sales", []):
+                if sale.get("url") == old_url:
+                    sale["url"] = new_url
+                    matched += 1
+    if matched == 0:
+        raise SystemExit(f"Expected monitor-reported broken URL was not found: {old_url}")
+    url_change_counts[old_url] = matched
+catalog.setdefault("auditFindings", []).append({
+    "model": "国内キャリア公式販売ページ",
+    "action": "CORRECTED_10_BROKEN_OFFICIAL_SALES_URLS",
+    "evidence": "Updated every catalog sales row using the ten HTTP 404 URLs from catalog monitor run #21 to the currently indexed official carrier product pages. URL corrections only; no price, model, capacity, or availability inference. Sources: au Galaxy S26 Ultra https://www.au.com/mobile/product/smartphone/galaxy_s26_ultra/ ; au らくらくスマートフォン Lite https://www.au.com/mobile/product/smartphone/rakusuma_lite/ ; au Xperia 1 VIII https://www.au.com/mobile/product/smartphone/xperia_1_viii/ ; DOCOMO iPhone Air https://www.docomo.ne.jp/iphone/air/ ; iPhone 17 https://www.docomo.ne.jp/iphone/17/ ; iPhone 17e https://www.docomo.ne.jp/iphone/17e/ ; iPhone 17 Pro/Pro Max https://www.docomo.ne.jp/iphone/17-pro/ ; iPhone 18 Pro/Pro Max https://www.docomo.ne.jp/iphone/18-pro/"
+})
+
 # OPPO Find X9: add the distinct SIM-free official-store sales channel.
 oppo = model("OPPO:OPPO Find X9:2025")
 oppo_variant = variant(oppo, 16, 512)
