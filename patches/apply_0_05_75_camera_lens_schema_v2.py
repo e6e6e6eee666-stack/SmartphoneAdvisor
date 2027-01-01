@@ -55,7 +55,12 @@ summary="""               (SELECT GROUP_CONCAT(lensLine, ' / ') FROM (
                    FROM camera_lens cl WHERE cl.deviceVariantId = d.id ORDER BY sortOrder, id
                )) AS cameraLensSummary,
 """
-rep(Q,"               cs.rearTelephotoMp AS rearTelephotoMp,\n               bs.capacityMah AS batteryCapacityMah,","               cs.rearTelephotoMp AS rearTelephotoMp,\n"+summary+"               bs.capacityMah AS batteryCapacityMah,")
+p=root/Q
+s=p.read_text(encoding="utf-8")
+needle="               cs.rearTelephotoMp AS rearTelephotoMp,\n               bs.capacityMah AS batteryCapacityMah,"
+if s.count(needle)!=2: raise SystemExit(f"expected two matching telephoto projections, got {s.count(needle)}")
+s=s.replace(needle,"               cs.rearTelephotoMp AS rearTelephotoMp,\n"+summary+"               bs.capacityMah AS batteryCapacityMah,",1)
+p.write_text(s,encoding="utf-8")
 rep(Q,"               cs.rearTelephotoMp AS rearTelephotoMp,\n               cs.frontMp AS frontMp,","               cs.rearTelephotoMp AS rearTelephotoMp,\n"+summary+"               cs.frontMp AS frontMp,")
 p=root/Q
 s=p.read_text(encoding="utf-8")
