@@ -6,7 +6,7 @@ import json
 import subprocess
 import sys
 
-root=Path(sys.argv[1])
+root=Path(sys.argv[1]).resolve()
 def rep(rel, old, new, n=1):
     p=root/rel
     s=p.read_text(encoding="utf-8")
