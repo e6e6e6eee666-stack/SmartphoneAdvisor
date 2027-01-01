@@ -142,6 +142,10 @@ rep(R,'    @Test fun existingArrowsAlpha2VariantReceivesUpdatedOfficialSpecsWith
     }
 
     @Test fun existingArrowsAlpha2VariantReceivesUpdatedOfficialSpecsWithoutDuplicatePrices() = runBlocking {''')
+rep("tools/test_performance_data_schema_0_05_52.py","assert 'version = 16' in db and 'MIGRATION_14_15' in db and 'MIGRATION_15_16' in db","assert 'version = 17' in db and 'MIGRATION_14_15' in db and 'MIGRATION_15_16' in db and 'MIGRATION_16_17' in db")
+rep("tools/test_performance_data_schema_0_05_52.py","assert 'MIGRATION_14_15, MIGRATION_15_16)' in db","assert 'MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17)' in db")
+rep("tools/test_performance_data_schema_0_05_52.py","print('PASS: normalized SoC/spec and benchmark schema, 14->15 migration, DAO access, seed backfill, and version 0.05.62')","print('PASS: normalized SoC/spec and benchmark schema, migration chain through 16->17, DAO access, seed backfill, and version 0.05.75')")
+
 g=root/"app/build.gradle.kts"
 gs=g.read_text(encoding="utf-8")
 if 'versionCode = 216' not in gs or 'versionName = "0.05.74"' not in gs: raise SystemExit("Unexpected app version")
