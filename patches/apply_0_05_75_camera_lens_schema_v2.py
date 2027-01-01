@@ -172,6 +172,18 @@ for i,line in enumerate(audit_lines):
         break
 if not updated: raise SystemExit("Price-gap audit SHA line not found")
 audit_path.write_text("".join(audit_lines),encoding="utf-8")
+followup_path=root/"CATALOG_PRICE_GAP_FOLLOWUP_2026-10-21.md"
+followup_lines=followup_path.read_text(encoding="utf-8").splitlines(keepends=True)
+updated_followup=False
+for i,line in enumerate(followup_lines):
+    if "対象JSON SHA-256:" in line:
+        first=line.index(chr(96))
+        second=line.index(chr(96),first+1)
+        followup_lines[i]=line[:first+1]+phones_sha+line[second:]
+        updated_followup=True
+        break
+if not updated_followup: raise SystemExit("Price-gap follow-up JSON SHA line not found")
+followup_path.write_text("".join(followup_lines),encoding="utf-8")
 
 # Advance the maintained compute-schema test to the current Room migration version.
 performance_test=root/"tools/test_performance_data_schema_0_05_52.py"
