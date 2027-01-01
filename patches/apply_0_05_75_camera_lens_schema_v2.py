@@ -69,6 +69,13 @@ pos=s.index("data class ComparisonRow(")
 i=s.index(needle,pos)
 s=s[:i]+s[i:].replace(needle,"    val rearTelephotoMp: Double?,\n    val cameraLensSummary: String?,\n    val batteryCapacityMah: Int?",1)
 p.write_text(s,encoding="utf-8")
+p=root/Q
+s=p.read_text(encoding="utf-8")
+needle="    val rearTelephotoMp: Double?,\\n    val frontMp: Double?,"
+pos=s.index("data class PhoneDetailRow(")
+i=s.index(needle,pos)
+s=s[:i]+s[i:].replace(needle,"    val rearTelephotoMp: Double?,\\n    val cameraLensSummary: String?,\\n    val frontMp: Double?,",1)
+p.write_text(s,encoding="utf-8")
 rep(C,"        val compute: ComputeTemplate? = null\n    )","        val compute: ComputeTemplate? = null,\n        val cameraLenses: List<CameraLensTemplate> = emptyList()\n    )")
 rep(C,"    data class CameraTemplate(val main: Double?, val ultraWide: Double?, val tele: Double?, val front: Double?, val video: String?, val stabilization: String?, val source: String)","    data class CameraTemplate(val main: Double?, val ultraWide: Double?, val tele: Double?, val front: Double?, val video: String?, val stabilization: String?, val source: String)\n    data class CameraLensTemplate(val name: String, val megapixels: Double?, val zoom: String?, val aperture: String?, val sourceUrl: String, val order: Int)")
 rep(C,'''        Record("Samsung", "Galaxy S", "Galaxy S26 Ultra", "ANDROID", 2026, listOf(Variant(256, 12), Variant(512, 12), Variant(1024, 16))),''','''        Record("Samsung", "Galaxy S", "Galaxy S26 Ultra", "ANDROID", 2026, listOf(Variant(256, 12), Variant(512, 12), Variant(1024, 16)),
