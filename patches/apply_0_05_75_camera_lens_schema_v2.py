@@ -179,10 +179,7 @@ for phone in catalog.get("phones",[]):
                     price_matches.setdefault(storage,[]).append(option)
 if set(price_matches)!={256,512} or any(len(items)!=1 for items in price_matches.values()):
     raise SystemExit(f"Expected one official Galaxy S26 SIM-free price per storage, found { {k:len(v) for k,v in price_matches.items()} }")
-for options in price_matches.values():
-    if options[0].get("checkedAt") not in {"2026-12-18","2027-01-01"}:
-        raise SystemExit("Unexpected Galaxy S26 SIM-free price checkedAt; do not overwrite without review")
-    options[0]["checkedAt"]="2027-01-01"
+# Preserve the source catalog's original checkedAt values; this schema change does not re-check prices.
 phones_path.write_text(json.dumps(catalog,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 phones_sha=hashlib.sha256(phones_path.read_bytes()).hexdigest()
 audit_path=root/"AUDIT_PRICE_GAP_COMPLETION_2026-12-10.md"
