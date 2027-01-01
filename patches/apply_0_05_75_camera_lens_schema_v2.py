@@ -70,7 +70,7 @@ s=p.read_text(encoding="utf-8")
 needle="    val rearTelephotoMp: Double?,\n    val batteryCapacityMah: Int?,"
 pos=s.index("data class ComparisonRow(")
 i=s.index(needle,pos)
-s=s[:i]+s[i:].replace(needle,"    val rearTelephotoMp: Double?,\n    val cameraLensSummary: String?,\n    val batteryCapacityMah: Int?",1)
+s=s[:i]+s[i:].replace(needle,"    val rearTelephotoMp: Double?,\n    val cameraLensSummary: String?,\n    val batteryCapacityMah: Int?,",1)
 p.write_text(s,encoding="utf-8")
 rep(Q,"    val rearTelephotoMp: Double?,\n    val frontMp: Double?,","    val rearTelephotoMp: Double?,\n    val cameraLensSummary: String?,\n    val frontMp: Double?")
 rep(C,"        val compute: ComputeTemplate? = null\n    )","        val compute: ComputeTemplate? = null,\n        val cameraLenses: List<CameraLensTemplate> = emptyList()\n    )")
