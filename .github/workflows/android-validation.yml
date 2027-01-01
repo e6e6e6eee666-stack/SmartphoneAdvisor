@@ -1620,6 +1620,29 @@ jobs:
             echo ""
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # 6.015. Add normalized multi-lens camera schema and verified Galaxy S26 Ultra lenses (0.05.75)
+      - name: Prepare 0.05.75 normalized camera lens schema
+        if: env.SOURCE_VERSION == '0.05.74' && env.GENERATED_075_SOURCE != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile patches/apply_0_05_75_camera_lens_schema_v2.py
+          python3 patches/apply_0_05_75_camera_lens_schema_v2.py "$ANDROID_PROJECT_DIR"
+          grep -q 'versionName = "0.05.75"' "$ANDROID_PROJECT_DIR/app/build.gradle.kts"
+          grep -q 'versionCode = 217' "$ANDROID_PROJECT_DIR/app/build.gradle.kts"
+          grep -q 'MIGRATION_16_17' "$ANDROID_PROJECT_DIR/app/src/main/java/jp/smartphoneadvisor/app/data/AppDatabase.kt"
+          echo "APP_VERSION=0.05.75" >> "$GITHUB_ENV"
+          echo "SOURCE_VERSION=0.05.75" >> "$GITHUB_ENV"
+          echo "GENERATED_075_SOURCE=true" >> "$GITHUB_ENV"
+          {
+            echo "## Prepared SmartphoneAdvisor 0.05.75"
+            echo ""
+            echo "- Add normalized camera_lens table with Room migration 16→17 while preserving camera_specs legacy rows."
+            echo "- Register all five Galaxy S26 Ultra camera modules separately, including optical 5x 50MP and optical 3x 10MP telephotos."
+            echo "- Expose lens composition in phone detail and comparison views; add migration and importer runtime regression tests."
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+
       # --------------------------------------------------
       # 6. Python regression tests
       # --------------------------------------------------
