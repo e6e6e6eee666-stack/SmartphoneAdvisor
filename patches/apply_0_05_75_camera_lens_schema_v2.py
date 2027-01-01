@@ -183,7 +183,7 @@ for options in price_matches.values():
     if options[0].get("checkedAt") not in {"2026-12-18","2027-01-01"}:
         raise SystemExit("Unexpected Galaxy S26 SIM-free price checkedAt; do not overwrite without review")
     options[0]["checkedAt"]="2027-01-01"
-phones_path.write_text(json.dumps(catalog,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+phones_path.write_text(json.dumps(catalog,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 phones_sha=hashlib.sha256(phones_path.read_bytes()).hexdigest()
 audit_path=root/"AUDIT_PRICE_GAP_COMPLETION_2026-12-10.md"
 audit_lines=audit_path.read_text(encoding="utf-8").splitlines(keepends=True)
