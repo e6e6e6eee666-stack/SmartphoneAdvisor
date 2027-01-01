@@ -1,3 +1,141 @@
 #!/usr/bin/env python3
-import base64, gzip
-exec(compile(gzip.decompress(base64.b64decode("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")), __file__, "exec"))
+"""Apply SmartphoneAdvisor 0.05.75 normalized camera-lens schema."""
+from pathlib import Path
+import sys
+
+root=Path(sys.argv[1])
+def rep(rel, old, new, n=1):
+    p=root/rel
+    s=p.read_text(encoding="utf-8")
+    c=s.count(old)
+    if c!=n: raise SystemExit(f"{rel}: expected {n} matches, got {c}: {old[:90]!r}")
+    p.write_text(s.replace(old,new),encoding="utf-8")
+
+M="app/src/main/java/jp/smartphoneadvisor/app/data/PhoneModels.kt"
+D="app/src/main/java/jp/smartphoneadvisor/app/data/AppDatabase.kt"
+Q="app/src/main/java/jp/smartphoneadvisor/app/data/PhoneDao.kt"
+C="app/src/main/java/jp/smartphoneadvisor/app/data/CatalogExpansion.kt"
+A="app/src/main/java/jp/smartphoneadvisor/app/MainActivity.kt"
+T="app/src/androidTest/java/jp/smartphoneadvisor/app/data/AppDatabaseMigrationRuntimeTest.kt"
+R="app/src/androidTest/java/jp/smartphoneadvisor/app/data/CatalogExpansionBackfillRuntimeTest.kt"
+
+rep(M,'''@Entity(
+    tableName = "battery_specs",''','''@Entity(
+    tableName = "camera_lens",
+    indices = [Index(value = ["deviceVariantId", "lensName"], unique = true)]
+)
+data class CameraLensEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val deviceVariantId: Long,
+    val lensName: String,
+    val megapixels: Double?,
+    val opticalZoomText: String? = null,
+    val apertureText: String? = null,
+    val sourceUrl: String,
+    val sortOrder: Int = 0
+)
+
+@Entity(
+    tableName = "battery_specs",''')
+rep(D,"        CameraSpecsEntity::class,\n        BatterySpecsEntity::class,","        CameraSpecsEntity::class,\n        CameraLensEntity::class,\n        BatterySpecsEntity::class,")
+rep(D,"    version = 16,","    version = 17,")
+rep(D,"        internal val migration15To16ForTest: Migration get() = MIGRATION_15_16",'''        private val MIGRATION_16_17 = object : Migration(16, 17) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS camera_lens (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, deviceVariantId INTEGER NOT NULL, lensName TEXT NOT NULL, megapixels REAL, opticalZoomText TEXT, apertureText TEXT, sourceUrl TEXT NOT NULL, sortOrder INTEGER NOT NULL)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_camera_lens_deviceVariantId_lensName ON camera_lens(deviceVariantId, lensName)")
+            }
+        }
+        internal val migration16To17ForTest: Migration get() = MIGRATION_16_17
+
+        internal val migration15To16ForTest: Migration get() = MIGRATION_15_16''')
+rep(D,".addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16)",".addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17)")
+rep(Q,"    @Insert(onConflict = OnConflictStrategy.IGNORE)\n    suspend fun insertCameraSpecs(items: List<CameraSpecsEntity>)","    @Insert(onConflict = OnConflictStrategy.IGNORE)\n    suspend fun insertCameraSpecs(items: List<CameraSpecsEntity>)\n\n    @Insert(onConflict = OnConflictStrategy.IGNORE)\n    suspend fun insertCameraLenses(items: List<CameraLensEntity>)")
+summary="""               (SELECT GROUP_CONCAT(lensLine, ' / ') FROM (
+                   SELECT lensName || CASE WHEN megapixels IS NOT NULL THEN ' ' || CAST(megapixels AS TEXT) || 'MP' ELSE '' END || CASE WHEN opticalZoomText IS NOT NULL AND opticalZoomText != '' THEN ' ' || opticalZoomText ELSE '' END || CASE WHEN apertureText IS NOT NULL AND apertureText != '' THEN ' ' || apertureText ELSE '' END AS lensLine
+                   FROM camera_lens cl WHERE cl.deviceVariantId = d.id ORDER BY sortOrder, id
+               )) AS cameraLensSummary,
+"""
+rep(Q,"               cs.rearTelephotoMp AS rearTelephotoMp,\n               bs.capacityMah AS batteryCapacityMah,","               cs.rearTelephotoMp AS rearTelephotoMp,\n"+summary+"               bs.capacityMah AS batteryCapacityMah,")
+rep(Q,"               cs.rearTelephotoMp AS rearTelephotoMp,\n               cs.frontMp AS frontMp,","               cs.rearTelephotoMp AS rearTelephotoMp,\n"+summary+"               cs.frontMp AS frontMp,")
+p=root/Q
+s=p.read_text(encoding="utf-8")
+needle="    val rearTelephotoMp: Double?,\n    val batteryCapacityMah: Int?,"
+pos=s.index("data class ComparisonRow(")
+i=s.index(needle,pos)
+s=s[:i]+s[i:].replace(needle,"    val rearTelephotoMp: Double?,\n    val cameraLensSummary: String?,\n    val batteryCapacityMah: Int?",1)
+p.write_text(s,encoding="utf-8")
+rep(C,"        val compute: ComputeTemplate? = null\n    )","        val compute: ComputeTemplate? = null,\n        val cameraLenses: List<CameraLensTemplate> = emptyList()\n    )")
+rep(C,"    data class CameraTemplate(val main: Double?, val ultraWide: Double?, val tele: Double?, val front: Double?, val video: String?, val stabilization: String?, val source: String)","    data class CameraTemplate(val main: Double?, val ultraWide: Double?, val tele: Double?, val front: Double?, val video: String?, val stabilization: String?, val source: String)\n    data class CameraLensTemplate(val name: String, val megapixels: Double?, val zoom: String?, val aperture: String?, val sourceUrl: String, val order: Int)")
+rep(C,'''        Record("Samsung", "Galaxy S", "Galaxy S26 Ultra", "ANDROID", 2026, listOf(Variant(256, 12), Variant(512, 12), Variant(1024, 16))),''','''        Record("Samsung", "Galaxy S", "Galaxy S26 Ultra", "ANDROID", 2026, listOf(Variant(256, 12), Variant(512, 12), Variant(1024, 16)),
+            cameraSpecs = CameraTemplate(200.0, 50.0, 50.0, 12.0, null, "光学式手ブレ補正対応", "https://www.samsung.com/jp/business/smartphones/galaxy-s/galaxy-s26-ultra-sky-blue-256gb-sm-s948qlbasjp/"),
+            cameraLenses = listOf(
+                CameraLensTemplate("メイン", 200.0, "光学相当2倍", "F1.4", "https://www.samsung.com/jp/business/smartphones/galaxy-s/galaxy-s26-ultra-sky-blue-256gb-sm-s948qlbasjp/", 1),
+                CameraLensTemplate("超広角", 50.0, null, "F1.9", "https://www.samsung.com/jp/business/smartphones/galaxy-s/galaxy-s26-ultra-sky-blue-256gb-sm-s948qlbasjp/", 2),
+                CameraLensTemplate("望遠（5倍）", 50.0, "光学5倍・光学相当10倍", "F2.9", "https://www.samsung.com/jp/business/smartphones/galaxy-s/galaxy-s26-ultra-sky-blue-256gb-sm-s948qlbasjp/", 3),
+                CameraLensTemplate("望遠（3倍）", 10.0, "光学3倍", "F2.4", "https://www.samsung.com/jp/business/smartphones/galaxy-s/galaxy-s26-ultra-sky-blue-256gb-sm-s948qlbasjp/", 4),
+                CameraLensTemplate("前面", 12.0, null, "F2.2", "https://www.samsung.com/jp/business/smartphones/galaxy-s/galaxy-s26-ultra-sky-blue-256gb-sm-s948qlbasjp/", 5)
+            )),''')
+anchor='''                record.cameraSpecs?.let { p -> db.phoneDao().insertCameraSpecs(listOf(CameraSpecsEntity(0, variantId, p.main, p.ultraWide, p.tele, p.front, p.video, p.stabilization, p.source))); db.phoneDao().backfillCameraSpecs(variantId, p.main, p.ultraWide, p.tele, p.front, p.video, p.stabilization, p.source) }
+                    ?: db.phoneDao().insertCameraSpecs(listOf(CameraSpecsEntity(deviceVariantId = variantId)))'''
+rep(C,anchor,anchor+'''
+                if (record.cameraLenses.isNotEmpty()) db.phoneDao().insertCameraLenses(record.cameraLenses.map { lens ->
+                    CameraLensEntity(deviceVariantId = variantId, lensName = lens.name, megapixels = lens.megapixels, opticalZoomText = lens.zoom, apertureText = lens.aperture, sourceUrl = lens.sourceUrl, sortOrder = lens.order)
+                })''')
+rep(A,'                        DetailRow("望遠", detail.rearTelephotoMp?.formatMp() ?: "未確認")','                        DetailRow("望遠", detail.rearTelephotoMp?.formatMp() ?: "未確認")\n                        DetailRow("レンズ構成", detail.cameraLensSummary ?: "未登録")')
+rep(A,'        "望遠" to { item -> item.rearTelephotoMp?.let { "\${it.removeTrailingZero()}MP" } ?: "未確認" },','        "望遠" to { item -> item.rearTelephotoMp?.let { "\${it.removeTrailingZero()}MP" } ?: "未確認" },\n        "レンズ構成" to { item -> item.cameraLensSummary ?: "未登録" },')
+rep(T,'    @Test\n    fun migration12To14PreservesRowsAndAddsExpectedSchema() {','''    @Test
+    fun migration16To17CreatesCameraLensTableAndPreservesLegacyCameraRows() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val helper = FrameworkSQLiteOpenHelperFactory().create(
+            SupportSQLiteOpenHelper.Configuration.builder(context).name(null)
+                .callback(object : SupportSQLiteOpenHelper.Callback(16) {
+                    override fun onCreate(db: SupportSQLiteDatabase) {
+                        db.execSQL("CREATE TABLE camera_specs (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, deviceVariantId INTEGER NOT NULL, rearMainMp REAL, rearUltraWideMp REAL, rearTelephotoMp REAL, frontMp REAL, videoMaxText TEXT, stabilizationText TEXT, sourceNote TEXT)")
+                        db.execSQL("INSERT INTO camera_specs(id,deviceVariantId,rearMainMp,rearTelephotoMp) VALUES(1,42,200.0,50.0)")
+                    }
+                    override fun onUpgrade(db: SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) = error("Unexpected fixture upgrade")
+                }).build())
+        try {
+            val db = helper.writableDatabase
+            AppDatabase.migration16To17ForTest.migrate(db)
+            assertTrue(columnExists(db, "camera_lens", "lensName"))
+            assertEquals(1L, scalar(db, "SELECT COUNT(*) FROM camera_specs WHERE deviceVariantId=42 AND rearTelephotoMp=50.0"))
+            db.execSQL("INSERT INTO camera_lens(deviceVariantId,lensName,megapixels,opticalZoomText,apertureText,sourceUrl,sortOrder) VALUES(42,'望遠（5倍）',50.0,'光学5倍','F2.9','https://www.samsung.com/jp/',1)")
+            db.execSQL("INSERT INTO camera_lens(deviceVariantId,lensName,megapixels,opticalZoomText,apertureText,sourceUrl,sortOrder) VALUES(42,'望遠（3倍）',10.0,'光学3倍','F2.4','https://www.samsung.com/jp/',2)")
+            assertEquals(2L, scalar(db, "SELECT COUNT(*) FROM camera_lens WHERE deviceVariantId=42"))
+        } finally { helper.close() }
+    }
+
+    @Test
+    fun migration12To14PreservesRowsAndAddsExpectedSchema() {''')
+rep(R,'    @Test fun existingArrowsAlpha2VariantReceivesUpdatedOfficialSpecsWithoutDuplicatePrices() = runBlocking {','''    @Test fun galaxyS26UltraStoresTwoDistinctTelephotosForEveryVariant() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val database = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).allowMainThreadQueries().build()
+        try {
+            CatalogExpansion.ensureExpanded(database)
+            CatalogExpansion.ensureExpanded(database)
+            val rows = database.openHelper.readableDatabase.query("SELECT dv.storageGb, COUNT(cl.id) FROM device_variant dv JOIN smartphone_model m ON m.id=dv.modelId JOIN manufacturer mf ON mf.id=m.manufacturerId LEFT JOIN camera_lens cl ON cl.deviceVariantId=dv.id WHERE mf.name='Samsung' AND m.modelName='Galaxy S26 Ultra' GROUP BY dv.id,dv.storageGb ORDER BY dv.storageGb")
+            rows.use { val storage=mutableListOf<Int>(); while(it.moveToNext()){storage+=it.getInt(0);assertEquals(5,it.getInt(1))}; assertEquals(listOf(256,512,1024),storage) }
+            val c=database.openHelper.readableDatabase.query("SELECT dv.id FROM device_variant dv JOIN smartphone_model m ON m.id=dv.modelId WHERE m.modelName='Galaxy S26 Ultra' AND dv.storageGb=256 AND dv.ramGb=12")
+            val id=c.use { assertTrue(it.moveToFirst());it.getLong(0) }
+            val lenses=database.openHelper.readableDatabase.query("SELECT lensName,megapixels,opticalZoomText,apertureText FROM camera_lens WHERE deviceVariantId=? AND lensName LIKE '望遠%' ORDER BY sortOrder",arrayOf(id.toString()))
+            lenses.use { assertEquals(2,it.count); assertTrue(it.moveToFirst());assertEquals("望遠（5倍）",it.getString(0));assertEquals(50.0,it.getDouble(1),0.0);assertEquals("光学5倍・光学相当10倍",it.getString(2));assertEquals("F2.9",it.getString(3));assertTrue(it.moveToNext());assertEquals("望遠（3倍）",it.getString(0));assertEquals(10.0,it.getDouble(1),0.0);assertEquals("光学3倍",it.getString(2));assertEquals("F2.4",it.getString(3)) }
+            val detail=database.phoneDao().getDeviceDetail(id)
+            assertTrue(detail?.cameraLensSummary?.contains("望遠（5倍） 50.0MP")==true)
+            assertTrue(detail?.cameraLensSummary?.contains("望遠（3倍） 10.0MP")==true)
+            assertEquals(detail?.cameraLensSummary,database.phoneDao().getComparisonItems(listOf(id)).single().cameraLensSummary)
+        } finally { database.close() }
+    }
+
+    @Test fun existingArrowsAlpha2VariantReceivesUpdatedOfficialSpecsWithoutDuplicatePrices() = runBlocking {''')
+g=root/"app/build.gradle.kts"
+gs=g.read_text(encoding="utf-8")
+if 'versionCode = 216' not in gs or 'versionName = "0.05.74"' not in gs: raise SystemExit("Unexpected app version")
+g.write_text(gs.replace('versionCode = 216','versionCode = 217').replace('versionName = "0.05.74"','versionName = "0.05.75"'),encoding="utf-8")
+readme=root/"README.md"
+lines=readme.read_text(encoding="utf-8").splitlines(keepends=True)
+if not lines or not lines[0].startswith("# SmartphoneAdvisor — "): raise SystemExit("Unexpected README heading")
+lines[0]="# SmartphoneAdvisor — 0.05.75更新記録\n"
+lines.insert(1,"- versionName 0.05.75 / versionCode 217。Room 16→17でカメラレンズを正規化し、Galaxy S26 Ultraの背面4眼＋前面を個別登録。望遠5倍50MPと3倍10MPを詳細・比較画面に表示。既存camera_specsは保持。\n")
+readme.write_text("".join(lines),encoding="utf-8")
+print("0.05.75 camera lens schema patch applied")
