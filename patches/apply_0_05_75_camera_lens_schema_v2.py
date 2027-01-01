@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Apply SmartphoneAdvisor 0.05.75 normalized camera-lens schema."""
 from pathlib import Path
+import hashlib
 import sys
 
 root=Path(sys.argv[1])
@@ -151,4 +152,48 @@ if not lines or not lines[0].startswith("# SmartphoneAdvisor — "): raise Syste
 lines[0]="# SmartphoneAdvisor — 0.05.75更新記録\n"
 lines.insert(1,"- versionName 0.05.75 / versionCode 217。Room 16→17でカメラレンズを正規化し、Galaxy S26 Ultraの背面4眼＋前面を個別登録。望遠5倍50MPと3倍10MPを詳細・比較画面に表示。既存camera_specsは保持。\n")
 readme.write_text("".join(lines),encoding="utf-8")
+# Update catalog provenance and the matching audit digest for this release.
+phones_path=root/"app/src/main/assets/phones.json"
+phones_text=phones_path.read_text(encoding="utf-8")
+old_generated='"generatedFrom": "SmartphoneAdvisor 0.05.74; 2027-01-01"'
+new_generated='"generatedFrom": "SmartphoneAdvisor 0.05.75; 2027-01-01"'
+if phones_text.count(old_generated)!=1:
+    raise SystemExit("Unexpected phones.json generatedFrom metadata")
+phones_path.write_text(phones_text.replace(old_generated,new_generated,1),encoding="utf-8")
+phones_sha=hashlib.sha256(phones_path.read_bytes()).hexdigest()
+audit_path=root/"AUDIT_PRICE_GAP_COMPLETION_2026-12-10.md"
+audit_lines=audit_path.read_text(encoding="utf-8").splitlines(keepends=True)
+updated=False
+for i,line in enumerate(audit_lines):
+    if "phones.json SHA-256：" in line:
+        first=line.index(chr(96))
+        second=line.index(chr(96),first+1)
+        audit_lines[i]=line[:first+1]+phones_sha+line[second:]
+        updated=True
+        break
+if not updated: raise SystemExit("Price-gap audit SHA line not found")
+audit_path.write_text("".join(audit_lines),encoding="utf-8")
+
+# Keep historical regression checks compatible with Room 17 and current catalog metadata.
+def text_edit(rel, old, new):
+    p=root/rel
+    t=p.read_text(encoding="utf-8")
+    if t.count(old)!=1: raise SystemExit(f"{rel}: expected exactly one historical assertion: {old}")
+    p.write_text(t.replace(old,new,1),encoding="utf-8")
+
+text_edit("tools/test_migration_15_16_saved_history_0_05_60.py",'assert "version = 16" in DB and "MIGRATION_15_16" in DB','assert "version = 17" in DB and "MIGRATION_15_16" in DB and "MIGRATION_16_17" in DB')
+text_edit("tools/test_diagnostic_history_0_05_60.py","assert 'version = 16' in (ROOT /","assert 'version = 17' in (ROOT /")
+text_edit("tools/test_performance_data_schema_0_05_52.py","assert 'version = 16' in db","assert 'version = 17' in db")
+text_edit("tools/test_performance_data_schema_0_05_52.py","'MIGRATION_14_15, MIGRATION_15_16)'","'MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17)'")
+text_edit("tools/test_catalog_expansion_galaxy_s26_plus_0_05_74.py","assert 'versionCode = 216' in gradle","assert 'versionCode = 217' in gradle")
+text_edit("tools/test_catalog_expansion_galaxy_s26_plus_0_05_74.py","assert 'versionName = \"0.05.74\"' in gradle","assert 'versionName = \"0.05.75\"' in gradle")
+text_edit("tools/test_catalog_expansion_galaxy_s26_plus_0_05_74.py",'assert "SmartphoneAdvisor 0.05.74; 2027-01-01" in phones','assert "SmartphoneAdvisor 0.05.75; 2027-01-01" in phones')
+diag=root/"tools/test_diagnostic_history_0_05_60.py"
+dt=diag.read_text(encoding="utf-8")
+needle="assert 'MIGRATION_15_16' in (ROOT /"
+pos=dt.index(needle)
+line_end=dt.index("\n",pos)
+dt=dt[:line_end]+"\nassert 'MIGRATION_16_17' in (ROOT / \"app/src/main/java/jp/smartphoneadvisor/app/data/AppDatabase.kt\").read_text(encoding=\"utf-8\")"+dt[line_end:]
+diag.write_text(dt,encoding="utf-8")
+
 print("0.05.75 camera lens schema patch applied")
