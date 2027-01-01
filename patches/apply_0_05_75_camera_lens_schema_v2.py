@@ -180,7 +180,7 @@ if len(price_matches)!=1:
 if price_matches[0].get("checkedAt") not in {"2026-12-18","2027-01-01"}:
     raise SystemExit("Unexpected Galaxy S26 512GB price checkedAt; do not overwrite without review")
 price_matches[0]["checkedAt"]="2027-01-01"
-phones_path.write_text(json.dumps(catalog,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+phones_path.write_text(json.dumps(catalog,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 phones_sha=hashlib.sha256(phones_path.read_bytes()).hexdigest()
 audit_path=root/"AUDIT_PRICE_GAP_COMPLETION_2026-12-10.md"
 audit_lines=audit_path.read_text(encoding="utf-8").splitlines(keepends=True)
