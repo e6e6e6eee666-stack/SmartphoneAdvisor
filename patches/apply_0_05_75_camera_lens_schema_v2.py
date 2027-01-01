@@ -2,6 +2,7 @@
 """Apply SmartphoneAdvisor 0.05.75 normalized camera-lens schema."""
 from pathlib import Path
 import hashlib
+import json
 import sys
 
 root=Path(sys.argv[1])
@@ -172,26 +173,42 @@ for i,line in enumerate(audit_lines):
 if not updated: raise SystemExit("Price-gap audit SHA line not found")
 audit_path.write_text("".join(audit_lines),encoding="utf-8")
 
-# Keep historical regression checks compatible with Room 17 and current catalog metadata.
-def text_edit(rel, old, new):
-    p=root/rel
-    t=p.read_text(encoding="utf-8")
-    if t.count(old)!=1: raise SystemExit(f"{rel}: expected exactly one historical assertion: {old}")
-    p.write_text(t.replace(old,new,1),encoding="utf-8")
-
-text_edit("tools/test_migration_15_16_saved_history_0_05_60.py",'assert "version = 16" in DB and "MIGRATION_15_16" in DB','assert "version = 17" in DB and "MIGRATION_15_16" in DB and "MIGRATION_16_17" in DB')
-text_edit("tools/test_diagnostic_history_0_05_60.py","assert 'version = 16' in (ROOT /","assert 'version = 17' in (ROOT /")
-text_edit("tools/test_performance_data_schema_0_05_52.py","assert 'version = 16' in db","assert 'version = 17' in db")
-text_edit("tools/test_performance_data_schema_0_05_52.py","'MIGRATION_14_15, MIGRATION_15_16)'","'MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17)'")
-text_edit("tools/test_catalog_expansion_galaxy_s26_plus_0_05_74.py","assert 'versionCode = 216' in gradle","assert 'versionCode = 217' in gradle")
-text_edit("tools/test_catalog_expansion_galaxy_s26_plus_0_05_74.py","assert 'versionName = \"0.05.74\"' in gradle","assert 'versionName = \"0.05.75\"' in gradle")
-text_edit("tools/test_catalog_expansion_galaxy_s26_plus_0_05_74.py",'assert "SmartphoneAdvisor 0.05.74; 2027-01-01" in phones','assert "SmartphoneAdvisor 0.05.75; 2027-01-01" in phones')
-diag=root/"tools/test_diagnostic_history_0_05_60.py"
-dt=diag.read_text(encoding="utf-8")
-needle="assert 'MIGRATION_15_16' in (ROOT /"
-pos=dt.index(needle)
-line_end=dt.index("\n",pos)
-dt=dt[:line_end]+"\nassert 'MIGRATION_16_17' in (ROOT / \"app/src/main/java/jp/smartphoneadvisor/app/data/AppDatabase.kt\").read_text(encoding=\"utf-8\")"+dt[line_end:]
-diag.write_text(dt,encoding="utf-8")
+# Add a maintained current-version regression test and register it in the suite manifest.
+test_name="test_camera_lens_schema_0_05_75.py"
+test_path=root/"tools"/test_name
+test_path.write_text("""from pathlib import Path
+import hashlib, json
+ROOT=Path(__file__).resolve().parents[1]
+models=(ROOT/"app/src/main/java/jp/smartphoneadvisor/app/data/PhoneModels.kt").read_text(encoding="utf-8")
+db=(ROOT/"app/src/main/java/jp/smartphoneadvisor/app/data/AppDatabase.kt").read_text(encoding="utf-8")
+dao=(ROOT/"app/src/main/java/jp/smartphoneadvisor/app/data/PhoneDao.kt").read_text(encoding="utf-8")
+catalog=(ROOT/"app/src/main/java/jp/smartphoneadvisor/app/data/CatalogExpansion.kt").read_text(encoding="utf-8")
+activity=(ROOT/"app/src/main/java/jp/smartphoneadvisor/app/MainActivity.kt").read_text(encoding="utf-8")
+gradle=(ROOT/"app/build.gradle.kts").read_text(encoding="utf-8")
+phones_path=ROOT/"app/src/main/assets/phones.json"
+phones=json.loads(phones_path.read_text(encoding="utf-8"))
+audit=(ROOT/"AUDIT_PRICE_GAP_COMPLETION_2026-12-10.md").read_text(encoding="utf-8")
+assert 'versionCode = 217' in gradle and 'versionName = "0.05.75"' in gradle
+assert 'version = 17' in db and 'MIGRATION_16_17' in db
+assert 'CameraLensEntity::class' in db and 'camera_lens' in models
+assert 'index_camera_lens_deviceVariantId_lensName' in db
+assert 'data class CameraLensTemplate' in catalog and 'cameraLenses: List<CameraLensTemplate>' in catalog
+assert 'insertCameraLenses' in catalog and '望遠（5倍）' in catalog and '望遠（3倍）' in catalog
+assert '50.0, "光学5倍・光学相当10倍"' in catalog and '10.0, "光学3倍"' in catalog
+assert dao.count('AS cameraLensSummary') >= 2
+assert 'cameraLensSummary' in activity and 'レンズ構成' in activity
+assert 'migration16To17CreatesCameraLensTable' in (ROOT/"app/src/androidTest/java/jp/smartphoneadvisor/app/data/AppDatabaseMigrationRuntimeTest.kt").read_text(encoding="utf-8")
+assert 'galaxyS26UltraStoresTwoDistinctTelephotosForEveryVariant' in (ROOT/"app/src/androidTest/java/jp/smartphoneadvisor/app/data/CatalogExpansionBackfillRuntimeTest.kt").read_text(encoding="utf-8")
+assert phones['generatedFrom']=="SmartphoneAdvisor 0.05.75; 2027-01-01"
+sha=hashlib.sha256(phones_path.read_bytes()).hexdigest()
+assert sha in audit
+print("0.05.75 normalized camera lens schema and Galaxy S26 Ultra telephoto regression: PASS")
+""",encoding="utf-8")
+manifest_path=root/"tools/current_regression_manifest.json"
+manifest=json.loads(manifest_path.read_text(encoding="utf-8"))
+if test_name not in manifest["tests"]:
+    manifest["tests"].append(test_name)
+    manifest["tests"].sort()
+manifest_path.write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 
 print("0.05.75 camera lens schema patch applied")
