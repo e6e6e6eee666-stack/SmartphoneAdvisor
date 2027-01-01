@@ -173,6 +173,21 @@ for i,line in enumerate(audit_lines):
 if not updated: raise SystemExit("Price-gap audit SHA line not found")
 audit_path.write_text("".join(audit_lines),encoding="utf-8")
 
+# Advance the maintained compute-schema test to the current Room migration version.
+performance_test=root/"tools/test_performance_data_schema_0_05_52.py"
+pt=performance_test.read_text(encoding="utf-8")
+if "assert 'version = 16' in db" in pt:
+    pt=pt.replace("assert 'version = 16' in db","assert 'version = 17' in db",1)
+elif "assert 'version = 17' in db" not in pt:
+    raise SystemExit("Unexpected current compute-schema version assertion")
+old_chain="'MIGRATION_14_15, MIGRATION_15_16)'"
+new_chain="'MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17)'"
+if old_chain in pt:
+    pt=pt.replace(old_chain,new_chain,1)
+elif new_chain not in pt:
+    raise SystemExit("Unexpected Room migration chain assertion in compute-schema test")
+performance_test.write_text(pt,encoding="utf-8")
+
 # Add a maintained current-version regression test and register it in the suite manifest.
 test_name="test_camera_lens_schema_0_05_75.py"
 test_path=root/"tools"/test_name
