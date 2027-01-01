@@ -160,6 +160,27 @@ new_generated='"generatedFrom": "SmartphoneAdvisor 0.05.75; 2027-01-01"'
 if phones_text.count(old_generated)!=1:
     raise SystemExit("Unexpected phones.json generatedFrom metadata")
 phones_path.write_text(phones_text.replace(old_generated,new_generated,1),encoding="utf-8")
+# Re-verify the exact 512GB SIM-free Galaxy S26 normal price against Samsung Japan's live purchase page.
+catalog=json.loads(phones_path.read_text(encoding="utf-8"))
+price_matches=[]
+for phone in catalog.get("phones",[]):
+    if phone.get("model")!="Galaxy S26":
+        continue
+    for variant in phone.get("variants",[]):
+        if variant.get("storageGb")!=512:
+            continue
+        for sale in variant.get("sales",[]):
+            if sale.get("channel")!="SIM_FREE":
+                continue
+            for option in sale.get("priceOptions",[]):
+                if option.get("priceYen")==183300 and "samsung.com/jp/smartphones/galaxy-s26/buy/" in (option.get("sourceUrl") or ""):
+                    price_matches.append(option)
+if len(price_matches)!=1:
+    raise SystemExit(f"Expected one official Galaxy S26 512GB SIM-free price option, found {len(price_matches)}")
+if price_matches[0].get("checkedAt") not in {"2026-12-18","2027-01-01"}:
+    raise SystemExit("Unexpected Galaxy S26 512GB price checkedAt; do not overwrite without review")
+price_matches[0]["checkedAt"]="2027-01-01"
+phones_path.write_text(json.dumps(catalog,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
 phones_sha=hashlib.sha256(phones_path.read_bytes()).hexdigest()
 audit_path=root/"AUDIT_PRICE_GAP_COMPLETION_2026-12-10.md"
 audit_lines=audit_path.read_text(encoding="utf-8").splitlines(keepends=True)
