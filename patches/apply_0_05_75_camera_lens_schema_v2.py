@@ -87,7 +87,7 @@ rep(C,anchor,anchor+'''
                     CameraLensEntity(deviceVariantId = variantId, lensName = lens.name, megapixels = lens.megapixels, opticalZoomText = lens.zoom, apertureText = lens.aperture, sourceUrl = lens.sourceUrl, sortOrder = lens.order)
                 })''')
 rep(A,'                        DetailRow("望遠", detail.rearTelephotoMp?.formatMp() ?: "未確認")','                        DetailRow("望遠", detail.rearTelephotoMp?.formatMp() ?: "未確認")\n                        DetailRow("レンズ構成", detail.cameraLensSummary ?: "未登録")')
-tele_row = '        "望遠" to { item -> item.rearTelephotoMp?.let { ' + chr(36) + '{it.removeTrailingZero()}MP" } ?: "未確認" },'
+tele_row = '        "望遠" to { item -> item.rearTelephotoMp?.let { "' + chr(36) + '{it.removeTrailingZero()}MP" } ?: "未確認" },'
 rep(A,tele_row,tele_row+'\n        "レンズ構成" to { item -> item.cameraLensSummary ?: "未登録" },')
 rep(T,'    @Test\n    fun migration12To14PreservesRowsAndAddsExpectedSchema() {','''    @Test
     fun migration16To17CreatesCameraLensTableAndPreservesLegacyCameraRows() {
