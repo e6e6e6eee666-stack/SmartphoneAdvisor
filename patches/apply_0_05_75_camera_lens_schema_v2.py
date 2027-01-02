@@ -179,7 +179,51 @@ for phone in catalog.get("phones",[]):
                     price_matches.setdefault(storage,[]).append(option)
 if set(price_matches)!={256,512} or any(len(items)!=1 for items in price_matches.values()):
     raise SystemExit(f"Expected one official Galaxy S26 SIM-free price per storage, found { {k:len(v) for k,v in price_matches.items()} }")
-# Preserve the source catalog's original checkedAt values; this schema change does not re-check prices.
+
+# Refresh only the three SIM-free 512GB price records used by the agreed diagnostic
+# scenario. Each price was rechecked against its current Japan-market source on 2027-01-02.
+def refresh_price(model, storage, channel, expected_price, new_price, source_url, conditions):
+    matches=[]
+    for phone in catalog.get("phones", []):
+        if phone.get("model") != model:
+            continue
+        for variant in phone.get("variants", []):
+            if variant.get("storageGb") != storage:
+                continue
+            for sale in variant.get("sales", []):
+                if sale.get("channel") != channel:
+                    continue
+                for option in sale.get("priceOptions", []):
+                    if option.get("priceType") == "NORMAL":
+                        matches.append(option)
+    if len(matches) != 1:
+        raise SystemExit(f"{model} {storage}GB {channel}: expected exactly one NORMAL price, found {len(matches)}")
+    option=matches[0]
+    if option.get("priceYen") != expected_price:
+        raise SystemExit(f"{model} {storage}GB {channel}: expected prior price {expected_price}, found {option.get('priceYen')}")
+    option.update({
+        "priceYen": new_price,
+        "priceType": "NORMAL",
+        "checkedAt": "2027-01-02",
+        "sourceUrl": source_url,
+        "conditions": conditions
+    })
+
+refresh_price(
+    "Pixel 11", 512, "SIM_FREE", 156800, 194800,
+    "https://store.google.com/jp/config/pixel_11?hl=ja",
+    "Google Store Japan SIM-free normal list price; 12GB RAM / 512GB storage; 2027-01-02 rechecked. Excludes campaigns, trade-in and points."
+)
+refresh_price(
+    "Galaxy S26", 512, "SIM_FREE", 183300, 183300,
+    "https://www.samsung.com/jp/smartphones/galaxy-s26/buy/",
+    "Samsung Japan official online shop normal list price; 12GB RAM / 512GB storage; 2027-01-02 rechecked. Excludes trade-in, campaigns and points."
+)
+refresh_price(
+    "Xiaomi 17 Ultra", 512, "SIM_FREE", 199800, 199800,
+    "https://www.mi.com/jp/product/xiaomi-17-ultra/specs/",
+    "Xiaomi Japan official open-market model MSRP; 16GB RAM / 512GB storage; 2027-01-02 rechecked against the official Japan product listing. Excludes temporary discounts, gifts and points."
+)
 phones_path.write_text(json.dumps(catalog,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 phones_sha=hashlib.sha256(phones_path.read_bytes()).hexdigest()
 audit_path=root/"AUDIT_PRICE_GAP_COMPLETION_2026-12-10.md"
