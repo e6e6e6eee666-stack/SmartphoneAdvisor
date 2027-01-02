@@ -180,51 +180,81 @@ for phone in catalog.get("phones",[]):
 if set(price_matches)!={256,512} or any(len(items)!=1 for items in price_matches.values()):
     raise SystemExit(f"Expected one official Galaxy S26 SIM-free price per storage, found { {k:len(v) for k,v in price_matches.items()} }")
 
-# Refresh only the three SIM-free 512GB price records used by the agreed diagnostic
-# scenario. Each price was rechecked against its current Japan-market source on 2027-01-02.
-def refresh_price(model, storage, channel, expected_price, new_price, source_url, conditions):
-    matches=[]
+# Append new price observations instead of overwriting prior normal-price facts.
+# This keeps price history while allowing the DAO to select the newest checkedAt row.
+def append_price_observation(model, storage, channel, old_price, old_date, new_price, source_url, conditions):
+    sales=[]
     for phone in catalog.get("phones", []):
         if phone.get("model") != model:
             continue
         for variant in phone.get("variants", []):
             if variant.get("storageGb") != storage:
                 continue
-            for sale in variant.get("sales", []):
-                if sale.get("channel") != channel:
-                    continue
-                for option in sale.get("priceOptions", []):
-                    if option.get("priceType") == "NORMAL":
-                        matches.append(option)
-    if len(matches) != 1:
-        raise SystemExit(f"{model} {storage}GB {channel}: expected exactly one NORMAL price, found {len(matches)}")
-    option=matches[0]
-    if option.get("priceYen") != expected_price:
-        raise SystemExit(f"{model} {storage}GB {channel}: expected prior price {expected_price}, found {option.get('priceYen')}")
-    option.update({
+            sales.extend(sale for sale in variant.get("sales", []) if sale.get("channel") == channel)
+    if len(sales) != 1:
+        raise SystemExit(f"{model} {storage}GB {channel}: expected exactly one sales listing, found {len(sales)}")
+    sale=sales[0]
+    historical=[x for x in sale.get("priceOptions", []) if x.get("priceType") == "NORMAL" and x.get("priceYen") == old_price and x.get("checkedAt") == old_date]
+    if len(historical) != 1:
+        raise SystemExit(f"{model} {storage}GB {channel}: historical price {old_price}/{old_date} missing or duplicated")
+    new_option=dict(historical[0])
+    new_option.update({
         "priceYen": new_price,
         "priceType": "NORMAL",
         "checkedAt": "2027-01-02",
         "sourceUrl": source_url,
         "conditions": conditions
     })
+    existing=[x for x in sale.get("priceOptions", []) if x.get("priceType") == "NORMAL" and x.get("checkedAt") == "2027-01-02"]
+    if existing:
+        if len(existing) != 1 or existing[0] != new_option:
+            raise SystemExit(f"{model} {storage}GB {channel}: conflicting 2027-01-02 price observation")
+    else:
+        sale.setdefault("priceOptions", []).append(new_option)
 
-refresh_price(
-    "Pixel 11", 512, "SIM_FREE", 156800, 194800,
+append_price_observation(
+    "Pixel 11", 512, "SIM_FREE", 156800, "2026-12-18", 194800,
     "https://store.google.com/jp/config/pixel_11?hl=ja",
-    "Google Store Japan SIM-free normal list price; 12GB RAM / 512GB storage; 2027-01-02 rechecked. Excludes campaigns, trade-in and points."
+    "Google Store Japan SIM-free normal list price（税込）; 12GB RAM / 512GB storage; 2027-01-02 rechecked. Campaigns, trade-in and points excluded."
 )
-refresh_price(
-    "Galaxy S26", 512, "SIM_FREE", 183300, 183300,
+append_price_observation(
+    "Galaxy S26", 512, "SIM_FREE", 183300, "2026-12-18", 183300,
     "https://www.samsung.com/jp/smartphones/galaxy-s26/buy/",
-    "Samsung Japan official online shop normal list price; 12GB RAM / 512GB storage; 2027-01-02 rechecked. Excludes trade-in, campaigns and points."
+    "Samsung Japan公式オンラインショップの通常価格（税込）。Galaxy S26 12GB RAM / 512GBストレージ。下取り、キャンペーン、ポイント還元を含まない。2027-01-02再確認。"
 )
-refresh_price(
-    "Xiaomi 17 Ultra", 512, "SIM_FREE", 199800, 199800,
-    "https://www.mi.com/jp/product/xiaomi-17-ultra/specs/",
-    "Xiaomi Japan official open-market model MSRP; 16GB RAM / 512GB storage; 2027-01-02 rechecked against the official Japan product listing. Excludes temporary discounts, gifts and points."
+append_price_observation(
+    "Xiaomi 17 Ultra", 512, "SIM_FREE", 199800, "2026-12-18", 199800,
+    "https://prtimes.com/main/html/rd/p/000000219.000098799.html",
+    "小米技術日本株式会社が公表したオープンマーケットモデルの市場想定価格（税込）。16GB RAM / 512GBストレージ。2027-01-02に日本向け公式販売情報を再確認。期間限定割引、特典、ポイントは除外。"
+)
+catalog["counts"]["priceOptions"]=sum(
+    len(sale.get("priceOptions", []))
+    for phone in catalog.get("phones", [])
+    for variant in phone.get("variants", [])
+    for sale in variant.get("sales", [])
 )
 phones_path.write_text(json.dumps(catalog,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+
+# Align regression expectations with current observations while retaining the historic price rows.
+rep("tools/test_price_coverage_0_04_56.py", "('Pixel 11',512):156800", "('Pixel 11',512):194800")
+rep("tools/test_diagnostic_candidate_recovery_0_05_54.py",
+    'expected = {("Google", "Pixel 11", 512): 156800, ("Samsung", "Galaxy S26", 512): 183300, ("Xiaomi", "Xiaomi 17 Ultra", 512): 199800}',
+    'expected = {("Google", "Pixel 11", 512): 194800, ("Samsung", "Galaxy S26", 512): 183300, ("Xiaomi", "Xiaomi 17 Ultra", 512): 199800}')
+rep("tools/test_diagnostic_candidate_recovery_0_05_54.py", 'found[key][1] == "2026-12-18"', 'found[key][1] == "2027-01-02"')
+rep("tools/test_galaxy_s26_samsung_official_prices_0_04_99.py",
+    '''    assert sale["url"] == url and len(sale["priceOptions"]) == 1
+    price = sale["priceOptions"][0]
+    assert (price["priceYen"], price["priceType"]) == (yen, "NORMAL")
+    expected_date = "2026-12-18" if storage == 512 else "2026-10-21"
+    assert price["sourceUrl"] == url and price["checkedAt"] == expected_date
+    assert "税込" in price["conditions"] and "下取り" in price["conditions"]''',
+    '''    assert sale["url"] == url
+    prices = [x for x in sale["priceOptions"] if x.get("priceType") == "NORMAL" and x.get("priceYen") == yen and x.get("sourceUrl") == url]
+    assert prices
+    expected_date = "2027-01-02" if storage == 512 else "2026-10-21"
+    assert any(x["checkedAt"] == expected_date for x in prices)
+    price = next(x for x in prices if x["checkedAt"] == expected_date)
+    assert "税込" in price["conditions"] and "下取り" in price["conditions"]''')
 phones_sha=hashlib.sha256(phones_path.read_bytes()).hexdigest()
 audit_path=root/"AUDIT_PRICE_GAP_COMPLETION_2026-12-10.md"
 audit_lines=audit_path.read_text(encoding="utf-8").splitlines(keepends=True)
